@@ -1,0 +1,53 @@
+name: Release
+
+# Push a tag such as v1.3.0 to publish a release with the installable wpnoinlink.zip.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+
+      - name: Tests
+        run: php tests/run.php
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -E '^\s*\* Version:' wpnoinlink.php | awk '{print $NF}')
+          CONST=$(grep -m1 "define( 'WPNL_VERSION'" wpnoinlink.php | sed -E "s/.*'([0-9.]+)'.*/\1/")
+          STABLE=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $NF}')
+          echo "tag=$TAG header=$HEADER constant=$CONST stable=$STABLE"
+          test "$TAG" = "$HEADER" && test "$TAG" = "$CONST" && test "$TAG" = "$STABLE"
+
+      - name: Build wpnoinlink.zip
+        # .gitattributes keeps tests, workflows, README and screenshots out of the zip.
+        run: git archive --format=zip --prefix=wpnoinlink/ -o wpnoinlink.zip HEAD
+
+      - name: Release notes from readme.txt
+        run: |
+          awk -v v="= ${GITHUB_REF_NAME#v} =" '$0==v{f=1;next} /^= /{f=0} f' readme.txt > notes.md
+          test -s notes.md || echo "WPNoinlink ${GITHUB_REF_NAME}" > notes.md
+          cat notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" wpnoinlink.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" wpnoinlink.zip --title "WPNoinlink ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          fi
