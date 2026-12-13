@@ -1,0 +1,253 @@
+<?php
+/**
+ * Rewrites <a href> elements that match the rules into crawler-invisible elements.
+ *
+ * <a href="/shop/?orderby=price" class="x">قیمت</a>
+ *   becomes
+ * <a data-wpnl="L3Nob3AvP29yZGVyYnk9cHJpY2U=" role="link" tabindex="0" class="x">قیمت</a>
+ *
+ * There is no href, so the URL is not discovered from the HTML/DOM; the click is
+ * handled by assets/js/wpnoinlink.js.
+ *
+ * A link is always converted when it has the class "wpnl", the attribute
+ * data-wpnl-hide (e.g. Elementor "Custom Attributes": data-wpnl-hide|1) or is
+ * marked with the block-editor format (span.wpnl-mark). Class "wpnl-keep" opts out.
+ *
+ * @package WPNoinlink
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class WPNL_Converter {
+
+	/** @var WPNL_Converter|null */
+	private static $instance = null;
+
+	/** @var int Number of links converted during this request. */
+	public $count = 0;
+
+	/** @var array rule => hits during this request. */
+	public $rule_hits = array();
+
+	/** @var bool Add data-wpnl-rule (matching rule) to converted links; used for administrators. */
+	public $annotate = false;
+
+	/** @var string[]|null */
+	private $classes = null;
+
+	/** @return WPNL_Converter */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Convert all matching links in an HTML document or fragment.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public function convert( $html ) {
+		if ( ! is_string( $html ) || '' === $html || false === stripos( $html, '<a' ) ) {
+			return $html;
+		}
+
+		// Never touch anything inside script/style/textarea/template blocks or HTML comments.
+		$chunks = preg_split(
+			'~(<script\b.*?</script\s*>|<style\b.*?</style\s*>|<textarea\b.*?</textarea\s*>|<template\b.*?</template\s*>|<!--.*?-->)~is',
+			$html,
+			-1,
+			PREG_SPLIT_DELIM_CAPTURE
+		);
+		if ( false === $chunks ) {
+			return $html;
+		}
+
+		$out = '';
+		foreach ( $chunks as $i => $chunk ) {
+			// With DELIM_CAPTURE odd indexes are the protected blocks.
+			$out .= ( 1 === $i % 2 ) ? $chunk : $this->convert_chunk( $chunk );
+		}
+		return $out;
+	}
+
+	/**
+	 * Convert links in a plain HTML chunk.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	private function convert_chunk( $html ) {
+		if ( false === stripos( $html, '<a' ) ) {
+			return $html;
+		}
+
+		// Block-editor mark wrapping a link: <span class="wpnl-mark"><a …> → force that link.
+		if ( false !== strpos( $html, 'wpnl-mark' ) ) {
+			$marked = preg_replace( '~(<span\b[^>]*\bclass\s*=\s*["\'][^"\']*\bwpnl-mark\b[^"\']*["\'][^>]*>\s*)<a\b~i', '$1<a data-wpnl-hide="1"', $html );
+			if ( null !== $marked ) {
+				$html = $marked;
+			}
+		}
+
+		$res = preg_replace_callback( '~<a(\s[^>]*)?>(.*?)</a\s*>~is', array( $this, 'replace_link' ), $html );
+		return null === $res ? $html : $res;
+	}
+
+	/**
+	 * Callback for a single <a>…</a>.
+	 *
+	 * @param array $m Regex match.
+	 * @return string
+	 */
+	public function replace_link( $m ) {
+		$attr_str = isset( $m[1] ) ? $m[1] : '';
+		$inner    = $m[2];
+
+		if ( '' === trim( $attr_str ) || false === stripos( $attr_str, 'href' ) ) {
+			return $m[0];
+		}
+
+		$attrs = self::parse_attrs( $attr_str );
+		if ( ! isset( $attrs['href'] ) || array_key_exists( 'data-wpnl', $attrs ) ) {
+			return $m[0];
+		}
+
+		$href    = html_entity_decode( $attrs['href'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$classes = isset( $attrs['class'] ) ? preg_split( '/\s+/', strtolower( (string) $attrs['class'] ) ) : array();
+
+		// Opt-out class and WordPress admin-bar links are never touched.
+		if ( in_array( 'wpnl-keep', $classes, true ) || in_array( 'ab-item', $classes, true ) ) {
+			return $m[0];
+		}
+
+		$rule = null;
+		if ( in_array( 'wpnl', $classes, true ) || array_key_exists( 'data-wpnl-hide', $attrs ) || false !== strpos( $inner, 'wpnl-mark' ) ) {
+			$rule = __( 'دستی (کلاس/ویرایشگر)', 'wpnoinlink' );
+		} elseif ( array_intersect( $classes, $this->classes() ) ) {
+			$rule = __( 'کلاس CSS', 'wpnoinlink' );
+		} else {
+			$href_trim = trim( $href );
+			if ( '' === $href_trim || '#' === $href_trim[0] ) {
+				return $m[0];
+			}
+			$rule = WPNL_Rules::instance()->matched_rule( $href );
+		}
+
+		/**
+		 * Final say on whether a link is converted.
+		 *
+		 * @param bool   $convert Whether to convert.
+		 * @param string $href    Decoded URL.
+		 * @param array  $attrs   Parsed attributes.
+		 */
+		if ( ! apply_filters( 'wpnl_should_convert', null !== $rule, $href, $attrs ) ) {
+			return $m[0];
+		}
+
+		$key = null === $rule ? 'filter' : $rule;
+		++$this->count;
+		$this->rule_hits[ $key ] = ( isset( $this->rule_hits[ $key ] ) ? $this->rule_hits[ $key ] : 0 ) + 1;
+		return $this->build( $href, $attrs, $inner, $key );
+	}
+
+	/**
+	 * Build the replacement element.
+	 *
+	 * @param string $href  URL.
+	 * @param array  $attrs Original attributes.
+	 * @param string $inner Inner HTML.
+	 * @param string $rule  Matching rule (for the admin-bar counter).
+	 * @return string
+	 */
+	private function build( $href, $attrs, $inner, $rule = '' ) {
+		$tag    = WPNL_Settings::value( 'output_tag' );
+		$tag    = in_array( $tag, array( 'a', 'span', 'button' ), true ) ? $tag : 'a';
+		$encode = (bool) WPNL_Settings::value( 'encode' );
+
+		unset( $attrs['href'], $attrs['data-wpnl-hide'] );
+		$target = isset( $attrs['target'] ) ? $attrs['target'] : null;
+		if ( 'a' !== $tag ) {
+			// Link-only attributes are invalid on span/button.
+			unset( $attrs['target'], $attrs['rel'], $attrs['hreflang'], $attrs['download'], $attrs['ping'], $attrs['referrerpolicy'] );
+			if ( null !== $target && '' !== $target ) {
+				$attrs['data-wpnl-target'] = $target;
+			}
+		}
+
+		$new = array( 'data-wpnl' => $encode ? base64_encode( $href ) : $href ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		if ( ! $encode ) {
+			$new['data-wpnl-raw'] = '1';
+		}
+		if ( $this->annotate && '' !== $rule ) {
+			$new['data-wpnl-rule'] = $rule;
+		}
+		if ( 'button' === $tag ) {
+			$new['type'] = 'button';
+		} else {
+			if ( ! isset( $attrs['role'] ) ) {
+				$new['role'] = 'link';
+			}
+			if ( ! isset( $attrs['tabindex'] ) ) {
+				$new['tabindex'] = '0';
+			}
+		}
+		$attrs = $new + $attrs;
+
+		$html = '<' . $tag;
+		foreach ( $attrs as $name => $value ) {
+			if ( null === $value ) {
+				$html .= ' ' . $name;
+			} else {
+				// Values parsed from the source are already HTML-encoded; only our new values need escaping.
+				$v     = isset( $new[ $name ] ) ? esc_attr( $value ) : str_replace( '"', '&quot;', $value );
+				$html .= ' ' . $name . '="' . $v . '"';
+			}
+		}
+		return $html . '>' . $inner . '</' . $tag . '>';
+	}
+
+	/**
+	 * CSS classes from settings whose links are always converted.
+	 *
+	 * @return string[]
+	 */
+	private function classes() {
+		if ( null === $this->classes ) {
+			$list          = preg_split( '/[\s,]+/', strtolower( (string) WPNL_Settings::value( 'classes' ) ) );
+			$this->classes = array_values( array_filter( array_map( 'trim', (array) $list ) ) );
+		}
+		return $this->classes;
+	}
+
+	/**
+	 * Parse an attribute string. Returns name => raw (still entity-encoded) value, or null for boolean attributes.
+	 *
+	 * @param string $str Attributes.
+	 * @return array
+	 */
+	public static function parse_attrs( $str ) {
+		$attrs = array();
+		if ( preg_match_all( '~([^\s=/>"\']+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>"\'`=<]+)))?~', $str, $mm, PREG_SET_ORDER ) ) {
+			foreach ( $mm as $a ) {
+				$name = strtolower( $a[1] );
+				if ( isset( $attrs[ $name ] ) || array_key_exists( $name, $attrs ) ) {
+					continue; // First occurrence wins, like browsers.
+				}
+				if ( isset( $a[4] ) && '' !== $a[4] ) {
+					$val = $a[4];
+				} elseif ( isset( $a[3] ) && '' !== $a[3] ) {
+					$val = $a[3];
+				} elseif ( isset( $a[2] ) ) {
+					$val = $a[2];
+				} else {
+					$val = null;
+				}
+				$attrs[ $name ] = $val;
+			}
+		}
+		return $attrs;
+	}
+}

@@ -1,0 +1,222 @@
+<?php
+/**
+ * Settings storage, defaults and presets.
+ *
+ * @package WPNoinlink
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class WPNL_Settings {
+
+	/** @var array|null */
+	private static $cache = null;
+
+	/**
+	 * Default settings.
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return array(
+			'enabled'            => 1,
+			'presets'            => array( 'wc_filters', 'wc_actions', 'wc_pages', 'wc_misc', 'seo_noindex', 'login', 'comments', 'search' ),
+			'custom_rules'       => self::default_custom_rules(),
+			'exclude_rules'      => self::default_exclude_rules(),
+			'classes'            => '',
+			'output_tag'         => 'a',      // a | span | button.
+			'encode'             => 1,        // base64-encode the URL in data attribute.
+			'external'           => 0,        // also apply rules to external links.
+			'skip_logged_in'     => 0,
+			'wc_fragments'       => 1,
+			'debug_highlight'    => 0,
+			'remove_shortlink'   => 1,
+			'remove_rest_link'   => 1,
+			'remove_oembed'      => 1,
+			'remove_rsd'         => 1,
+			'remove_feed_links'  => 0,
+			'noindex_header'     => 1,        // noindex (meta + X-Robots-Tag) on matching URLs opened directly.
+			'sitemap_exclude'    => 1,        // drop matching URLs from XML sitemaps.
+			'crawl_log'          => 1,        // log verified Googlebot hits.
+			'ajax_convert'       => 1,        // convert HTML inside front-end AJAX responses.
+			'adminbar'           => 1,        // admin-bar counter on the front end.
+		);
+	}
+
+	/**
+	 * Default custom rules: common WooCommerce extras, ready to use.
+	 * Lines starting with # are comments; remove the # to activate an example.
+	 *
+	 * @return string
+	 */
+	public static function default_custom_rules() {
+		return implode(
+			"\n",
+			array(
+				'# قوانین سفارشی ووکامرس (هر خط یک قانون؛ خطوط # غیرفعال هستند)',
+				'',
+				'# فیلتر بر اساس ویژگی‌های رایج (اگر از فیلتر پارامتری استفاده می‌کنید)',
+				'?color',
+				'?size',
+				'',
+				'# نمونه‌ها؛ برای فعال‌سازی # را بردارید:',
+				'# ?brand',
+				'# /product-tag/*',
+				'# ?product_cat',
+				'# ?post_type=product',
+			)
+		);
+	}
+
+	/**
+	 * Default exclusions (links that must stay crawlable).
+	 *
+	 * @return string
+	 */
+	public static function default_exclude_rules() {
+		return implode(
+			"\n",
+			array(
+				'# آدرس‌هایی که هرگز نباید مخفی شوند (مثلاً صفحه فیلتری که صفحه فرود سئو است)',
+				'# ?filter_brand=samsung',
+			)
+		);
+	}
+
+	/**
+	 * Built-in rule presets. Rule syntax is documented in WPNL_Rules.
+	 *
+	 * @return array key => [label, description, rules[]]
+	 */
+	public static function presets() {
+		$presets = array(
+			'wc_filters' => array(
+				'label' => __( 'فیلتر و مرتب‌سازی محصولات (ووکامرس، Woodmart، WOOF، YITH، JetSmartFilters و ...)', 'wpnoinlink' ),
+				'rules' => array(
+					// WooCommerce core: sorting, layered nav, price & rating widgets.
+					'?orderby', '?order', '?filter_*', '?query_type_*', '?min_price', '?max_price',
+					'?rating_filter', '?min_rating', '?stock_status', '?instock', '?onsale',
+					// Theme view switches (Woodmart, Porto, Flatsome, Electro, ...).
+					'?per_page', '?per_row', '?shop_view', '?product_view', '?shop_columns',
+					'?view_mode', '?products-per-page', '?count', '?product_count', '?layout', '?shop_layout',
+					// Filter plugins.
+					'?swoof', '?really_curr_tax', '?yith_wcan', '?wpf*', '?pa_*', '?filtering',
+					'?jsf', '?jsf_*', '/jsf/*', '?_*', '?wcpf*', '?prdctfltr*', '?berocket*',
+				),
+			),
+			'wc_actions' => array(
+				'label' => __( 'افزودن به سبد / حذف از سبد / علاقه‌مندی / مقایسه / مشاهده سریع', 'wpnoinlink' ),
+				'rules' => array(
+					'?add-to-cart', '?added-to-cart', '?remove_item', '?undo_item', '?quantity',
+					'?add_to_wishlist', '?remove_from_wishlist', '?wishlist-action', '?wishlist_notice',
+					'?add_to_compare', '?action=yith-woocompare-*', '?woosw*', '?woosc*', '?compare',
+					'?quick_view', '?quickview', '?product_id', '?variation_id', '?wc-ajax',
+				),
+			),
+			'wc_pages'   => array(
+				'label' => __( 'صفحات سبد خرید، تسویه حساب، حساب کاربری، علاقه‌مندی و مقایسه', 'wpnoinlink' ),
+				'rules' => array(), // Filled dynamically below.
+			),
+			'wc_misc'    => array(
+				'label' => __( 'تغییر واحد پول، ردیابی و پارامترهای بازاریابی', 'wpnoinlink' ),
+				'rules' => array(
+					'?currency', '?wmc-currency', '?wcml-currency', '?wcpbc-manual-country',
+					'?utm_*', '?gclid', '?fbclid', '?ref', '?share',
+				),
+			),
+			'seo_noindex' => array(
+				'label' => __( 'هماهنگ با noindex افزونه سئو (Yoast / Rank Math): برچسب‌ها، نویسنده و ...', 'wpnoinlink' ),
+				'rules' => class_exists( 'WPNL_SEO' ) ? WPNL_SEO::rules() : array(),
+			),
+			'login'      => array(
+				'label' => __( 'ورود، عضویت، خروج و پیشخوان', 'wpnoinlink' ),
+				'rules' => array( '/wp-login.php*', '/wp-admin*', '?redirect_to', '?action=logout', '?action=lostpassword', '?action=register', '?loggedout', '?login', '?type=forgot-password', '?type=register' ),
+			),
+			'comments'   => array(
+				'label' => __( 'پاسخ به دیدگاه (replytocom) و صفحه‌بندی دیدگاه‌ها', 'wpnoinlink' ),
+				'rules' => array( '?replytocom', '*/comment-page-*' ),
+			),
+			'search'     => array(
+				'label' => __( 'لینک‌های جستجو (?s=)', 'wpnoinlink' ),
+				'rules' => array( '?s', '/search/*' ),
+			),
+			'feeds'      => array(
+				'label' => __( 'لینک‌های فید (RSS)', 'wpnoinlink' ),
+				'rules' => array( '*/feed', '*/feed/', '*/feed/*', '?feed' ),
+			),
+		);
+
+		// WooCommerce pages (cart, checkout, my-account) resolved from the real permalinks.
+		if ( function_exists( 'wc_get_page_permalink' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+				$path = WPNL_Rules::relative_path( (string) wc_get_page_permalink( $page ) );
+				if ( $path && '/' !== $path ) {
+					$presets['wc_pages']['rules'][] = rtrim( $path, '/' ) . '*';
+				}
+			}
+		}
+		if ( empty( $presets['wc_pages']['rules'] ) ) {
+			$presets['wc_pages']['rules'] = array( '/cart*', '/checkout*', '/my-account*' );
+		}
+		// Wishlist page of YITH / WPC / TI Wishlist, when configured.
+		foreach ( array( 'yith_wcwl_wishlist_page_id', 'woosw_page_id', 'woosc_page_id', 'yith_woocompare_compare_page' ) as $opt ) {
+			$page_id = (int) get_option( $opt );
+			if ( $page_id > 0 ) {
+				$path = WPNL_Rules::relative_path( (string) get_permalink( $page_id ) );
+				if ( $path && '/' !== $path ) {
+					$presets['wc_pages']['rules'][] = rtrim( $path, '/' ) . '*';
+				}
+			}
+		}
+		$presets['wc_pages']['rules'] = array_values( array_unique( array_merge( $presets['wc_pages']['rules'], array( '/wishlist*', '/compare*' ) ) ) );
+
+		return apply_filters( 'wpnl_presets', $presets );
+	}
+
+	/**
+	 * Current merged settings.
+	 *
+	 * @return array
+	 */
+	public static function get() {
+		if ( null === self::$cache ) {
+			$saved       = get_option( WPNL_OPTION, array() );
+			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		}
+		return self::$cache;
+	}
+
+	/**
+	 * Single setting.
+	 *
+	 * @param string $key Key.
+	 * @return mixed
+	 */
+	public static function value( $key ) {
+		$s = self::get();
+		return isset( $s[ $key ] ) ? $s[ $key ] : null;
+	}
+
+	/** Reset the in-memory cache (after save). */
+	public static function flush() {
+		self::$cache = null;
+	}
+
+	/**
+	 * Split a textarea into clean lines (ignores empty lines and # comments).
+	 *
+	 * @param string $text Text.
+	 * @return string[]
+	 */
+	public static function lines( $text ) {
+		$out = array();
+		foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
+			$line = trim( $line );
+			if ( '' === $line || 0 === strpos( $line, '#' ) ) {
+				continue;
+			}
+			$out[] = $line;
+		}
+		return $out;
+	}
+}

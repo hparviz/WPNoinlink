@@ -1,0 +1,25 @@
+<?php
+/**
+ * Remove plugin data on uninstall (every site on multisite).
+ *
+ * @package WPNoinlink
+ */
+
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+/** Delete options and transients of the current site. */
+function wpnl_uninstall_site() {
+	delete_option( 'wpnl_settings' );
+	delete_option( 'wpnl_crawl_log' );
+	delete_transient( 'wpnl_gh_release' );
+}
+
+if ( is_multisite() ) {
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+		switch_to_blog( $site_id );
+		wpnl_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	wpnl_uninstall_site();
+}
