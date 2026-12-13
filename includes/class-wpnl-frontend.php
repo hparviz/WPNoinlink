@@ -54,13 +54,15 @@ class WPNL_Frontend {
 			add_filter( 'woocommerce_add_to_cart_fragments', array( $this, 'convert_fragments' ), 9999 );
 		}
 
-		if ( WPNL_Settings::value( 'noindex_header' ) ) {
+		$dry = (bool) WPNL_Settings::value( 'dry_run' );
+
+		if ( WPNL_Settings::value( 'noindex_header' ) && ! $dry ) {
 			add_filter( 'wp_robots', array( $this, 'filter_wp_robots' ), 999 );
 			add_filter( 'wpseo_robots', array( $this, 'filter_robots_string' ), 999 );
 			add_filter( 'rank_math/frontend/robots', array( $this, 'filter_rank_math_robots' ), 999 );
 		}
 
-		if ( WPNL_Settings::value( 'sitemap_exclude' ) ) {
+		if ( WPNL_Settings::value( 'sitemap_exclude' ) && ! $dry ) {
 			add_action( 'template_redirect', array( $this, 'start_sitemap_buffer' ), 0 );
 			add_filter( 'wpseo_sitemap_entry', array( $this, 'filter_sitemap_entry' ), 999, 1 );
 			add_filter( 'rank_math/sitemap/entry', array( $this, 'filter_sitemap_entry' ), 999, 1 );
@@ -135,7 +137,12 @@ class WPNL_Frontend {
 		if ( ! is_string( $html ) || '' === $html || ! self::looks_like_html( $html ) ) {
 			return $html;
 		}
-		return WPNL_Converter::instance()->convert( $html );
+		$conv = WPNL_Converter::instance();
+		$out  = $conv->convert( $html );
+		if ( WPNL_Settings::value( 'dry_run' ) && ! current_user_can( 'manage_options' ) ) {
+			WPNL_Stats::record_dry( $conv->count, $conv->rule_hits );
+		}
+		return $out;
 	}
 
 	/**
@@ -264,7 +271,7 @@ class WPNL_Frontend {
 	public function request_checks() {
 		$rule = $this->request_rule();
 
-		if ( null !== $rule && WPNL_Settings::value( 'noindex_header' ) && ! headers_sent() ) {
+		if ( null !== $rule && WPNL_Settings::value( 'noindex_header' ) && ! WPNL_Settings::value( 'dry_run' ) && ! headers_sent() ) {
 			header( 'X-Robots-Tag: noindex, follow', true );
 		}
 
@@ -384,7 +391,7 @@ class WPNL_Frontend {
 
 		$css = '[data-wpnl]{cursor:pointer}button[data-wpnl]{font:inherit;color:inherit}';
 		if ( WPNL_Settings::value( 'debug_highlight' ) && current_user_can( 'manage_options' ) ) {
-			$css .= '[data-wpnl]{outline:2px dashed #e53935!important;outline-offset:2px}';
+			$css .= '[data-wpnl]{outline:2px dashed #e53935!important;outline-offset:2px}[data-wpnl-dry]{outline:2px dashed #f0a000!important;outline-offset:2px}';
 		}
 		wp_register_style( 'wpnoinlink', false, array(), WPNL_VERSION );
 		wp_enqueue_style( 'wpnoinlink' );
@@ -419,7 +426,7 @@ class WPNL_Frontend {
 		$bar->add_node(
 			array(
 				'id'    => 'wpnoinlink',
-				'title' => 'WPNoinlink: <span class="wpnl-ab-count">0</span> ' . esc_html__( 'لینک مخفی', 'wpnoinlink' ),
+				'title' => 'WPNoinlink' . ( WPNL_Settings::value( 'dry_run' ) ? ' (' . esc_html__( 'dry run', 'wpnoinlink' ) . ')' : '' ) . ': <span class="wpnl-ab-count">0</span> ' . esc_html__( 'hidden links', 'wpnoinlink' ),
 				'href'  => admin_url( 'options-general.php?page=wpnoinlink' ),
 			)
 		);
@@ -427,16 +434,16 @@ class WPNL_Frontend {
 			array(
 				'parent' => 'wpnoinlink',
 				'id'     => 'wpnoinlink-rules',
-				'title'  => '<span class="wpnl-ab-rules" data-empty="' . esc_attr__( 'در این صفحه لینکی تبدیل نشد.', 'wpnoinlink' ) . '"></span>',
+				'title'  => '<span class="wpnl-ab-rules" data-empty="' . esc_attr__( 'No links were converted on this page.', 'wpnoinlink' ) . '"></span>',
 			)
 		);
 		$rule = $this->request_rule();
-		if ( null !== $rule ) {
+		if ( null !== $rule && ! WPNL_Settings::value( 'dry_run' ) ) {
 			$bar->add_node(
 				array(
 					'parent' => 'wpnoinlink',
 					'id'     => 'wpnoinlink-self',
-					'title'  => esc_html__( 'این صفحه noindex شد؛ قانون:', 'wpnoinlink' ) . ' <span dir="ltr">' . esc_html( $rule ) . '</span>',
+					'title'  => esc_html__( 'This page is noindex; rule:', 'wpnoinlink' ) . ' <span dir="ltr">' . esc_html( $rule ) . '</span>',
 				)
 			);
 		}

@@ -1,0 +1,277 @@
+<?php
+/**
+ * WP-CLI commands: wp wpnl <command>.
+ *
+ * @package WPNoinlink
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Manage WPNoinlink from the command line.
+ */
+class WPNL_CLI {
+
+	/**
+	 * Show the plugin status: mode, active presets, number of rules and detections.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wpnl status
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function status( $args, $assoc_args ) {
+		$s     = WPNL_Settings::get();
+		$rules = WPNL_Rules::instance();
+		$mode  = ! $s['enabled'] ? 'disabled' : ( $s['dry_run'] ? 'dry run' : 'active' );
+		WP_CLI::line( 'WPNoinlink ' . WPNL_VERSION . ' — ' . $mode );
+		WP_CLI::line( 'Presets:       ' . implode( ', ', (array) $s['presets'] ) );
+		WP_CLI::line( 'Include rules: ' . count( $rules->raw_include_rules() ) );
+		WP_CLI::line( 'Exclude rules: ' . count( $rules->raw_exclude_rules() ) );
+		foreach ( WPNL_Detector::detect() as $item ) {
+			$extra = $item['missing'] ? ' (suggested: ' . implode( ' ', $item['missing'] ) . ')' : '';
+			WP_CLI::line( 'Detected:      ' . $item['name'] . $extra );
+		}
+		if ( $s['dry_run'] ) {
+			$d = WPNL_Stats::dry();
+			WP_CLI::line( sprintf( 'Dry run since %s: %d page views, %d links would be hidden.', gmdate( 'Y-m-d H:i', $d['since'] ), $d['pages'], $d['links'] ) );
+		}
+	}
+
+	/**
+	 * Test whether URLs would be hidden, and by which rule.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <url>...
+	 * : One or more URLs (absolute or relative to the site).
+	 *
+	 * [--format=<format>]
+	 * : table, csv, json or yaml.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wpnl test /shop/?orderby=price /product/iphone/
+	 *
+	 * @param array $args       URLs.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function test( $args, $assoc_args ) {
+		$rows = array();
+		foreach ( $args as $url ) {
+			list( $hit, $reason ) = WPNL_Rules::instance()->explain( $url );
+			$rows[]               = array(
+				'url'    => $url,
+				'hidden' => $hit ? 'yes' : 'no',
+				'reason' => $reason,
+			);
+		}
+		WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $rows, array( 'url', 'hidden', 'reason' ) );
+	}
+
+	/**
+	 * Turn link conversion on.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function enable( $args, $assoc_args ) {
+		$this->set( array( 'enabled' => 1 ) );
+		WP_CLI::success( 'WPNoinlink enabled.' );
+	}
+
+	/**
+	 * Turn link conversion off.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function disable( $args, $assoc_args ) {
+		$this->set( array( 'enabled' => 0 ) );
+		WP_CLI::success( 'WPNoinlink disabled.' );
+	}
+
+	/**
+	 * Switch dry-run mode (count only, change nothing) on or off.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <state>
+	 * : on or off.
+	 * ---
+	 * options:
+	 *   - on
+	 *   - off
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wpnl dry-run on
+	 *
+	 * @subcommand dry-run
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function dry_run( $args, $assoc_args ) {
+		$on = 'on' === $args[0];
+		$this->set( array( 'dry_run' => $on ? 1 : 0 ) );
+		WP_CLI::success( $on ? 'Dry run on: links are counted, nothing is changed.' : 'Dry run off.' );
+	}
+
+	/**
+	 * Export the settings as JSON.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<file>]
+	 * : Write to this file instead of the screen.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function export( $args, $assoc_args ) {
+		$json = wp_json_encode(
+			array(
+				'plugin'   => 'wpnoinlink',
+				'version'  => WPNL_VERSION,
+				'settings' => WPNL_Settings::get(),
+			),
+			JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+		);
+		if ( empty( $args[0] ) ) {
+			WP_CLI::line( $json );
+			return;
+		}
+		if ( false === file_put_contents( $args[0], $json ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			WP_CLI::error( 'Cannot write ' . $args[0] );
+		}
+		WP_CLI::success( 'Settings written to ' . $args[0] );
+	}
+
+	/**
+	 * Import settings from a JSON file (made by export or the Tools tab).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <file>
+	 * : JSON file.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function import( $args, $assoc_args ) {
+		$data = json_decode( (string) file_get_contents( $args[0] ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( is_array( $data ) && isset( $data['settings'] ) ) {
+			$data = $data['settings'];
+		}
+		if ( ! is_array( $data ) || ! $data ) {
+			WP_CLI::error( 'Not a valid WPNoinlink settings file.' );
+		}
+		unset( $data['_reset'] );
+		$this->set( $data );
+		WPNL_Stats::event( 'import' );
+		WP_CLI::success( 'Settings imported.' );
+	}
+
+	/**
+	 * Restore the recommended WooCommerce settings.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function reset( $args, $assoc_args ) {
+		WP_CLI::confirm( 'Replace all WPNoinlink settings with the recommended defaults?', $assoc_args );
+		$this->set( array( '_reset' => 1 ) );
+		WP_CLI::success( 'Recommended settings restored.' );
+	}
+
+	/**
+	 * Suggest rules from a list of URLs (e.g. a Search Console CSV export).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <file>
+	 * : CSV or text file with URLs.
+	 *
+	 * [--add]
+	 * : Add the suggested rules that are safe (not whole site sections) to the custom rules.
+	 *
+	 * [--format=<format>]
+	 * : table, csv, json or yaml.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function analyze( $args, $assoc_args ) {
+		if ( ! class_exists( 'WPNL_Analyzer' ) ) {
+			require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
+		}
+		$text = (string) file_get_contents( $args[0] ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$res  = WPNL_Analyzer::suggest( WPNL_Analyzer::extract_urls( $text ) );
+		WP_CLI::line( sprintf( '%d internal URLs, %d already covered.', $res['total'], $res['covered'] ) );
+		$rows = array();
+		$add  = array();
+		foreach ( $res['items'] as $item ) {
+			$rows[] = array(
+				'rule'    => $item['rule'],
+				'urls'    => $item['count'],
+				'covered' => $item['covered'],
+				'type'    => $item['type'],
+			);
+			if ( 'section' !== $item['type'] && $item['covered'] < $item['count'] ) {
+				$add[] = $item['rule'];
+			}
+		}
+		WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $rows, array( 'rule', 'urls', 'covered', 'type' ) );
+		if ( ! empty( $assoc_args['add'] ) && $add ) {
+			$s                 = WPNL_Settings::get();
+			$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# wp wpnl analyze " . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
+			$this->set( $s );
+			WP_CLI::success( count( $add ) . ' rules added.' );
+		}
+	}
+
+	/**
+	 * Show the Googlebot crawl summary (first week compared with the last week).
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function log( $args, $assoc_args ) {
+		$log = WPNL_Crawl_Log::get();
+		$cmp = WPNL_Stats::compare( $log['days'] );
+		if ( ! $cmp ) {
+			WP_CLI::line( 'Not enough crawl data yet.' );
+			return;
+		}
+		WP_CLI::line( sprintf( 'First %d days: %.1f Googlebot hits/day, %.1f on hidden URLs (%.1f%%).', $cmp['span'], $cmp['first']['all'], $cmp['first']['matched'], $cmp['first']['share'] ) );
+		WP_CLI::line( sprintf( 'Last %d days:  %.1f Googlebot hits/day, %.1f on hidden URLs (%.1f%%).', $cmp['span'], $cmp['last']['all'], $cmp['last']['matched'], $cmp['last']['share'] ) );
+	}
+
+	/**
+	 * Save settings through the regular sanitizer.
+	 *
+	 * @param array $changes Changes.
+	 */
+	private function set( array $changes ) {
+		$clean = WPNL_Admin::instance()->sanitize( array_merge( WPNL_Settings::get(), $changes ) );
+		remove_all_filters( 'sanitize_option_' . WPNL_OPTION );
+		update_option( WPNL_OPTION, $clean );
+		WPNL_Settings::flush();
+		WPNL_Rules::reset();
+	}
+}

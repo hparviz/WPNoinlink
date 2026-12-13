@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
- * Description:       جلوی «کشف» شدن آدرس‌های بی‌ارزش (فیلتر، مرتب‌سازی، افزودن به سبد، ورود، replytocom و ...) توسط گوگل را می‌گیرد؛ لینک‌های <a href> منطبق با قوانین را به عنصر بدون href تبدیل می‌کند که با جاوااسکریپت کار می‌کند.
- * Version:           1.2.0
+ * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
+ * Version:           1.3.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
- * Author:            حمید پرویز
+ * Author:            Hamid Parviz
  * Author URI:        https://hparviz.ir
  * Update URI:        https://github.com/hparviz/WPNoinlink
  * License:           GPL-2.0-or-later
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.2.0' );
+define( 'WPNL_VERSION', '1.3.0' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -30,13 +30,20 @@ require_once WPNL_DIR . 'includes/class-wpnl-seo.php';
 require_once WPNL_DIR . 'includes/class-wpnl-rules.php';
 require_once WPNL_DIR . 'includes/class-wpnl-converter.php';
 require_once WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
+require_once WPNL_DIR . 'includes/class-wpnl-stats.php';
 require_once WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require_once WPNL_DIR . 'includes/class-wpnl-editor.php';
 require_once WPNL_DIR . 'includes/class-wpnl-updater.php';
 
-if ( is_admin() ) {
+if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-detector.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-admin.php';
+}
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once WPNL_DIR . 'includes/class-wpnl-cli.php';
+	WP_CLI::add_command( 'wpnl', 'WPNL_CLI' );
 }
 
 /**
@@ -62,11 +69,54 @@ add_action(
 	}
 );
 
+/**
+ * Interface language chosen in the settings ('' = same as WordPress).
+ *
+ * @return string
+ */
+function wpnl_ui_language() {
+	$s = get_option( WPNL_OPTION, array() );
+	return is_array( $s ) && in_array( $s['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $s['ui_language'] : '';
+}
+
+// English is built in: when it is chosen, no translation file of the plugin may load (also not just-in-time).
+add_filter(
+	'override_load_textdomain',
+	static function ( $override, $domain ) {
+		return 'wpnoinlink' === $domain && 'en_US' === wpnl_ui_language() ? true : $override;
+	},
+	10,
+	2
+);
+
 add_action(
 	'init',
 	static function () {
-		load_plugin_textdomain( 'wpnoinlink', false, dirname( plugin_basename( WPNL_FILE ) ) . '/languages' );
-	}
+		$lang = wpnl_ui_language();
+		if ( 'en_US' === $lang ) {
+			unload_textdomain( 'wpnoinlink' );
+		} elseif ( 'fa_IR' === $lang ) {
+			unload_textdomain( 'wpnoinlink', true );
+			load_textdomain( 'wpnoinlink', WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo', 'fa_IR' );
+		} else {
+			load_plugin_textdomain( 'wpnoinlink', false, dirname( plugin_basename( WPNL_FILE ) ) . '/languages' );
+		}
+	},
+	1
+);
+
+// Block-editor strings follow the same choice.
+add_filter(
+	'load_script_translation_file',
+	static function ( $file, $handle, $domain ) {
+		$lang = wpnl_ui_language();
+		if ( 'wpnoinlink' !== $domain || '' === $lang || ! is_string( $file ) ) {
+			return $file;
+		}
+		return 'en_US' === $lang ? false : preg_replace( '~wpnoinlink-[a-zA-Z_]+-~', 'wpnoinlink-' . $lang . '-', $file );
+	},
+	10,
+	3
 );
 
 /** Add default settings to the current site. */
@@ -83,10 +133,12 @@ register_activation_hook(
 			foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
 				switch_to_blog( $site_id );
 				wpnl_install_site();
+				WPNL_Stats::activated();
 				restore_current_blog();
 			}
 		} else {
 			wpnl_install_site();
+			WPNL_Stats::activated();
 		}
 	}
 );
@@ -112,8 +164,8 @@ add_filter(
 	static function ( $meta, $file ) {
 		if ( plugin_basename( WPNL_FILE ) === $file ) {
 			$meta[] = '<a href="https://github.com/' . esc_attr( WPNL_GITHUB_REPO ) . '" target="_blank" rel="noopener">GitHub</a>';
-			$meta[] = '<a href="https://t.me/hparvizir" target="_blank" rel="noopener">' . esc_html__( 'کانال تلگرام', 'wpnoinlink' ) . '</a>';
-			$meta[] = '<a href="' . esc_url( WPNL_URL . 'docs/guide.html' ) . '" target="_blank" rel="noopener">' . esc_html__( 'راهنمای راه‌اندازی', 'wpnoinlink' ) . '</a>';
+			$meta[] = '<a href="https://t.me/hparvizir" target="_blank" rel="noopener">' . esc_html__( 'Telegram channel', 'wpnoinlink' ) . '</a>';
+			$meta[] = '<a href="' . esc_url( WPNL_URL . 'docs/guide.html' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Setup guide', 'wpnoinlink' ) . '</a>';
 		}
 		return $meta;
 	},
@@ -125,7 +177,7 @@ add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),
 	static function ( $links ) {
 		$url = admin_url( 'options-general.php?page=wpnoinlink' );
-		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'تنظیمات', 'wpnoinlink' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'wpnoinlink' ) . '</a>' );
 		return $links;
 	}
 );

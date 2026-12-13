@@ -11,7 +11,7 @@
 	var be = wp.blockEditor || wp.editor;
 	var __ = (wp.i18n && wp.i18n.__) || function (s) { return s; };
 	var NAME = 'wpnoinlink/hide';
-	var TITLE = __('مخفی از خزنده (WPNoinlink)', 'wpnoinlink');
+	var TITLE = __('Hide from crawlers (WPNoinlink)', 'wpnoinlink');
 
 	rt.registerFormatType(NAME, {
 		title: TITLE,

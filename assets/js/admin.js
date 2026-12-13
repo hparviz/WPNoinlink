@@ -1,5 +1,5 @@
 /*!
- * WPNoinlink admin: reset confirmation + site scanner.
+ * WPNoinlink admin: reset confirmation, live preview and site scanner.
  */
 (function () {
 	'use strict';
@@ -12,12 +12,6 @@
 			e.preventDefault();
 		}
 	});
-
-	var scanBtn = document.getElementById('wpnl-scan-btn');
-	if (!scanBtn) return;
-
-	function host(h) { return String(h || '').toLowerCase().replace(/^www\./, ''); }
-	var siteHost = host(cfg.home ? new URL(cfg.home).host : location.host);
 
 	// Fetch with a hard timeout so one slow page never blocks the scan.
 	function fetchTimeout(url, opts, ms) {
@@ -32,6 +26,142 @@
 			throw err;
 		});
 	}
+
+	function fmt(str) {
+		var args = Array.prototype.slice.call(arguments, 1);
+		var n = 0;
+		return String(str || '').replace(/%(\d+\$)?d/g, function (m, pos) {
+			return String(pos ? args[parseInt(pos, 10) - 1] : args[n++]);
+		});
+	}
+
+	/* ------------------------------------------------------------------
+	 * Live preview: count the links of a real page that the unsaved form would hide.
+	 * ---------------------------------------------------------------- */
+	(function preview() {
+		var box = document.getElementById('wpnl-preview');
+		var form = document.querySelector('.wpnl-form');
+		if (!box || !form) return;
+		var select = document.getElementById('wpnl-preview-page');
+		var out = document.getElementById('wpnl-preview-out');
+		var cache = {};
+		var timer = null;
+		var seq = 0;
+
+		function formData() {
+			var data = { presets: [] };
+			Array.prototype.forEach.call(form.elements, function (el) {
+				var m = /\[(presets|custom_rules|exclude_rules|classes|external)\]/.exec(el.name || '');
+				if (!m) return;
+				if (m[1] === 'presets') {
+					if (el.checked) data.presets.push(el.value);
+				} else if (el.type === 'checkbox') {
+					data[m[1]] = el.checked ? 1 : 0;
+				} else {
+					data[m[1]] = el.value;
+				}
+			});
+			return data;
+		}
+
+		// The page as a guest sees it; null when the browser cannot load it (the server then fetches it).
+		function pageHtml(url) {
+			if (cache[url] !== undefined) return Promise.resolve(cache[url]);
+			return fetchTimeout(url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' }, 8000)
+				.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+				.catch(function () { return null; })
+				.then(function (html) { cache[url] = html; return html; });
+		}
+
+		function el(tag, cls, text) {
+			var e = document.createElement(tag);
+			if (cls) e.className = cls;
+			if (text !== undefined) e.textContent = text;
+			return e;
+		}
+
+		function list(title, urls, cls) {
+			if (!urls || !urls.length) return null;
+			var wrap = el('div', 'wpnl-pv-list ' + cls);
+			wrap.appendChild(el('strong', '', title));
+			var ul = el('ul');
+			ul.setAttribute('dir', 'ltr');
+			urls.forEach(function (u) {
+				var short = u;
+				try { var x = new URL(u, cfg.home); short = decodeURIComponent(x.pathname + x.search); } catch (e) {}
+				ul.appendChild(el('li', '', short));
+			});
+			wrap.appendChild(ul);
+			return wrap;
+		}
+
+		function render(d) {
+			out.textContent = '';
+			var head = el('p', 'wpnl-pv-head');
+			head.appendChild(el('strong', '', fmt(cfg.i18n.pv_result, d.draft, d.total)));
+			if (d.saved !== d.draft) {
+				var diff = d.draft - d.saved;
+				head.appendChild(el('span', 'wpnl-pill ' + (diff > 0 ? 'on' : 'off'), (diff > 0 ? '+' : '') + diff));
+			}
+			head.appendChild(el('span', 'wpnl-muted', ' (' + fmt(cfg.i18n.pv_saved, d.saved) + ')'));
+			out.appendChild(head);
+			var chips = el('div', 'wpnl-chips');
+			chips.setAttribute('dir', 'ltr');
+			Object.keys(d.rules || {}).forEach(function (r) {
+				var c = el('span');
+				c.appendChild(el('code', '', r));
+				c.appendChild(document.createTextNode(' × ' + d.rules[r]));
+				chips.appendChild(c);
+			});
+			if (chips.childNodes.length) out.appendChild(chips);
+			var a = list(cfg.i18n.pv_added, d.added, 'added');
+			var b = list(cfg.i18n.pv_removed, d.removed, 'removed');
+			if (a) out.appendChild(a);
+			if (b) out.appendChild(b);
+		}
+
+		function run() {
+			var my = ++seq;
+			var url = select.value;
+			out.textContent = cfg.i18n.pv_loading;
+			box.classList.add('is-loading');
+			pageHtml(url).then(function (html) {
+				var body = new FormData();
+				body.append('action', 'wpnl_preview');
+				body.append('nonce', cfg.preview);
+				body.append('url', url);
+				body.append('form', JSON.stringify(formData()));
+				if (html) body.append('html', html);
+				return fetchTimeout(cfg.ajax, { method: 'POST', body: body, credentials: 'same-origin' }, 30000);
+			}).then(function (r) { return r.json(); }).then(function (j) {
+				if (my !== seq) return;
+				box.classList.remove('is-loading');
+				if (!j || !j.success) throw new Error('preview');
+				render(j.data);
+			}).catch(function () {
+				if (my !== seq) return;
+				box.classList.remove('is-loading');
+				out.textContent = cfg.i18n.pv_error;
+			});
+		}
+
+		function later() {
+			clearTimeout(timer);
+			timer = setTimeout(run, 700);
+		}
+
+		form.addEventListener('input', function (e) { if (/\[(custom_rules|exclude_rules|classes)\]/.test(e.target.name || '')) later(); });
+		form.addEventListener('change', function (e) { if (/\[(presets|external)\]/.test(e.target.name || '')) later(); });
+		select.addEventListener('change', run);
+		document.getElementById('wpnl-preview-run').addEventListener('click', function () { delete cache[select.value]; run(); });
+		run();
+	})();
+
+	var scanBtn = document.getElementById('wpnl-scan-btn');
+	if (!scanBtn) return;
+
+	function host(h) { return String(h || '').toLowerCase().replace(/^www\./, ''); }
+	var siteHost = host(cfg.home ? new URL(cfg.home).host : location.host);
 
 	// 1st choice: load the page in the browser as a guest (no cookies) and read its links.
 	function scanInBrowser(url) {

@@ -73,10 +73,11 @@
 	function adminBar() {
 		var node = document.getElementById('wp-admin-bar-wpnoinlink');
 		if (!node) return;
-		var els = document.querySelectorAll('[data-wpnl]');
+		// Converted links, or links that would be converted in dry-run mode.
+		var els = document.querySelectorAll('[data-wpnl],[data-wpnl-dry]');
 		var counts = {};
 		for (var i = 0; i < els.length; i++) {
-			var r = els[i].getAttribute('data-wpnl-rule') || '?';
+			var r = els[i].getAttribute('data-wpnl-rule') || els[i].getAttribute('data-wpnl-dry') || '?';
 			counts[r] = (counts[r] || 0) + 1;
 		}
 		var c = node.querySelector('.wpnl-ab-count');

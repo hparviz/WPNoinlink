@@ -11,6 +11,9 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function wpnl_uninstall_site() {
 	delete_option( 'wpnl_settings' );
 	delete_option( 'wpnl_crawl_log' );
+	foreach ( array( 'wpnl_events', 'wpnl_dry_stats', 'wpnl_installed', 'wpnl_welcome' ) as $option ) {
+		delete_option( $option );
+	}
 	delete_transient( 'wpnl_gh_release' );
 }
 

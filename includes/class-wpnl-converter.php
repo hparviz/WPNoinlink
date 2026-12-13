@@ -2,9 +2,9 @@
 /**
  * Rewrites <a href> elements that match the rules into crawler-invisible elements.
  *
- * <a href="/shop/?orderby=price" class="x">قیمت</a>
+ * <a href="/shop/?orderby=price" class="x">Price</a>
  *   becomes
- * <a data-wpnl="L3Nob3AvP29yZGVyYnk9cHJpY2U=" role="link" tabindex="0" class="x">قیمت</a>
+ * <a data-wpnl="L3Nob3AvP29yZGVyYnk9cHJpY2U=" role="link" tabindex="0" class="x">Price</a>
  *
  * There is no href, so the URL is not discovered from the HTML/DOM; the click is
  * handled by assets/js/wpnoinlink.js.
@@ -31,6 +31,12 @@ class WPNL_Converter {
 
 	/** @var bool Add data-wpnl-rule (matching rule) to converted links; used for administrators. */
 	public $annotate = false;
+
+	/** @var bool|null Dry run: count matching links but leave them untouched (null = from settings). */
+	public $dry = null;
+
+	/** @var string[] Converted URLs (first 500), used by the live preview. */
+	public $hrefs = array();
 
 	/** @var string[]|null */
 	private $classes = null;
@@ -111,7 +117,7 @@ class WPNL_Converter {
 		}
 
 		$attrs = self::parse_attrs( $attr_str );
-		if ( ! isset( $attrs['href'] ) || array_key_exists( 'data-wpnl', $attrs ) ) {
+		if ( ! isset( $attrs['href'] ) || array_key_exists( 'data-wpnl', $attrs ) || array_key_exists( 'data-wpnl-dry', $attrs ) ) {
 			return $m[0];
 		}
 
@@ -125,9 +131,9 @@ class WPNL_Converter {
 
 		$rule = null;
 		if ( in_array( 'wpnl', $classes, true ) || array_key_exists( 'data-wpnl-hide', $attrs ) || false !== strpos( $inner, 'wpnl-mark' ) ) {
-			$rule = __( 'دستی (کلاس/ویرایشگر)', 'wpnoinlink' );
+			$rule = __( 'Manual (class/editor)', 'wpnoinlink' );
 		} elseif ( array_intersect( $classes, $this->classes() ) ) {
-			$rule = __( 'کلاس CSS', 'wpnoinlink' );
+			$rule = __( 'CSS class', 'wpnoinlink' );
 		} else {
 			$href_trim = trim( $href );
 			if ( '' === $href_trim || '#' === $href_trim[0] ) {
@@ -150,6 +156,17 @@ class WPNL_Converter {
 		$key = null === $rule ? 'filter' : $rule;
 		++$this->count;
 		$this->rule_hits[ $key ] = ( isset( $this->rule_hits[ $key ] ) ? $this->rule_hits[ $key ] : 0 ) + 1;
+		if ( count( $this->hrefs ) < 500 ) {
+			$this->hrefs[] = $href;
+		}
+
+		if ( null === $this->dry ) {
+			$this->dry = (bool) WPNL_Settings::value( 'dry_run' );
+		}
+		if ( $this->dry ) {
+			// Dry run: keep the link; administrators get a marker for the admin-bar counter.
+			return $this->annotate ? '<a data-wpnl-dry="' . esc_attr( $key ) . '"' . $attr_str . '>' . $inner . '</a>' : $m[0];
+		}
 		return $this->build( $href, $attrs, $inner, $key );
 	}
 
@@ -207,6 +224,31 @@ class WPNL_Converter {
 			}
 		}
 		return $html . '>' . $inner . '</' . $tag . '>';
+	}
+
+	/**
+	 * Turn converted links back into normal <a href> (used by the live preview, which
+	 * may receive a page that the plugin already converted).
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function unconvert( $html ) {
+		$res = preg_replace_callback(
+			'~<(a|span|button)(\s[^>]*?\bdata-wpnl\s*=\s*"[^"]*"[^>]*)>(.*?)</\1>~is',
+			static function ( $m ) {
+				$attrs = self::parse_attrs( $m[2] );
+				$raw   = html_entity_decode( (string) $attrs['data-wpnl'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$href  = array_key_exists( 'data-wpnl-raw', $attrs ) ? $raw : (string) base64_decode( $raw, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+				$rest  = preg_replace( '~\s(?:data-wpnl(?:-raw|-rule|-target)?|role|tabindex)\s*=\s*"[^"]*"~i', '', $m[2] );
+				if ( 'button' === strtolower( $m[1] ) ) {
+					$rest = preg_replace( '~\stype\s*=\s*"button"~i', '', $rest );
+				}
+				return '<a href="' . esc_attr( $href ) . '"' . $rest . '>' . $m[3] . '</a>';
+			},
+			(string) $html
+		);
+		return null === $res ? (string) $html : $res;
 	}
 
 	/**

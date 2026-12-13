@@ -40,7 +40,21 @@ class WPNL_Settings {
 			'crawl_log'          => 1,        // log verified Googlebot hits.
 			'ajax_convert'       => 1,        // convert HTML inside front-end AJAX responses.
 			'adminbar'           => 1,        // admin-bar counter on the front end.
+			'dry_run'            => 0,        // count matching links only, change nothing.
+			'ui_language'        => '',       // '' = WordPress language, or fa_IR / en_US.
 		);
+	}
+
+	/**
+	 * Translate a default-rule comment, but only once translations may load (WP 6.7+ warns
+	 * about loading them before init).
+	 *
+	 * @param string $text English text.
+	 * @return string
+	 */
+	private static function t( $text ) {
+		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the literals are listed in wpnl_i18n_extra().
+		return did_action( 'init' ) ? translate( $text, 'wpnoinlink' ) : $text;
 	}
 
 	/**
@@ -53,13 +67,13 @@ class WPNL_Settings {
 		return implode(
 			"\n",
 			array(
-				'# قوانین سفارشی ووکامرس (هر خط یک قانون؛ خطوط # غیرفعال هستند)',
+				'# ' . self::t( 'WooCommerce custom rules (one rule per line; lines starting with # are off)' ),
 				'',
-				'# فیلتر بر اساس ویژگی‌های رایج (اگر از فیلتر پارامتری استفاده می‌کنید)',
+				'# ' . self::t( 'Filters on common attributes (if you use parameter filters)' ),
 				'?color',
 				'?size',
 				'',
-				'# نمونه‌ها؛ برای فعال‌سازی # را بردارید:',
+				'# ' . self::t( 'Examples; remove the # to activate:' ),
 				'# ?brand',
 				'# /product-tag/*',
 				'# ?product_cat',
@@ -77,7 +91,7 @@ class WPNL_Settings {
 		return implode(
 			"\n",
 			array(
-				'# آدرس‌هایی که هرگز نباید مخفی شوند (مثلاً صفحه فیلتری که صفحه فرود سئو است)',
+				'# ' . self::t( 'URLs that must never be hidden (for example a filter page that is an SEO landing page)' ),
 				'# ?filter_brand=samsung',
 			)
 		);
@@ -91,7 +105,7 @@ class WPNL_Settings {
 	public static function presets() {
 		$presets = array(
 			'wc_filters' => array(
-				'label' => __( 'فیلتر و مرتب‌سازی محصولات (ووکامرس، Woodmart، WOOF، YITH، JetSmartFilters و ...)', 'wpnoinlink' ),
+				'label' => __( 'Product filters and sorting (WooCommerce, Woodmart, WOOF, YITH, JetSmartFilters, …)', 'wpnoinlink' ),
 				'rules' => array(
 					// WooCommerce core: sorting, layered nav, price & rating widgets.
 					'?orderby', '?order', '?filter_*', '?query_type_*', '?min_price', '?max_price',
@@ -105,7 +119,7 @@ class WPNL_Settings {
 				),
 			),
 			'wc_actions' => array(
-				'label' => __( 'افزودن به سبد / حذف از سبد / علاقه‌مندی / مقایسه / مشاهده سریع', 'wpnoinlink' ),
+				'label' => __( 'Add to cart / remove from cart / wishlist / compare / quick view', 'wpnoinlink' ),
 				'rules' => array(
 					'?add-to-cart', '?added-to-cart', '?remove_item', '?undo_item', '?quantity',
 					'?add_to_wishlist', '?remove_from_wishlist', '?wishlist-action', '?wishlist_notice',
@@ -114,34 +128,34 @@ class WPNL_Settings {
 				),
 			),
 			'wc_pages'   => array(
-				'label' => __( 'صفحات سبد خرید، تسویه حساب، حساب کاربری، علاقه‌مندی و مقایسه', 'wpnoinlink' ),
+				'label' => __( 'Cart, checkout, my account, wishlist and compare pages', 'wpnoinlink' ),
 				'rules' => array(), // Filled dynamically below.
 			),
 			'wc_misc'    => array(
-				'label' => __( 'تغییر واحد پول، ردیابی و پارامترهای بازاریابی', 'wpnoinlink' ),
+				'label' => __( 'Currency switching, tracking and marketing parameters', 'wpnoinlink' ),
 				'rules' => array(
 					'?currency', '?wmc-currency', '?wcml-currency', '?wcpbc-manual-country',
 					'?utm_*', '?gclid', '?fbclid', '?ref', '?share',
 				),
 			),
 			'seo_noindex' => array(
-				'label' => __( 'هماهنگ با noindex افزونه سئو (Yoast / Rank Math): برچسب‌ها، نویسنده و ...', 'wpnoinlink' ),
+				'label' => __( 'Follow the noindex settings of the SEO plugin (Yoast / Rank Math): tags, authors, …', 'wpnoinlink' ),
 				'rules' => class_exists( 'WPNL_SEO' ) ? WPNL_SEO::rules() : array(),
 			),
 			'login'      => array(
-				'label' => __( 'ورود، عضویت، خروج و پیشخوان', 'wpnoinlink' ),
+				'label' => __( 'Login, registration, logout and dashboard', 'wpnoinlink' ),
 				'rules' => array( '/wp-login.php*', '/wp-admin*', '?redirect_to', '?action=logout', '?action=lostpassword', '?action=register', '?loggedout', '?login', '?type=forgot-password', '?type=register' ),
 			),
 			'comments'   => array(
-				'label' => __( 'پاسخ به دیدگاه (replytocom) و صفحه‌بندی دیدگاه‌ها', 'wpnoinlink' ),
+				'label' => __( 'Comment replies (replytocom) and comment pages', 'wpnoinlink' ),
 				'rules' => array( '?replytocom', '*/comment-page-*' ),
 			),
 			'search'     => array(
-				'label' => __( 'لینک‌های جستجو (?s=)', 'wpnoinlink' ),
+				'label' => __( 'Search links (?s=)', 'wpnoinlink' ),
 				'rules' => array( '?s', '/search/*' ),
 			),
 			'feeds'      => array(
-				'label' => __( 'لینک‌های فید (RSS)', 'wpnoinlink' ),
+				'label' => __( 'Feed links (RSS)', 'wpnoinlink' ),
 				'rules' => array( '*/feed', '*/feed/', '*/feed/*', '?feed' ),
 			),
 		);
@@ -200,6 +214,15 @@ class WPNL_Settings {
 	/** Reset the in-memory cache (after save). */
 	public static function flush() {
 		self::$cache = null;
+	}
+
+	/**
+	 * Use unsaved settings for the rest of the request (live preview). Call flush() afterwards.
+	 *
+	 * @param array $settings Settings to merge over the saved ones.
+	 */
+	public static function override( array $settings ) {
+		self::$cache = array_merge( self::get(), $settings );
 	}
 
 	/**

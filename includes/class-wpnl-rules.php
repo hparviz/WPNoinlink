@@ -267,22 +267,22 @@ class WPNL_Rules {
 		$this->compile();
 		$info = $this->parse( $url );
 		if ( ! $info ) {
-			return array( false, __( 'آدرس نامعتبر است یا از نوع mailto/tel/javascript/# است.', 'wpnoinlink' ) );
+			return array( false, __( 'Invalid URL, or a mailto/tel/javascript/# link.', 'wpnoinlink' ) );
 		}
 		if ( ! $info['internal'] && ! WPNL_Settings::value( 'external' ) ) {
-			return array( false, __( 'لینک خارجی است و گزینه «اعمال روی لینک‌های خارجی» غیرفعال است.', 'wpnoinlink' ) );
+			return array( false, __( 'External link, and “Apply the rules to external links too” is off.', 'wpnoinlink' ) );
 		}
 		foreach ( $this->exclude as $rule ) {
 			if ( $this->rule_matches( $rule[1], $info ) ) {
-				return array( false, __( 'با قانون استثنا منطبق است:', 'wpnoinlink' ) . ' ' . $rule[0] );
+				return array( false, __( 'Matches the exception rule:', 'wpnoinlink' ) . ' ' . $rule[0] );
 			}
 		}
 		foreach ( $this->include as $rule ) {
 			if ( $this->rule_matches( $rule[1], $info ) ) {
-				return array( true, __( 'با قانون منطبق است:', 'wpnoinlink' ) . ' ' . $rule[0] );
+				return array( true, __( 'Matches the rule:', 'wpnoinlink' ) . ' ' . $rule[0] );
 			}
 		}
-		return array( false, __( 'با هیچ قانونی منطبق نیست؛ لینک دست نخورده باقی می‌ماند.', 'wpnoinlink' ) );
+		return array( false, __( 'Matches no rule; the link stays untouched.', 'wpnoinlink' ) );
 	}
 
 	/**

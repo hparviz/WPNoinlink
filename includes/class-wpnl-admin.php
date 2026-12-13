@@ -28,8 +28,11 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
+		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
+		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
+		add_action( 'admin_notices', array( $this, 'welcome_notice' ) );
 	}
 
 	/** Menu item. */
@@ -65,15 +68,24 @@ class WPNL_Admin {
 			'wpnl-admin',
 			'wpnlAdmin',
 			array(
-				'ajax'  => admin_url( 'admin-ajax.php' ),
-				'home'  => home_url( '/' ),
-				'nonce' => wp_create_nonce( 'wpnl_scan' ),
-				'i18n'  => array(
-					'scanning' => __( 'در حال اسکن', 'wpnoinlink' ),
-					'none'     => __( 'لینک مشکوکی پیدا نشد؛ همه لینک‌های پارامتری تبدیل شده‌اند.', 'wpnoinlink' ),
-					'done'     => __( 'اسکن تمام شد؛ در حال تحلیل ...', 'wpnoinlink' ),
-					'failed'   => __( 'صفحات ناموفق', 'wpnoinlink' ),
-					'reset'    => __( 'همه تنظیمات به حالت پیشنهادی ووکامرس برگردد؟ قوانین سفارشی شما پاک می‌شود.', 'wpnoinlink' ),
+				'ajax'    => admin_url( 'admin-ajax.php' ),
+				'home'    => home_url( '/' ),
+				'nonce'   => wp_create_nonce( 'wpnl_scan' ),
+				'preview' => wp_create_nonce( 'wpnl_preview' ),
+				'i18n'    => array(
+					'pv_loading' => __( 'Checking the page …', 'wpnoinlink' ),
+					/* translators: 1: links hidden with the form as it is now, 2: links on the page */
+					'pv_result'  => __( '%1$d of %2$d links on this page will be hidden', 'wpnoinlink' ),
+					/* translators: %d: links hidden with the saved settings */
+					'pv_saved'   => __( 'saved settings: %d', 'wpnoinlink' ),
+					'pv_added'   => __( 'Newly hidden', 'wpnoinlink' ),
+					'pv_removed' => __( 'No longer hidden', 'wpnoinlink' ),
+					'pv_error'   => __( 'The page could not be loaded.', 'wpnoinlink' ),
+					'scanning' => __( 'Scanning', 'wpnoinlink' ),
+					'none'     => __( 'No suspicious links found; all parameter links are converted.', 'wpnoinlink' ),
+					'done'     => __( 'Scan finished; analysing …', 'wpnoinlink' ),
+					'failed'   => __( 'Failed pages', 'wpnoinlink' ),
+					'reset'    => __( 'Restore all settings to the recommended WooCommerce defaults? Your custom rules will be removed.', 'wpnoinlink' ),
 				),
 			)
 		);
@@ -90,11 +102,14 @@ class WPNL_Admin {
 		$defaults = WPNL_Settings::defaults();
 		$out      = array();
 
+		$old      = WPNL_Settings::get();
+
 		// "Restore recommended WooCommerce settings" button.
 		if ( ! empty( $in['_reset'] ) ) {
-			add_settings_error( WPNL_OPTION, 'wpnl_reset', __( 'تنظیمات پیشنهادی ووکامرس بازگردانی شد.', 'wpnoinlink' ), 'updated' );
+			self::settings_error( 'wpnl_reset', __( 'Recommended WooCommerce settings restored.', 'wpnoinlink' ), 'updated' );
 			WPNL_Settings::flush();
 			WPNL_Rules::reset();
+			WPNL_Stats::event( 'reset' );
 			return $defaults;
 		}
 
@@ -113,7 +128,7 @@ class WPNL_Admin {
 			$text = sanitize_textarea_field( (string) ( $in[ $key ] ?? '' ) );
 			foreach ( WPNL_Settings::lines( $text ) as $line ) {
 				if ( 0 === stripos( $line, 'regex:' ) && null === WPNL_Rules::compile_rule( $line ) ) {
-					add_settings_error( WPNL_OPTION, 'bad_regex', __( 'عبارت منظم نامعتبر است و نادیده گرفته می‌شود:', 'wpnoinlink' ) . ' ' . esc_html( $line ) );
+					self::settings_error( 'bad_regex', __( 'Invalid regular expression, ignored:', 'wpnoinlink' ) . ' ' . esc_html( $line ) );
 				}
 			}
 			$out[ $key ] = $text;
@@ -121,11 +136,63 @@ class WPNL_Admin {
 
 		$out['classes'] = sanitize_text_field( (string) ( $in['classes'] ?? '' ) );
 
+		$out['ui_language'] = in_array( $in['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $in['ui_language'] : '';
+
+		if ( $out['dry_run'] && empty( $old['dry_run'] ) ) {
+			WPNL_Stats::reset_dry();
+			WPNL_Stats::event( 'dry_on' );
+		} elseif ( ! $out['dry_run'] && ! empty( $old['dry_run'] ) ) {
+			WPNL_Stats::event( 'dry_off' );
+		}
+		WPNL_Stats::event( 'settings' );
+
 		WPNL_Settings::flush();
 		WPNL_Rules::reset();
 		delete_site_transient( 'update_plugins' );
 		delete_transient( 'wpnl_gh_release' );
 		return $out;
+	}
+
+	/**
+	 * Text direction of the plugin screens: follows the plugin language, not only the site.
+	 *
+	 * @return string rtl|ltr
+	 */
+	public static function dir() {
+		$lang = wpnl_ui_language();
+		if ( '' === $lang ) {
+			return is_rtl() && is_textdomain_loaded( 'wpnoinlink' ) ? 'rtl' : 'ltr';
+		}
+		return 'fa_IR' === $lang ? 'rtl' : 'ltr';
+	}
+
+	/**
+	 * add_settings_error() when available (it is not loaded in WP-CLI).
+	 *
+	 * @param string $code    Code.
+	 * @param string $message Message.
+	 * @param string $type    Type.
+	 */
+	private static function settings_error( $code, $message, $type = 'error' ) {
+		if ( function_exists( 'add_settings_error' ) ) {
+			add_settings_error( WPNL_OPTION, $code, $message, $type );
+		}
+	}
+
+	/**
+	 * Rule-related fields from a (possibly unsaved) settings form.
+	 *
+	 * @param array $in Raw input.
+	 * @return array
+	 */
+	private static function rule_fields( array $in ) {
+		return array(
+			'presets'       => array_values( array_intersect( array_map( 'strval', (array) ( $in['presets'] ?? array() ) ), array_keys( WPNL_Settings::presets() ) ) ),
+			'custom_rules'  => sanitize_textarea_field( (string) ( $in['custom_rules'] ?? '' ) ),
+			'exclude_rules' => sanitize_textarea_field( (string) ( $in['exclude_rules'] ?? '' ) ),
+			'classes'       => sanitize_text_field( (string) ( $in['classes'] ?? '' ) ),
+			'external'      => empty( $in['external'] ) ? 0 : 1,
+		);
 	}
 
 	/* ---------------------------------------------------------------------
@@ -135,7 +202,7 @@ class WPNL_Admin {
 	/** Capability + nonce guard for admin-post handlers. */
 	private function guard( $action ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'دسترسی ندارید.', 'wpnoinlink' ) );
+			wp_die( esc_html__( 'You do not have permission.', 'wpnoinlink' ) );
 		}
 		check_admin_referer( $action );
 	}
@@ -160,7 +227,7 @@ class WPNL_Admin {
 			$existing = WPNL_Settings::lines( $s['custom_rules'] );
 			$add      = array_diff( $new, $existing );
 			if ( $add ) {
-				$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# " . __( 'افزوده از ابزار تحلیل', 'wpnoinlink' ) . ' ' . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
+				$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# " . __( 'Added from the analyzer', 'wpnoinlink' ) . ' ' . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
 				update_option( WPNL_OPTION, $s );
 			}
 		}
@@ -201,6 +268,7 @@ class WPNL_Admin {
 		unset( $data['_reset'] );
 		// update_option runs sanitize() on the merged array.
 		update_option( WPNL_OPTION, array_merge( WPNL_Settings::defaults(), $data ) );
+		WPNL_Stats::event( 'import' );
 		$this->back( 'tools', 'imported' );
 	}
 
@@ -209,6 +277,115 @@ class WPNL_Admin {
 		$this->guard( 'wpnl_clear_log' );
 		WPNL_Crawl_Log::clear();
 		$this->back( 'crawl', 'log_cleared' );
+	}
+
+	/** Hide the welcome notice. */
+	public function handle_dismiss_welcome() {
+		$this->guard( 'wpnl_dismiss_welcome' );
+		delete_option( 'wpnl_welcome' );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+
+	/** First-run notice after activation, with the detected theme/plugins. */
+	public function welcome_notice() {
+		if ( ! get_option( 'wpnl_welcome' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && 'settings_page_wpnoinlink' === $screen->id ) {
+			return;
+		}
+		$names   = wp_list_pluck( WPNL_Detector::detect(), 'name' );
+		$missing = count( WPNL_Detector::missing_rules() );
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=wpnl_dismiss_welcome' ), 'wpnl_dismiss_welcome' );
+		?>
+		<div class="notice notice-info">
+			<p><strong><?php esc_html_e( 'WPNoinlink is active with the recommended WooCommerce settings.', 'wpnoinlink' ); ?></strong>
+			<?php
+			if ( $names ) {
+				/* translators: %s: list of detected themes and plugins */
+				echo ' ' . esc_html( sprintf( __( 'Detected on your site: %s.', 'wpnoinlink' ), implode( ', ', $names ) ) );
+			}
+			if ( $missing ) {
+				/* translators: %d: number of suggested rules */
+				echo ' ' . esc_html( sprintf( _n( '%d extra rule is suggested for them.', '%d extra rules are suggested for them.', $missing, 'wpnoinlink' ), $missing ) );
+			}
+			?>
+			</p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink' ) ); ?>"><?php esc_html_e( 'Review the settings', 'wpnoinlink' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'Dismiss', 'wpnoinlink' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * AJAX: live preview. Counts the links of one page that the saved settings and the
+	 * unsaved form would hide, and lists the difference.
+	 */
+	public function ajax_preview() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		check_ajax_referer( 'wpnl_preview', 'nonce' );
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput
+		$url  = esc_url_raw( wp_unslash( $_POST['url'] ?? '' ) );
+		$html = isset( $_POST['html'] ) ? (string) wp_unslash( $_POST['html'] ) : '';
+		$form = isset( $_POST['form'] ) ? json_decode( (string) wp_unslash( $_POST['form'] ), true ) : array();
+		// phpcs:enable
+		if ( '' === $html ) {
+			if ( ! WPNL_Rules::is_internal( $url ) ) {
+				wp_send_json_error( 'url' );
+			}
+			$res = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+			if ( is_wp_error( $res ) ) {
+				wp_send_json_error( $res->get_error_message() );
+			}
+			$html = (string) wp_remote_retrieve_body( $res );
+		}
+		$html  = WPNL_Converter::unconvert( substr( $html, 0, 4 * MB_IN_BYTES ) );
+		$total = preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html );
+
+		$saved = self::preview_run( $html, null );
+		$draft = self::preview_run( $html, self::rule_fields( is_array( $form ) ? $form : array() ) );
+
+		arsort( $draft['rules'] );
+		wp_send_json_success(
+			array(
+				'total'   => (int) $total,
+				'saved'   => $saved['count'],
+				'draft'   => $draft['count'],
+				'rules'   => array_slice( $draft['rules'], 0, 12, true ),
+				'added'   => array_slice( array_values( array_diff( $draft['hrefs'], $saved['hrefs'] ) ), 0, 8 ),
+				'removed' => array_slice( array_values( array_diff( $saved['hrefs'], $draft['hrefs'] ) ), 0, 8 ),
+			)
+		);
+	}
+
+	/**
+	 * Convert the HTML with the saved settings (null) or with overridden rule fields.
+	 *
+	 * @param string     $html   HTML.
+	 * @param array|null $fields Rule fields.
+	 * @return array{count:int,rules:array,hrefs:array}
+	 */
+	private static function preview_run( $html, $fields ) {
+		if ( null !== $fields ) {
+			WPNL_Settings::override( $fields );
+		}
+		WPNL_Rules::reset();
+		$conv      = new WPNL_Converter();
+		$conv->dry = false;
+		$conv->convert( $html );
+		WPNL_Settings::flush();
+		WPNL_Rules::reset();
+		return array(
+			'count' => $conv->count,
+			'rules' => $conv->rule_hits,
+			'hrefs' => array_values( array_unique( $conv->hrefs ) ),
+		);
 	}
 
 	/** AJAX: scan one page of the site. */
@@ -250,10 +427,10 @@ class WPNL_Admin {
 	/** Show notice from ?wpnl_msg=. */
 	private function notice() {
 		$msgs = array(
-			'rules_added'   => array( 'success', __( 'قوانین انتخاب‌شده به «قوانین سفارشی» اضافه شدند.', 'wpnoinlink' ) ),
-			'imported'      => array( 'success', __( 'تنظیمات با موفقیت درون‌ریزی شد.', 'wpnoinlink' ) ),
-			'import_failed' => array( 'error', __( 'فایل یا متن JSON معتبر نیست.', 'wpnoinlink' ) ),
-			'log_cleared'   => array( 'success', __( 'گزارش خزش پاک شد.', 'wpnoinlink' ) ),
+			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ),
+			'imported'      => array( 'success', __( 'Settings imported successfully.', 'wpnoinlink' ) ),
+			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
+			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
 		);
 		$key  = isset( $_GET['wpnl_msg'] ) ? sanitize_key( $_GET['wpnl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $msgs[ $key ] ) ) {
@@ -267,14 +444,14 @@ class WPNL_Admin {
 			return;
 		}
 		$tabs = array(
-			'settings' => __( 'تنظیمات', 'wpnoinlink' ),
-			'tools'    => __( 'ابزارها (تحلیل، اسکن، پشتیبان)', 'wpnoinlink' ),
-			'crawl'    => __( 'گزارش خزش Googlebot', 'wpnoinlink' ),
+			'settings' => __( 'Settings', 'wpnoinlink' ),
+			'tools'    => __( 'Tools (analyze, scan, backup)', 'wpnoinlink' ),
+			'crawl'    => __( 'Googlebot crawl report', 'wpnoinlink' ),
 		);
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification
 		$tab  = isset( $tabs[ $tab ] ) ? $tab : 'settings';
 		?>
-		<div class="wrap wpnl-wrap">
+		<div class="wrap wpnl-wrap" dir="<?php echo esc_attr( self::dir() ); ?>">
 			<?php $this->render_hero(); ?>
 			<h1 class="screen-reader-text">WPNoinlink</h1>
 			<?php $this->notice(); ?>
@@ -298,6 +475,7 @@ class WPNL_Admin {
 
 	/** Settings tab. */
 	private function render_settings() {
+		delete_option( 'wpnl_welcome' );
 		$s       = WPNL_Settings::get();
 		$name    = WPNL_OPTION;
 		$presets = WPNL_Settings::presets();
@@ -310,11 +488,27 @@ class WPNL_Admin {
 				<?php settings_fields( 'wpnl_group' ); ?>
 
 				<section class="wpnl-card wpnl-status">
-					<?php $this->checkbox( 'enabled', __( 'فعال‌سازی تبدیل لینک‌ها', 'wpnoinlink' ), __( 'لینک‌های منطبق با قوانین از حالت <a href> خارج می‌شوند؛ کاربر با کلیک همچنان به همان آدرس می‌رود.', 'wpnoinlink' ) ); ?>
+					<div class="wpnl-switches">
+						<?php
+						$this->checkbox( 'enabled', __( 'Enable link conversion', 'wpnoinlink' ), __( 'Links that match the rules stop being <a href> links; a click still takes the visitor to the same address.', 'wpnoinlink' ) );
+						$this->checkbox( 'dry_run', __( 'Dry run (count only)', 'wpnoinlink' ), __( 'Links stay unchanged and no noindex is added; the plugin only counts what it would hide. Use it to test safely on a large site.', 'wpnoinlink' ) );
+						?>
+					</div>
+					<?php $this->render_dry_stats(); ?>
+					<p class="wpnl-lang">
+						<label for="wpnl_lang"><span class="dashicons dashicons-translation" aria-hidden="true"></span> <?php esc_html_e( 'Plugin language', 'wpnoinlink' ); ?></label>
+						<select id="wpnl_lang" name="<?php echo esc_attr( $name ); ?>[ui_language]">
+							<option value="" <?php selected( $s['ui_language'], '' ); ?>><?php esc_html_e( 'Same as WordPress', 'wpnoinlink' ); ?></option>
+							<option value="fa_IR" <?php selected( $s['ui_language'], 'fa_IR' ); ?>>فارسی</option>
+							<option value="en_US" <?php selected( $s['ui_language'], 'en_US' ); ?>>English</option>
+						</select>
+					</p>
 				</section>
 
+				<?php $this->render_detected(); ?>
+
 				<section class="wpnl-card">
-					<?php $this->card_head( 'dashicons-screenoptions', __( 'قوانین آماده', 'wpnoinlink' ), __( 'گروه‌های آماده برای ووکامرس و وردپرس؛ هر کدام را که لازم ندارید خاموش کنید.', 'wpnoinlink' ) ); ?>
+					<?php $this->card_head( 'dashicons-screenoptions', __( 'Presets', 'wpnoinlink' ), __( 'Ready-made groups for WooCommerce and WordPress; switch off any you do not need.', 'wpnoinlink' ) ); ?>
 					<div class="wpnl-presets">
 						<?php foreach ( $presets as $key => $preset ) : ?>
 							<label class="wpnl-preset">
@@ -326,87 +520,191 @@ class WPNL_Admin {
 							</label>
 						<?php endforeach; ?>
 					</div>
-					<p class="description"><?php esc_html_e( 'قانون «افزونه سئو» به‌صورت خودکار از تنظیمات noindex افزونه Yoast یا Rank Math ساخته می‌شود (مثلاً اگر برچسب‌ها یا صفحه نویسنده noindex باشند).', 'wpnoinlink' ); ?></p>
+					<p class="description"><?php esc_html_e( 'The “SEO plugin” rule is built automatically from the noindex settings of Yoast or Rank Math (for example when tags or author pages are noindex).', 'wpnoinlink' ); ?></p>
 				</section>
 
+				<?php $this->render_preview(); ?>
+
 				<section class="wpnl-card">
-					<?php $this->card_head( 'dashicons-editor-code', __( 'قوانین شما', 'wpnoinlink' ), __( 'هر قانون در یک خط. خطوط شروع شده با # توضیح هستند. ستاره * یعنی «هر چیزی».', 'wpnoinlink' ) ); ?>
+					<?php $this->card_head( 'dashicons-editor-code', __( 'Your rules', 'wpnoinlink' ), __( 'One rule per line. Lines starting with # are comments. A star * means “anything”.', 'wpnoinlink' ) ); ?>
 					<div class="wpnl-grid2">
 						<div>
-							<label class="wpnl-label" for="wpnl_custom"><?php esc_html_e( 'قوانین سفارشی', 'wpnoinlink' ); ?></label>
+							<label class="wpnl-label" for="wpnl_custom"><?php esc_html_e( 'Custom rules', 'wpnoinlink' ); ?></label>
 							<textarea id="wpnl_custom" name="<?php echo esc_attr( $name ); ?>[custom_rules]" rows="10" class="large-text code" dir="ltr"><?php echo esc_textarea( $s['custom_rules'] ); ?></textarea>
 						</div>
 						<div>
-							<label class="wpnl-label" for="wpnl_exclude"><?php esc_html_e( 'استثناها', 'wpnoinlink' ); ?></label>
+							<label class="wpnl-label" for="wpnl_exclude"><?php esc_html_e( 'Exceptions', 'wpnoinlink' ); ?></label>
 							<textarea id="wpnl_exclude" name="<?php echo esc_attr( $name ); ?>[exclude_rules]" rows="10" class="large-text code" dir="ltr"><?php echo esc_textarea( $s['exclude_rules'] ); ?></textarea>
-							<p class="description"><?php esc_html_e( 'لینک‌هایی که با این قوانین منطبق باشند هرگز تبدیل نمی‌شوند و noindex هم نمی‌گیرند.', 'wpnoinlink' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Links matching these rules are never converted and never get noindex.', 'wpnoinlink' ); ?></p>
 						</div>
 					</div>
 					<ul class="wpnl-syntax">
-						<li><code dir="ltr">?color</code> <?php esc_html_e( 'هر آدرسی که این پارامتر را دارد.', 'wpnoinlink' ); ?></li>
-						<li><code dir="ltr">?color=black</code> <?php esc_html_e( 'فقط با مقدار مشخص (ستاره هم مجاز است).', 'wpnoinlink' ); ?></li>
-						<li><code dir="ltr">/cart*</code> <code dir="ltr">*/feed/</code> <?php esc_html_e( 'مسیر آدرس نسبت به آدرس سایت (پیشوند زبان WPML/Polylang خودکار حذف می‌شود).', 'wpnoinlink' ); ?></li>
-						<li><code dir="ltr">regex:...</code> <?php esc_html_e( 'عبارت منظم روی آدرس کامل.', 'wpnoinlink' ); ?></li>
+						<li><code dir="ltr">?color</code> <?php esc_html_e( 'Any URL that has this parameter.', 'wpnoinlink' ); ?></li>
+						<li><code dir="ltr">?color=black</code> <?php esc_html_e( 'Only with the given value (a star is allowed too).', 'wpnoinlink' ); ?></li>
+						<li><code dir="ltr">/cart*</code> <code dir="ltr">*/feed/</code> <?php esc_html_e( 'URL path relative to the site address (WPML/Polylang language prefixes are removed automatically).', 'wpnoinlink' ); ?></li>
+						<li><code dir="ltr">regex:...</code> <?php esc_html_e( 'Regular expression on the full URL.', 'wpnoinlink' ); ?></li>
 					</ul>
-					<label class="wpnl-label" for="wpnl_classes"><?php esc_html_e( 'بر اساس کلاس CSS', 'wpnoinlink' ); ?></label>
+					<label class="wpnl-label" for="wpnl_classes"><?php esc_html_e( 'By CSS class', 'wpnoinlink' ); ?></label>
 					<input id="wpnl_classes" type="text" class="regular-text code" dir="ltr" name="<?php echo esc_attr( $name ); ?>[classes]" value="<?php echo esc_attr( $s['classes'] ); ?>" placeholder="share-link, social-icon">
-					<p class="description"><?php esc_html_e( 'لینک‌های دارای این کلاس‌ها همیشه تبدیل می‌شوند. روی هر لینک: کلاس wpnl = تبدیل اجباری، کلاس wpnl-keep = هرگز. در المنتور: Custom Attributes لینک را data-wpnl-hide|1 بگذارید. در گوتنبرگ: دکمه «مخفی از خزنده» در نوار ابزار متن.', 'wpnoinlink' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Links with these classes are always converted. On any link: class wpnl = always convert, class wpnl-keep = never. In Elementor: add data-wpnl-hide|1 to the link Custom Attributes. In Gutenberg: the “Hide from crawlers” button in the text toolbar.', 'wpnoinlink' ); ?></p>
 				</section>
 
 				<section class="wpnl-card">
-					<?php $this->card_head( 'dashicons-admin-appearance', __( 'خروجی و رفتار', 'wpnoinlink' ) ); ?>
-					<label class="wpnl-label" for="wpnl_tag"><?php esc_html_e( 'نوع عنصر', 'wpnoinlink' ); ?></label>
+					<?php $this->card_head( 'dashicons-admin-appearance', __( 'Output and behaviour', 'wpnoinlink' ) ); ?>
+					<label class="wpnl-label" for="wpnl_tag"><?php esc_html_e( 'Element type', 'wpnoinlink' ); ?></label>
 					<select id="wpnl_tag" name="<?php echo esc_attr( $name ); ?>[output_tag]">
-						<option value="a" <?php selected( $s['output_tag'], 'a' ); ?>><?php esc_html_e( '<a> بدون href (پیشنهادی — استایل قالب حفظ می‌شود)', 'wpnoinlink' ); ?></option>
+						<option value="a" <?php selected( $s['output_tag'], 'a' ); ?>><?php esc_html_e( '<a> without href (recommended — keeps the theme styles)', 'wpnoinlink' ); ?></option>
 						<option value="span" <?php selected( $s['output_tag'], 'span' ); ?>>&lt;span role="link"&gt;</option>
 						<option value="button" <?php selected( $s['output_tag'], 'button' ); ?>>&lt;button&gt;</option>
 					</select>
 					<div class="wpnl-switches">
 						<?php
-						$this->checkbox( 'encode', __( 'کدگذاری آدرس (Base64) در data-wpnl', 'wpnoinlink' ), __( 'آدرس به‌صورت متن خام هم در HTML دیده نمی‌شود', 'wpnoinlink' ) );
-						$this->checkbox( 'external', __( 'اعمال قوانین روی لینک‌های خارجی هم', 'wpnoinlink' ) );
-						$this->checkbox( 'wc_fragments', __( 'تبدیل لینک‌های مینی‌کارت ووکامرس (AJAX fragments)', 'wpnoinlink' ) );
-						$this->checkbox( 'ajax_convert', __( 'تبدیل لینک‌ها در پاسخ‌های AJAX (فیلترهای ایجکسی، مشاهده سریع و ...)', 'wpnoinlink' ) );
-						$this->checkbox( 'skip_logged_in', __( 'برای کاربران وارد شده تبدیل انجام نشود', 'wpnoinlink' ) );
-						$this->checkbox( 'debug_highlight', __( 'نمایش کادر قرمز دور لینک‌های تبدیل‌شده (فقط برای مدیر)', 'wpnoinlink' ), __( 'برای بررسی؛ بعد از تست خاموش کنید', 'wpnoinlink' ) );
-						$this->checkbox( 'adminbar', __( 'شمارنده لینک‌های مخفی در نوار مدیریت (فقط برای مدیر)', 'wpnoinlink' ) );
+						$this->checkbox( 'encode', __( 'Encode the URL (Base64) in data-wpnl', 'wpnoinlink' ), __( 'The URL is not visible even as plain text in the HTML', 'wpnoinlink' ) );
+						$this->checkbox( 'external', __( 'Apply the rules to external links too', 'wpnoinlink' ) );
+						$this->checkbox( 'wc_fragments', __( 'Convert links in the WooCommerce mini cart (AJAX fragments)', 'wpnoinlink' ) );
+						$this->checkbox( 'ajax_convert', __( 'Convert links in AJAX responses (AJAX filters, quick view, …)', 'wpnoinlink' ) );
+						$this->checkbox( 'skip_logged_in', __( 'Do not convert for logged-in users', 'wpnoinlink' ) );
+						$this->checkbox( 'debug_highlight', __( 'Show a red outline around converted links (admins only)', 'wpnoinlink' ), __( 'For checking; switch it off after testing', 'wpnoinlink' ) );
+						$this->checkbox( 'adminbar', __( 'Hidden-link counter in the admin bar (admins only)', 'wpnoinlink' ) );
 						?>
 					</div>
 				</section>
 
 				<div class="wpnl-grid2">
 					<section class="wpnl-card">
-						<?php $this->card_head( 'dashicons-shield', __( 'مقصد آدرس‌ها', 'wpnoinlink' ), __( 'برای آدرس‌هایی که گوگل از قبل می‌شناسد', 'wpnoinlink' ) ); ?>
+						<?php $this->card_head( 'dashicons-shield', __( 'Target URLs', 'wpnoinlink' ), __( 'For URLs Google already knows', 'wpnoinlink' ) ); ?>
 						<div class="wpnl-switches">
 							<?php
-							$this->checkbox( 'noindex_header', __( 'noindex روی آدرس‌های منطبق (متا robots + هدر X-Robots-Tag)', 'wpnoinlink' ) );
-							$this->checkbox( 'sitemap_exclude', __( 'حذف آدرس‌های منطبق از سایت‌مپ (وردپرس، Yoast، Rank Math)', 'wpnoinlink' ) );
-							$this->checkbox( 'crawl_log', __( 'ثبت گزارش خزش Googlebot تأییدشده', 'wpnoinlink' ) );
+							$this->checkbox( 'noindex_header', __( 'noindex on matching URLs (meta robots + X-Robots-Tag header)', 'wpnoinlink' ) );
+							$this->checkbox( 'sitemap_exclude', __( 'Remove matching URLs from sitemaps (WordPress, Yoast, Rank Math)', 'wpnoinlink' ) );
+							$this->checkbox( 'crawl_log', __( 'Log verified Googlebot crawls', 'wpnoinlink' ) );
 							?>
 						</div>
 					</section>
 					<section class="wpnl-card">
-						<?php $this->card_head( 'dashicons-performance', __( 'پاک‌سازی head وردپرس', 'wpnoinlink' ) ); ?>
+						<?php $this->card_head( 'dashicons-performance', __( 'Clean up the WordPress head', 'wpnoinlink' ) ); ?>
 						<div class="wpnl-switches">
 							<?php
-							$this->checkbox( 'remove_shortlink', __( 'حذف shortlink', 'wpnoinlink' ), '?p=123' );
-							$this->checkbox( 'remove_rest_link', __( 'حذف لینک REST API', 'wpnoinlink' ), '/wp-json/...' );
-							$this->checkbox( 'remove_oembed', __( 'حذف لینک‌های oEmbed', 'wpnoinlink' ), '/wp-json/oembed/1.0/embed?url=...' );
-							$this->checkbox( 'remove_rsd', __( 'حذف لینک RSD', 'wpnoinlink' ), 'xmlrpc.php?rsd' );
-							$this->checkbox( 'remove_feed_links', __( 'حذف لینک‌های فید از head', 'wpnoinlink' ), __( 'اگر فید را لازم ندارید', 'wpnoinlink' ) );
+							$this->checkbox( 'remove_shortlink', __( 'Remove shortlink', 'wpnoinlink' ), '?p=123' );
+							$this->checkbox( 'remove_rest_link', __( 'Remove REST API link', 'wpnoinlink' ), '/wp-json/...' );
+							$this->checkbox( 'remove_oembed', __( 'Remove oEmbed links', 'wpnoinlink' ), '/wp-json/oembed/1.0/embed?url=...' );
+							$this->checkbox( 'remove_rsd', __( 'Remove RSD link', 'wpnoinlink' ), 'xmlrpc.php?rsd' );
+							$this->checkbox( 'remove_feed_links', __( 'Remove feed links from head', 'wpnoinlink' ), __( 'If you do not need the feeds', 'wpnoinlink' ) );
 							?>
 						</div>
 					</section>
 				</div>
 
 				<div class="wpnl-actions">
-					<?php submit_button( __( 'ذخیره تنظیمات', 'wpnoinlink' ), 'primary large', 'submit', false ); ?>
-					<button type="submit" class="button button-large wpnl-reset" name="<?php echo esc_attr( $name ); ?>[_reset]" value="1"><?php esc_html_e( 'بازگردانی تنظیمات پیشنهادی ووکامرس', 'wpnoinlink' ); ?></button>
+					<?php submit_button( __( 'Save settings', 'wpnoinlink' ), 'primary large', 'submit', false ); ?>
+					<button type="submit" class="button button-large wpnl-reset" name="<?php echo esc_attr( $name ); ?>[_reset]" value="1"><?php esc_html_e( 'Restore recommended WooCommerce settings', 'wpnoinlink' ); ?></button>
 				</div>
+			</form>
+			<form id="wpnl-detect-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_add_rules' ); ?>
+				<input type="hidden" name="action" value="wpnl_add_rules">
+				<?php foreach ( WPNL_Detector::missing_rules() as $rule ) : ?>
+					<input type="hidden" name="rules[]" value="<?php echo esc_attr( $rule ); ?>">
+				<?php endforeach; ?>
 			</form>
 		</div>
 		<?php $this->render_sidebar(); ?>
 		</div>
+		<?php
+	}
+
+	/** Dry-run statistics inside the status card. */
+	private function render_dry_stats() {
+		if ( ! WPNL_Settings::value( 'dry_run' ) ) {
+			return;
+		}
+		$d = WPNL_Stats::dry();
+		arsort( $d['rules'] );
+		?>
+		<div class="wpnl-dry">
+			<strong><?php esc_html_e( 'Dry run is on: nothing is changed on the site.', 'wpnoinlink' ); ?></strong>
+			<p>
+				<?php
+				/* translators: 1: date, 2: page views, 3: links */
+				echo esc_html( sprintf( __( 'Since %1$s: %2$d page views by visitors, %3$d links would have been hidden.', 'wpnoinlink' ), wp_date( 'Y-m-d H:i', (int) $d['since'] ), (int) $d['pages'], (int) $d['links'] ) );
+				?>
+			</p>
+			<?php if ( $d['rules'] ) : ?>
+				<div class="wpnl-chips" dir="ltr">
+					<?php foreach ( array_slice( $d['rules'], 0, 12, true ) as $rule => $n ) : ?>
+						<span><code><?php echo esc_html( $rule ); ?></code> × <?php echo (int) $n; ?></span>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+			<p class="description"><?php esc_html_e( 'Pages served from a full-page cache are not counted. When the numbers look right, switch dry run off.', 'wpnoinlink' ); ?></p>
+		</div>
+		<?php
+	}
+
+	/** Detected theme / plugins with suggested rules and tips. */
+	private function render_detected() {
+		$items = WPNL_Detector::detect();
+		if ( ! $items ) {
+			return;
+		}
+		$missing = WPNL_Detector::missing_rules( $items );
+		?>
+		<section class="wpnl-card wpnl-detect">
+			<?php $this->card_head( 'dashicons-search', __( 'Detected on your site', 'wpnoinlink' ), __( 'Theme and plugins that create filter, wishlist or compare links, or that affect WPNoinlink.', 'wpnoinlink' ) ); ?>
+			<ul class="wpnl-detect-list">
+				<?php foreach ( $items as $item ) : ?>
+					<li>
+						<strong><?php echo esc_html( $item['name'] ); ?></strong>
+						<span class="wpnl-badge"><?php echo 'theme' === $item['type'] ? esc_html__( 'theme', 'wpnoinlink' ) : esc_html__( 'plugin', 'wpnoinlink' ); ?></span>
+						<?php if ( $item['rules'] ) : ?>
+							<?php if ( $item['missing'] ) : ?>
+								<span class="wpnl-badge warn"><?php echo esc_html( sprintf( /* translators: %d: rules */ _n( '%d rule suggested', '%d rules suggested', count( $item['missing'] ), 'wpnoinlink' ), count( $item['missing'] ) ) ); ?></span>
+								<code dir="ltr"><?php echo esc_html( implode( '  ', $item['missing'] ) ); ?></code>
+							<?php else : ?>
+								<span class="wpnl-badge ok"><?php esc_html_e( 'covered', 'wpnoinlink' ); ?></span>
+							<?php endif; ?>
+						<?php endif; ?>
+						<?php if ( $item['tip'] ) : ?>
+							<p class="description"><?php echo esc_html( $item['tip'] ); ?></p>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<?php if ( $missing ) : ?>
+				<button type="submit" form="wpnl-detect-form" class="button button-primary"><?php esc_html_e( 'Add the suggested rules', 'wpnoinlink' ); ?></button>
+			<?php endif; ?>
+		</section>
+		<?php
+	}
+
+	/** Live preview card (filled by admin.js). */
+	private function render_preview() {
+		$pages = array();
+		if ( function_exists( 'wc_get_page_permalink' ) ) {
+			$pages[ wc_get_page_permalink( 'shop' ) ] = __( 'Shop', 'wpnoinlink' );
+		}
+		$pages[ home_url( '/' ) ] = __( 'Home page', 'wpnoinlink' );
+		if ( class_exists( 'WPNL_Analyzer' ) ) {
+			foreach ( WPNL_Analyzer::scan_targets() as $url ) {
+				if ( ! isset( $pages[ $url ] ) && count( $pages ) < 10 ) {
+					$pages[ $url ] = rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+				}
+			}
+		}
+		?>
+		<section class="wpnl-card wpnl-preview" id="wpnl-preview">
+			<?php $this->card_head( 'dashicons-visibility', __( 'Live preview', 'wpnoinlink' ), __( 'While you change presets and rules, see how many links of a real page would be hidden — before saving.', 'wpnoinlink' ) ); ?>
+			<p>
+				<label for="wpnl-preview-page"><?php esc_html_e( 'Page', 'wpnoinlink' ); ?></label>
+				<select id="wpnl-preview-page">
+					<?php foreach ( $pages as $url => $label ) : ?>
+						<option value="<?php echo esc_attr( $url ); ?>"><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<button type="button" class="button" id="wpnl-preview-run"><?php esc_html_e( 'Refresh', 'wpnoinlink' ); ?></button>
+			</p>
+			<div id="wpnl-preview-out" aria-live="polite"></div>
+		</section>
 		<?php
 	}
 
@@ -434,12 +732,12 @@ class WPNL_Admin {
 			<div class="wpnl-hero-logo" aria-hidden="true"><span class="dashicons dashicons-hidden"></span></div>
 			<div class="wpnl-hero-text">
 				<h2>WPNoinlink <span class="wpnl-ver" dir="ltr">v<?php echo esc_html( WPNL_VERSION ); ?></span>
-					<span class="wpnl-pill <?php echo $on ? 'on' : 'off'; ?>"><?php echo $on ? esc_html__( 'فعال', 'wpnoinlink' ) : esc_html__( 'غیرفعال', 'wpnoinlink' ); ?></span>
+					<span class="wpnl-pill <?php echo $on ? 'on' : 'off'; ?>"><?php echo $on ? esc_html__( 'Active', 'wpnoinlink' ) : esc_html__( 'Inactive', 'wpnoinlink' ); ?></span>
 				</h2>
-				<p><?php esc_html_e( 'لینک‌های فیلتر، مرتب‌سازی، سبد خرید و ورود را از دید گوگل پنهان کنید تا بودجه خزش صرف صفحات مهم شود.', 'wpnoinlink' ); ?></p>
+				<p><?php esc_html_e( 'Hide filter, sorting, cart and login links from Google so the crawl budget goes to the pages that matter.', 'wpnoinlink' ); ?></p>
 			</div>
 			<div class="wpnl-hero-actions">
-				<a class="button wpnl-btn-light" href="<?php echo esc_url( WPNL_URL . 'docs/guide.html' ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-book-alt" aria-hidden="true"></span> <?php esc_html_e( 'راهنمای راه‌اندازی', 'wpnoinlink' ); ?></a>
+				<a class="button wpnl-btn-light" href="<?php echo esc_url( WPNL_URL . 'docs/guide.html' ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-book-alt" aria-hidden="true"></span> <?php esc_html_e( 'Setup guide', 'wpnoinlink' ); ?></a>
 				<a class="button wpnl-btn-ghost" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-editor-code" aria-hidden="true"></span> GitHub</a>
 			</div>
 		</div>
@@ -452,7 +750,7 @@ class WPNL_Admin {
 		$latest = is_array( $rel ) && ! empty( $rel['version'] ) ? $rel['version'] : '';
 		$links  = array(
 			array( 'https://hparviz.ir', 'dashicons-admin-site-alt3', 'hparviz.ir', 'site' ),
-			array( 'https://t.me/hparvizir', 'dashicons-megaphone', __( 'کانال تلگرام', 'wpnoinlink' ), 'telegram' ),
+			array( 'https://t.me/hparvizir', 'dashicons-megaphone', __( 'Telegram channel', 'wpnoinlink' ), 'telegram' ),
 			array( 'https://www.linkedin.com/in/hparviz/', 'dashicons-linkedin', 'LinkedIn', 'linkedin' ),
 			array( 'https://github.com/' . WPNL_GITHUB_REPO, 'dashicons-editor-code', 'GitHub', 'github' ),
 		);
@@ -460,9 +758,9 @@ class WPNL_Admin {
 		<aside class="wpnl-side">
 			<div class="wpnl-card wpnl-author">
 				<div class="wpnl-avatar" aria-hidden="true">HP</div>
-				<h3><?php esc_html_e( 'حمید پرویز', 'wpnoinlink' ); ?></h3>
+				<h3><?php esc_html_e( 'Hamid Parviz', 'wpnoinlink' ); ?></h3>
 				<p class="wpnl-muted" dir="ltr">HamiD ParviZ</p>
-				<p><?php esc_html_e( 'سازنده WPNoinlink. برای آموزش‌ها، خبر نسخه‌های جدید و پشتیبانی، کانال و شبکه‌های اجتماعی را دنبال کنید.', 'wpnoinlink' ); ?></p>
+				<p><?php esc_html_e( 'Creator of WPNoinlink. Follow the channel and social networks for tutorials, release news and support.', 'wpnoinlink' ); ?></p>
 				<ul class="wpnl-social">
 					<?php foreach ( $links as $l ) : ?>
 						<li><a class="wpnl-s-<?php echo esc_attr( $l[3] ); ?>" href="<?php echo esc_url( $l[0] ); ?>" target="_blank" rel="noopener"><span class="dashicons <?php echo esc_attr( $l[1] ); ?>" aria-hidden="true"></span><span><?php echo esc_html( $l[2] ); ?></span></a></li>
@@ -470,19 +768,19 @@ class WPNL_Admin {
 				</ul>
 			</div>
 			<div class="wpnl-card wpnl-update">
-				<h3><span class="dashicons dashicons-update" aria-hidden="true"></span> <?php esc_html_e( 'بروزرسانی خودکار', 'wpnoinlink' ); ?></h3>
-				<p><?php esc_html_e( 'نسخه نصب‌شده:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( WPNL_VERSION ); ?></code></p>
+				<h3><span class="dashicons dashicons-update" aria-hidden="true"></span> <?php esc_html_e( 'Automatic updates', 'wpnoinlink' ); ?></h3>
+				<p><?php esc_html_e( 'Installed version:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( WPNL_VERSION ); ?></code></p>
 				<?php if ( $latest ) : ?>
-					<p><?php esc_html_e( 'آخرین نسخه در GitHub:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( $latest ); ?></code>
+					<p><?php esc_html_e( 'Latest version on GitHub:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( $latest ); ?></code>
 						<?php if ( version_compare( $latest, WPNL_VERSION, '>' ) ) : ?>
-							<a class="wpnl-pill on" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'بروزرسانی موجود است', 'wpnoinlink' ); ?></a>
+							<a class="wpnl-pill on" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Update available', 'wpnoinlink' ); ?></a>
 						<?php else : ?>
-							<span class="wpnl-pill ok"><?php esc_html_e( 'به‌روز هستید', 'wpnoinlink' ); ?></span>
+							<span class="wpnl-pill ok"><?php esc_html_e( 'You are up to date', 'wpnoinlink' ); ?></span>
 						<?php endif; ?>
 					</p>
 				<?php endif; ?>
-				<p class="wpnl-muted"><?php esc_html_e( 'نسخه‌های جدید از مخزن رسمی GitHub دریافت می‌شوند و مثل هر افزونه دیگری در صفحه افزونه‌ها نمایش داده می‌شوند.', 'wpnoinlink' ); ?></p>
-				<a class="button" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'تغییرات نسخه‌ها', 'wpnoinlink' ); ?></a>
+				<p class="wpnl-muted"><?php esc_html_e( 'New versions come from the official GitHub repository and appear on the Plugins page like any other plugin.', 'wpnoinlink' ); ?></p>
+				<a class="button" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Changelog', 'wpnoinlink' ); ?></a>
 			</div>
 		</aside>
 		<?php
@@ -493,11 +791,11 @@ class WPNL_Admin {
 		$test = isset( $_GET['wpnl_test'] ) ? esc_url_raw( wp_unslash( $_GET['wpnl_test'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		?>
 		<div class="wpnl-card wpnl-tester">
-			<?php $this->card_head( 'dashicons-search', __( 'تست آدرس', 'wpnoinlink' ), __( 'یک آدرس وارد کنید تا ببینید تبدیل می‌شود یا نه، و با کدام قانون.', 'wpnoinlink' ) ); ?>
+			<?php $this->card_head( 'dashicons-search', __( 'URL tester', 'wpnoinlink' ), __( 'Enter a URL to see whether it is converted, and by which rule.', 'wpnoinlink' ) ); ?>
 			<form method="get" action="">
 				<input type="hidden" name="page" value="wpnoinlink">
 				<input type="text" name="wpnl_test" class="code" dir="ltr" value="<?php echo esc_attr( $test ); ?>" placeholder="<?php echo esc_attr( home_url( '/shop/?orderby=price' ) ); ?>">
-				<?php submit_button( __( 'بررسی', 'wpnoinlink' ), 'secondary', '', false ); ?>
+				<?php submit_button( __( 'Check', 'wpnoinlink' ), 'secondary', '', false ); ?>
 			</form>
 			<?php
 			if ( $test ) {
@@ -505,7 +803,7 @@ class WPNL_Admin {
 				printf(
 					'<p style="font-weight:600;color:%1$s">%2$s</p><p>%3$s</p>',
 					$hit ? '#d63638' : '#00a32a',
-					esc_html( $hit ? __( '✔ این لینک تبدیل می‌شود (از دید گوگل مخفی می‌شود).', 'wpnoinlink' ) : __( '✘ این لینک تبدیل نمی‌شود (لینک عادی باقی می‌ماند).', 'wpnoinlink' ) ),
+					esc_html( $hit ? __( '✔ This link is converted (hidden from Google).', 'wpnoinlink' ) : __( '✘ This link is not converted (it stays a normal link).', 'wpnoinlink' ) ),
 					esc_html( $reason )
 				);
 			}
@@ -528,35 +826,35 @@ class WPNL_Admin {
 		// phpcs:enable
 		?>
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( '۱) ساخت قانون از خروجی سرچ کنسول', 'wpnoinlink' ); ?></h2>
-			<p><?php esc_html_e( 'در سرچ کنسول: Pages ← روی یکی از دلایل (مثلاً Excluded by noindex tag یا Crawled - currently not indexed) کلیک کنید ← Export ← CSV. فایل را اینجا آپلود کنید یا آدرس‌ها را بچسبانید.', 'wpnoinlink' ); ?></p>
+			<h2 class="title"><?php esc_html_e( '1) Build rules from a Search Console export', 'wpnoinlink' ); ?></h2>
+			<p><?php esc_html_e( 'In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs.', 'wpnoinlink' ); ?></p>
 			<form method="post" enctype="multipart/form-data" id="wpnl-analyze-form">
 				<?php wp_nonce_field( 'wpnl_analyze' ); ?>
 				<input type="hidden" name="wpnl_analyze" value="1">
 				<input type="hidden" name="wpnl_suspicious" id="wpnl-suspicious" value="">
 				<p><input type="file" name="wpnl_csv" accept=".csv,.txt,text/csv,text/plain"></p>
 				<textarea name="wpnl_urls" id="wpnl-urls" rows="5" class="large-text code" dir="ltr" placeholder="https://example.com/shop/?filter_color=red&#10;https://example.com/product-tag/sale/"></textarea>
-				<?php submit_button( __( 'تحلیل آدرس‌ها', 'wpnoinlink' ), 'primary', '', false ); ?>
+				<?php submit_button( __( 'Analyze URLs', 'wpnoinlink' ), 'primary', '', false ); ?>
 			</form>
 		</div>
 
 		<?php if ( $result ) : ?>
 			<div class="card">
-				<h2 class="title"><?php esc_html_e( 'پیشنهادها', 'wpnoinlink' ); ?></h2>
+				<h2 class="title"><?php esc_html_e( 'Suggestions', 'wpnoinlink' ); ?></h2>
 				<p>
 					<?php
 					/* translators: 1: total URLs, 2: URLs already covered */
-					printf( esc_html__( '%1$d آدرس داخلی بررسی شد؛ %2$d آدرس با قوانین فعلی پوشش داده می‌شود.', 'wpnoinlink' ), (int) $result['total'], (int) $result['covered'] );
+					printf( esc_html__( '%1$d internal URLs checked; %2$d are covered by the current rules.', 'wpnoinlink' ), (int) $result['total'], (int) $result['covered'] );
 					?>
 				</p>
 				<?php if ( empty( $result['items'] ) ) : ?>
-					<p><?php esc_html_e( 'پیشنهادی وجود ندارد.', 'wpnoinlink' ); ?></p>
+					<p><?php esc_html_e( 'No suggestions.', 'wpnoinlink' ); ?></p>
 				<?php else : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'wpnl_add_rules' ); ?>
 						<input type="hidden" name="action" value="wpnl_add_rules">
 						<table class="wpnl-table">
-							<thead><tr><th></th><th><?php esc_html_e( 'قانون', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'تعداد آدرس', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'وضعیت', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'نمونه', 'wpnoinlink' ); ?></th></tr></thead>
+							<thead><tr><th></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'URLs', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Status', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Example', 'wpnoinlink' ); ?></th></tr></thead>
 							<tbody>
 							<?php foreach ( $result['items'] as $item ) : ?>
 								<?php
@@ -569,9 +867,9 @@ class WPNL_Admin {
 									<td><?php echo (int) $item['count']; ?></td>
 									<td>
 										<?php if ( $full ) : ?>
-											<span class="wpnl-badge ok"><?php esc_html_e( 'پوشش داده شده', 'wpnoinlink' ); ?></span>
+											<span class="wpnl-badge ok"><?php esc_html_e( 'Covered', 'wpnoinlink' ); ?></span>
 										<?php elseif ( $risky ) : ?>
-											<span class="wpnl-badge warn"><?php esc_html_e( 'بخش کامل سایت؛ با احتیاط', 'wpnoinlink' ); ?></span>
+											<span class="wpnl-badge warn"><?php esc_html_e( 'A whole section of the site; be careful', 'wpnoinlink' ); ?></span>
 										<?php else : ?>
 											<span class="wpnl-badge"><?php echo esc_html( sprintf( '%d / %d', $item['covered'], $item['count'] ) ); ?></span>
 										<?php endif; ?>
@@ -581,34 +879,92 @@ class WPNL_Admin {
 							<?php endforeach; ?>
 							</tbody>
 						</table>
-						<p class="description"><?php esc_html_e( 'قبل از افزودن مطمئن شوید هیچ‌کدام از این الگوها صفحات مهم سئو (دسته، محصول، مقاله) را شامل نمی‌شود. موارد «بخش کامل سایت» به‌صورت پیش‌فرض انتخاب نشده‌اند.', 'wpnoinlink' ); ?></p>
-						<?php submit_button( __( 'افزودن قوانین انتخاب‌شده', 'wpnoinlink' ) ); ?>
+						<p class="description"><?php esc_html_e( 'Before adding, make sure none of these patterns matches important SEO pages (categories, products, posts). “Whole section” items are not selected by default.', 'wpnoinlink' ); ?></p>
+						<?php submit_button( __( 'Add selected rules', 'wpnoinlink' ) ); ?>
 					</form>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( '۲) اسکن سایت', 'wpnoinlink' ); ?></h2>
-			<p><?php esc_html_e( 'صفحات اصلی سایت (خانه، فروشگاه، دسته‌ها، چند محصول و مقاله) را می‌خواند و لینک‌های پارامتری یا عملکردی را که هنوز به‌صورت <a href> باقی مانده‌اند پیدا می‌کند. نتیجه در همان جدول پیشنهادها نمایش داده می‌شود.', 'wpnoinlink' ); ?></p>
-			<button type="button" class="button button-primary" id="wpnl-scan-btn" data-urls="<?php echo esc_attr( wp_json_encode( WPNL_Analyzer::scan_targets() ) ); ?>"><?php esc_html_e( 'شروع اسکن', 'wpnoinlink' ); ?></button>
+			<h2 class="title"><?php esc_html_e( '2) Scan the site', 'wpnoinlink' ); ?></h2>
+			<p><?php esc_html_e( 'Reads the main pages of the site (home, shop, categories, some products and posts) and finds parameter or action links that are still plain <a href>. The result appears in the same suggestions table.', 'wpnoinlink' ); ?></p>
+			<button type="button" class="button button-primary" id="wpnl-scan-btn" data-urls="<?php echo esc_attr( wp_json_encode( WPNL_Analyzer::scan_targets() ) ); ?>"><?php esc_html_e( 'Start scan', 'wpnoinlink' ); ?></button>
 			<span id="wpnl-scan-log" class="wpnl-ltr" style="margin-inline-start:10px"></span>
 		</div>
 
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( '۳) برون‌بری و درون‌ریزی تنظیمات', 'wpnoinlink' ); ?></h2>
+			<h2 class="title"><?php esc_html_e( '3) Export and import settings', 'wpnoinlink' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-bottom:16px">
 				<?php wp_nonce_field( 'wpnl_export' ); ?>
 				<input type="hidden" name="action" value="wpnl_export">
-				<?php submit_button( __( 'دانلود فایل تنظیمات (JSON)', 'wpnoinlink' ), 'secondary', '', false ); ?>
+				<?php submit_button( __( 'Download settings file (JSON)', 'wpnoinlink' ), 'secondary', '', false ); ?>
 			</form>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
 				<?php wp_nonce_field( 'wpnl_import' ); ?>
 				<input type="hidden" name="action" value="wpnl_import">
 				<p><input type="file" name="wpnl_file" accept=".json,application/json"></p>
 				<textarea name="wpnl_json" rows="3" class="large-text code" dir="ltr" placeholder="{ ... }"></textarea>
-				<?php submit_button( __( 'درون‌ریزی', 'wpnoinlink' ), 'secondary', '', false ); ?>
+				<?php submit_button( __( 'Import', 'wpnoinlink' ), 'secondary', '', false ); ?>
 			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Readable names of timeline events.
+	 *
+	 * @param string[] $types Event types.
+	 * @return string[]
+	 */
+	private static function event_labels( array $types ) {
+		$names = array(
+			'activated' => __( 'activated', 'wpnoinlink' ),
+			'settings'  => __( 'settings saved', 'wpnoinlink' ),
+			'dry_on'    => __( 'dry run on', 'wpnoinlink' ),
+			'dry_off'   => __( 'dry run off', 'wpnoinlink' ),
+			'reset'     => __( 'settings reset', 'wpnoinlink' ),
+			'import'    => __( 'settings imported', 'wpnoinlink' ),
+		);
+		return array_map(
+			static function ( $t ) use ( $names ) {
+				return $names[ $t ] ?? $t;
+			},
+			array_values( array_unique( $types ) )
+		);
+	}
+
+	/**
+	 * Before / after tiles.
+	 *
+	 * @param array|null $cmp WPNL_Stats::compare() result.
+	 */
+	private function render_compare( $cmp ) {
+		?>
+		<div class="card wpnl-compare">
+			<h2 class="title"><?php esc_html_e( 'Before and after', 'wpnoinlink' ); ?></h2>
+			<?php if ( ! $cmp ) : ?>
+				<p><?php esc_html_e( 'Not enough data yet. After a few days of Googlebot visits, the first week is compared here with the latest week.', 'wpnoinlink' ); ?></p>
+			<?php else : ?>
+				<div class="wpnl-tiles">
+					<div class="wpnl-tile">
+						<span><?php echo esc_html( sprintf( /* translators: %d: days */ __( 'First %d days', 'wpnoinlink' ), $cmp['span'] ) ); ?></span>
+						<strong><?php echo esc_html( number_format_i18n( $cmp['first']['matched'], 1 ) ); ?></strong>
+						<small><?php echo esc_html( sprintf( /* translators: 1: hits per day, 2: percent */ __( 'hidden-URL hits/day of %1$s (%2$s%%)', 'wpnoinlink' ), number_format_i18n( $cmp['first']['all'], 1 ), number_format_i18n( $cmp['first']['share'], 1 ) ) ); ?></small>
+					</div>
+					<div class="wpnl-tile">
+						<span><?php echo esc_html( sprintf( /* translators: %d: days */ __( 'Last %d days', 'wpnoinlink' ), $cmp['span'] ) ); ?></span>
+						<strong><?php echo esc_html( number_format_i18n( $cmp['last']['matched'], 1 ) ); ?></strong>
+						<small><?php echo esc_html( sprintf( /* translators: 1: hits per day, 2: percent */ __( 'hidden-URL hits/day of %1$s (%2$s%%)', 'wpnoinlink' ), number_format_i18n( $cmp['last']['all'], 1 ), number_format_i18n( $cmp['last']['share'], 1 ) ) ); ?></small>
+					</div>
+					<div class="wpnl-tile <?php echo null !== $cmp['change'] && $cmp['change'] <= 0 ? 'good' : 'bad'; ?>">
+						<span><?php esc_html_e( 'Change', 'wpnoinlink' ); ?></span>
+						<strong dir="ltr"><?php echo null === $cmp['change'] ? '—' : esc_html( ( $cmp['change'] > 0 ? '+' : '' ) . number_format_i18n( $cmp['change'], 0 ) . '%' ); ?></strong>
+						<small><?php echo esc_html( sprintf( /* translators: %s: number of requests */ __( '≈ %s fewer wasted Googlebot requests per week', 'wpnoinlink' ), number_format_i18n( $cmp['saved'], 0 ) ) ); ?></small>
+					</div>
+				</div>
+				<p class="description"><?php esc_html_e( 'Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days.', 'wpnoinlink' ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -616,8 +972,14 @@ class WPNL_Admin {
 	/** Googlebot report tab. */
 	private function render_crawl() {
 		$log  = WPNL_Crawl_Log::get();
+		$cmp  = WPNL_Stats::compare( $log['days'] );
+		$span = (int) min( 90, max( 30, ceil( ( time() - WPNL_Stats::installed() ) / DAY_IN_SECONDS ) + 1 ) );
+		$evts = array();
+		foreach ( WPNL_Stats::events() as $ev ) {
+			$evts[ gmdate( 'Y-m-d', (int) $ev['t'] ) ][] = $ev['e'];
+		}
 		$days = array();
-		for ( $i = 29; $i >= 0; $i-- ) {
+		for ( $i = $span - 1; $i >= 0; $i-- ) {
 			$d          = gmdate( 'Y-m-d', time() - $i * DAY_IN_SECONDS );
 			$days[ $d ] = $log['days'][ $d ] ?? array( 'all' => 0, 'matched' => 0, 'rules' => array() );
 		}
@@ -633,34 +995,36 @@ class WPNL_Admin {
 		arsort( $rules );
 		?>
 		<?php if ( ! WPNL_Settings::value( 'crawl_log' ) ) : ?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( 'ثبت گزارش خزش در تنظیمات غیرفعال است.', 'wpnoinlink' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'Crawl logging is disabled in the settings.', 'wpnoinlink' ); ?></p></div>
 		<?php endif; ?>
+		<?php $this->render_compare( $cmp ); ?>
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( 'درخواست‌های Googlebot در ۳۰ روز اخیر', 'wpnoinlink' ); ?></h2>
+			<h2 class="title"><?php echo esc_html( sprintf( /* translators: %d: days */ __( 'Googlebot requests in the last %d days', 'wpnoinlink' ), $span ) ); ?></h2>
 			<p>
 				<?php
 				/* translators: 1: all hits, 2: hits on matching URLs */
-				printf( esc_html__( 'کل درخواست‌ها: %1$d — درخواست به آدرس‌های منطبق با قوانین: %2$d', 'wpnoinlink' ), (int) $all, (int) $matched );
+				printf( esc_html__( 'All requests: %1$d — requests to URLs matching the rules: %2$d', 'wpnoinlink' ), (int) $all, (int) $matched );
 				?>
 			</p>
 			<div class="wpnl-bar" dir="ltr">
 				<?php foreach ( $days as $d => $row ) : ?>
-					<div style="height:<?php echo esc_attr( round( 100 * $row['all'] / $max, 2 ) ); ?>%" title="<?php echo esc_attr( $d . ' — ' . $row['all'] . ' / ' . $row['matched'] ); ?>">
+					<div class="<?php echo isset( $evts[ $d ] ) ? 'wpnl-ev' : ''; ?>" style="height:<?php echo esc_attr( round( 100 * $row['all'] / $max, 2 ) ); ?>%" title="<?php echo esc_attr( $d . ' — ' . $row['all'] . ' / ' . $row['matched'] . ( isset( $evts[ $d ] ) ? ' — ' . implode( ', ', self::event_labels( $evts[ $d ] ) ) : '' ) ); ?>">
 						<span style="height:<?php echo esc_attr( $row['all'] ? round( 100 * $row['matched'] / $row['all'], 2 ) : 0 ); ?>%"></span>
 					</div>
 				<?php endforeach; ?>
 			</div>
 			<p class="description">
-				<span style="display:inline-block;width:10px;height:10px;background:#c3c4c7"></span> <?php esc_html_e( 'همه درخواست‌ها', 'wpnoinlink' ); ?>
-				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:#d63638"></span> <?php esc_html_e( 'آدرس‌های منطبق با قوانین (باید به‌مرور کم شود)', 'wpnoinlink' ); ?>
+				<span style="display:inline-block;width:10px;height:10px;background:#c3c4c7"></span> <?php esc_html_e( 'All requests', 'wpnoinlink' ); ?>
+				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:#d63638"></span> <?php esc_html_e( 'URLs matching the rules (should fall over time)', 'wpnoinlink' ); ?>
+				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:rgba(79,70,229,.6);width:2px"></span> <?php esc_html_e( 'activation or settings change', 'wpnoinlink' ); ?>
 			</p>
-			<p class="description"><?php esc_html_e( 'فقط Googlebot تأییدشده با DNS ثبت می‌شود. صفحاتی که مستقیم از کش کامل صفحه (مثل کش سرور یا CDN) سرو می‌شوند به PHP نمی‌رسند و در این گزارش نیستند.', 'wpnoinlink' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Only Googlebot verified by DNS is logged. Pages served straight from a full-page cache (server cache or CDN) never reach PHP and are not in this report.', 'wpnoinlink' ); ?></p>
 		</div>
 
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( 'پرتکرارترین قوانین', 'wpnoinlink' ); ?></h2>
+			<h2 class="title"><?php esc_html_e( 'Most frequent rules', 'wpnoinlink' ); ?></h2>
 			<?php if ( ! $rules ) : ?>
-				<p><?php esc_html_e( 'هنوز داده‌ای ثبت نشده است.', 'wpnoinlink' ); ?></p>
+				<p><?php esc_html_e( 'No data yet.', 'wpnoinlink' ); ?></p>
 			<?php else : ?>
 				<table class="wpnl-table">
 					<?php foreach ( array_slice( $rules, 0, 20, true ) as $r => $n ) : ?>
@@ -671,12 +1035,12 @@ class WPNL_Admin {
 		</div>
 
 		<div class="card">
-			<h2 class="title"><?php esc_html_e( 'آخرین درخواست‌ها', 'wpnoinlink' ); ?></h2>
+			<h2 class="title"><?php esc_html_e( 'Latest requests', 'wpnoinlink' ); ?></h2>
 			<?php if ( empty( $log['recent'] ) ) : ?>
-				<p><?php esc_html_e( 'هنوز داده‌ای ثبت نشده است.', 'wpnoinlink' ); ?></p>
+				<p><?php esc_html_e( 'No data yet.', 'wpnoinlink' ); ?></p>
 			<?php else : ?>
 				<table class="wpnl-table">
-					<thead><tr><th><?php esc_html_e( 'زمان', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'آدرس', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'قانون', 'wpnoinlink' ); ?></th></tr></thead>
+					<thead><tr><th><?php esc_html_e( 'Time', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'URL', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th></tr></thead>
 					<?php foreach ( array_slice( $log['recent'], 0, 50 ) as $row ) : ?>
 						<tr>
 							<td style="white-space:nowrap"><?php echo esc_html( wp_date( 'Y-m-d H:i', (int) $row['t'] ) ); ?></td>
@@ -689,7 +1053,7 @@ class WPNL_Admin {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:12px">
 				<?php wp_nonce_field( 'wpnl_clear_log' ); ?>
 				<input type="hidden" name="action" value="wpnl_clear_log">
-				<?php submit_button( __( 'پاک کردن گزارش', 'wpnoinlink' ), 'delete', '', false ); ?>
+				<?php submit_button( __( 'Clear log', 'wpnoinlink' ), 'delete', '', false ); ?>
 			</form>
 		</div>
 		<?php

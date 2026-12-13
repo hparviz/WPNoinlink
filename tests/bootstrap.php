@@ -1,0 +1,85 @@
+<?php
+/**
+ * Minimal WordPress stand-ins so the plugin classes can be tested with plain PHP
+ * (no database, no WordPress install). Run: php tests/run.php
+ */
+
+define( 'ABSPATH', __DIR__ . '/' );
+define( 'WPNL_VERSION', 'test' );
+define( 'WPNL_DIR', dirname( __DIR__ ) . '/' );
+define( 'WPNL_FILE', WPNL_DIR . 'wpnoinlink.php' );
+define( 'WPNL_URL', 'https://ex.com/wp-content/plugins/wpnoinlink/' );
+define( 'WPNL_OPTION', 'wpnl_settings' );
+define( 'DAY_IN_SECONDS', 86400 );
+define( 'MB_IN_BYTES', 1048576 );
+
+$GLOBALS['opts']    = array();
+$GLOBALS['filters'] = array();
+$GLOBALS['theme']   = 'twentytwentyfive';
+
+function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
+function update_option( $k, $v, $a = null ) { $GLOBALS['opts'][ $k ] = $v; return true; }
+function delete_option( $k ) { unset( $GLOBALS['opts'][ $k ] ); return true; }
+function get_site_option( $k, $d = false ) { return $d; }
+function is_multisite() { return false; }
+function wp_parse_args( $a, $d ) { return array_merge( $d, $a ); }
+function add_filter( $t, $cb, $p = 10, $n = 1 ) { $GLOBALS['filters'][ $t ][] = $cb; return true; }
+function apply_filters( $t, $v, ...$args ) {
+	foreach ( $GLOBALS['filters'][ $t ] ?? array() as $cb ) {
+		$v = $cb( $v, ...$args );
+	}
+	return $v;
+}
+function home_url( $p = '/' ) { return 'https://www.ex.com' . $p; }
+function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
+function is_ssl() { return true; }
+function wp_unslash( $v ) { return $v; }
+function __( $s, $d = '' ) { return $s; }
+function translate( $s, $d = '' ) { return $s; }
+function esc_html__( $s, $d = '' ) { return $s; }
+function _n( $a, $b, $n, $d = '' ) { return 1 === $n ? $a : $b; }
+function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function did_action( $a ) { return 1; }
+function wp_json_encode( $d, $f = 0 ) { return json_encode( $d, $f ); }
+function get_permalink( $id ) { return ''; }
+function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
+function get_template() { return $GLOBALS['theme']; }
+function get_stylesheet() { return $GLOBALS['theme']; }
+
+require WPNL_DIR . 'includes/class-wpnl-settings.php';
+require WPNL_DIR . 'includes/class-wpnl-seo.php';
+require WPNL_DIR . 'includes/class-wpnl-rules.php';
+require WPNL_DIR . 'includes/class-wpnl-converter.php';
+require WPNL_DIR . 'includes/class-wpnl-analyzer.php';
+require WPNL_DIR . 'includes/class-wpnl-stats.php';
+require WPNL_DIR . 'includes/class-wpnl-detector.php';
+require WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
+require WPNL_DIR . 'includes/class-wpnl-frontend.php';
+
+$_SERVER['REQUEST_URI'] = '/shop/';
+
+$GLOBALS['fail']  = 0;
+$GLOBALS['count'] = 0;
+
+/**
+ * Record one assertion.
+ *
+ * @param string $name Test name.
+ * @param bool   $cond Result.
+ */
+function check( $name, $cond ) {
+	++$GLOBALS['count'];
+	if ( ! $cond ) {
+		++$GLOBALS['fail'];
+		echo "FAIL $name\n";
+	}
+}
+
+/** Reset settings and caches. */
+function wpnl_test_reset( array $settings = array() ) {
+	$GLOBALS['opts']    = $settings ? array( 'wpnl_settings' => $settings ) : array();
+	$GLOBALS['filters'] = array();
+	WPNL_Settings::flush();
+	WPNL_Rules::reset();
+}

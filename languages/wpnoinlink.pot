@@ -1,528 +1,778 @@
-# Copyright (C) 2026 حمید پرویز
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.2.0\n"
-"Report-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.3.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
-#: includes/class-wpnl-admin.php:72
-msgid "در حال اسکن"
+#: wpnoinlink.php:167 includes/class-wpnl-admin.php:753
+msgid "Telegram channel"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:73
-msgid "لینک مشکوکی پیدا نشد؛ همه لینک‌های پارامتری تبدیل شده‌اند."
+#: wpnoinlink.php:168 includes/class-wpnl-admin.php:740
+msgid "Setup guide"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:74
-msgid "اسکن تمام شد؛ در حال تحلیل ..."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:75
-msgid "صفحات ناموفق"
+#: wpnoinlink.php:180 includes/class-wpnl-admin.php:447
+msgid "Settings"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:76
-msgid "همه تنظیمات به حالت پیشنهادی ووکامرس برگردد؟ قوانین سفارشی شما پاک می‌شود."
+msgid "Checking the page …"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:95
-msgid "تنظیمات پیشنهادی ووکامرس بازگردانی شد."
+#: includes/class-wpnl-admin.php:78
+#, php-format
+msgid "%1$d of %2$d links on this page will be hidden"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:116
-msgid "عبارت منظم نامعتبر است و نادیده گرفته می‌شود:"
+#: includes/class-wpnl-admin.php:80
+#, php-format
+msgid "saved settings: %d"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:138
-msgid "دسترسی ندارید."
+#: includes/class-wpnl-admin.php:81
+msgid "Newly hidden"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:163
-msgid "افزوده از ابزار تحلیل"
+#: includes/class-wpnl-admin.php:82
+msgid "No longer hidden"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:253
-msgid "قوانین انتخاب‌شده به «قوانین سفارشی» اضافه شدند."
+#: includes/class-wpnl-admin.php:83
+msgid "The page could not be loaded."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:254
-msgid "تنظیمات با موفقیت درون‌ریزی شد."
+#: includes/class-wpnl-admin.php:84
+msgid "Scanning"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:255
-msgid "فایل یا متن JSON معتبر نیست."
+#: includes/class-wpnl-admin.php:85
+msgid "No suspicious links found; all parameter links are converted."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:256
-msgid "گزارش خزش پاک شد."
+#: includes/class-wpnl-admin.php:86
+msgid "Scan finished; analysing …"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:270 wpnoinlink.php:128
-msgid "تنظیمات"
+#: includes/class-wpnl-admin.php:87
+msgid "Failed pages"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:271
-msgid "ابزارها (تحلیل، اسکن، پشتیبان)"
+#: includes/class-wpnl-admin.php:88
+msgid "Restore all settings to the recommended WooCommerce defaults? Your custom rules will be removed."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:272
-msgid "گزارش خزش Googlebot"
+#: includes/class-wpnl-admin.php:109
+msgid "Recommended WooCommerce settings restored."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:313
-msgid "فعال‌سازی تبدیل لینک‌ها"
+#: includes/class-wpnl-admin.php:131
+msgid "Invalid regular expression, ignored:"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:313
-msgid "لینک‌های منطبق با قوانین از حالت <a href> خارج می‌شوند؛ کاربر با کلیک همچنان به همان آدرس می‌رود."
+#: includes/class-wpnl-admin.php:205
+msgid "You do not have permission."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:230
+msgid "Added from the analyzer"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:304
+msgid "WPNoinlink is active with the recommended WooCommerce settings."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:308
+#, php-format
+msgid "Detected on your site: %s."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:317
-msgid "قوانین آماده"
+msgid "Review the settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:317
-msgid "گروه‌های آماده برای ووکامرس و وردپرس؛ هر کدام را که لازم ندارید خاموش کنید."
+#: includes/class-wpnl-admin.php:318
+msgid "Dismiss"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:329
-msgid "قانون «افزونه سئو» به‌صورت خودکار از تنظیمات noindex افزونه Yoast یا Rank Math ساخته می‌شود (مثلاً اگر برچسب‌ها یا صفحه نویسنده noindex باشند)."
+#: includes/class-wpnl-admin.php:430
+msgid "The selected rules were added to “Custom rules”."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:333
-msgid "قوانین شما"
+#: includes/class-wpnl-admin.php:430
+msgid "Purge the page cache so visitors get the new rules."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:333
-msgid "هر قانون در یک خط. خطوط شروع شده با # توضیح هستند. ستاره * یعنی «هر چیزی»."
+#: includes/class-wpnl-admin.php:431
+msgid "Settings imported successfully."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:336
-msgid "قوانین سفارشی"
+#: includes/class-wpnl-admin.php:432
+msgid "The file or JSON text is not valid."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:340
-msgid "استثناها"
+#: includes/class-wpnl-admin.php:433
+msgid "Crawl log cleared."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:342
-msgid "لینک‌هایی که با این قوانین منطبق باشند هرگز تبدیل نمی‌شوند و noindex هم نمی‌گیرند."
+#: includes/class-wpnl-admin.php:448
+msgid "Tools (analyze, scan, backup)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:346
-msgid "هر آدرسی که این پارامتر را دارد."
+#: includes/class-wpnl-admin.php:449
+msgid "Googlebot crawl report"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:347
-msgid "فقط با مقدار مشخص (ستاره هم مجاز است)."
+#: includes/class-wpnl-admin.php:493
+msgid "Enable link conversion"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:348
-msgid "مسیر آدرس نسبت به آدرس سایت (پیشوند زبان WPML/Polylang خودکار حذف می‌شود)."
+#: includes/class-wpnl-admin.php:493
+msgid "Links that match the rules stop being <a href> links; a click still takes the visitor to the same address."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:349
-msgid "عبارت منظم روی آدرس کامل."
+#: includes/class-wpnl-admin.php:494
+msgid "Dry run (count only)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:351
-msgid "بر اساس کلاس CSS"
+#: includes/class-wpnl-admin.php:494
+msgid "Links stay unchanged and no noindex is added; the plugin only counts what it would hide. Use it to test safely on a large site."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:353
-msgid "لینک‌های دارای این کلاس‌ها همیشه تبدیل می‌شوند. روی هر لینک: کلاس wpnl = تبدیل اجباری، کلاس wpnl-keep = هرگز. در المنتور: Custom Attributes لینک را data-wpnl-hide|1 بگذارید. در گوتنبرگ: دکمه «مخفی از خزنده» در نوار ابزار متن."
+#: includes/class-wpnl-admin.php:499
+msgid "Plugin language"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:357
-msgid "خروجی و رفتار"
+#: includes/class-wpnl-admin.php:501
+msgid "Same as WordPress"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:358
-msgid "نوع عنصر"
+#: includes/class-wpnl-admin.php:511
+msgid "Presets"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:360
-msgid "<a> بدون href (پیشنهادی — استایل قالب حفظ می‌شود)"
+#: includes/class-wpnl-admin.php:511
+msgid "Ready-made groups for WooCommerce and WordPress; switch off any you do not need."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:366
-msgid "کدگذاری آدرس (Base64) در data-wpnl"
+#: includes/class-wpnl-admin.php:523
+msgid "The “SEO plugin” rule is built automatically from the noindex settings of Yoast or Rank Math (for example when tags or author pages are noindex)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:366
-msgid "آدرس به‌صورت متن خام هم در HTML دیده نمی‌شود"
+#: includes/class-wpnl-admin.php:529
+msgid "Your rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:367
-msgid "اعمال قوانین روی لینک‌های خارجی هم"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:368
-msgid "تبدیل لینک‌های مینی‌کارت ووکامرس (AJAX fragments)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:369
-msgid "تبدیل لینک‌ها در پاسخ‌های AJAX (فیلترهای ایجکسی، مشاهده سریع و ...)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:370
-msgid "برای کاربران وارد شده تبدیل انجام نشود"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:371
-msgid "نمایش کادر قرمز دور لینک‌های تبدیل‌شده (فقط برای مدیر)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:371
-msgid "برای بررسی؛ بعد از تست خاموش کنید"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:372
-msgid "شمارنده لینک‌های مخفی در نوار مدیریت (فقط برای مدیر)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:379
-msgid "مقصد آدرس‌ها"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:379
-msgid "برای آدرس‌هایی که گوگل از قبل می‌شناسد"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:382
-msgid "noindex روی آدرس‌های منطبق (متا robots + هدر X-Robots-Tag)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:383
-msgid "حذف آدرس‌های منطبق از سایت‌مپ (وردپرس، Yoast، Rank Math)"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:384
-msgid "ثبت گزارش خزش Googlebot تأییدشده"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:389
-msgid "پاک‌سازی head وردپرس"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:392
-msgid "حذف shortlink"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:393
-msgid "حذف لینک REST API"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:394
-msgid "حذف لینک‌های oEmbed"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:395
-msgid "حذف لینک RSD"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:396
-msgid "حذف لینک‌های فید از head"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:396
-msgid "اگر فید را لازم ندارید"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:403
-msgid "ذخیره تنظیمات"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:404
-msgid "بازگردانی تنظیمات پیشنهادی ووکامرس"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:437
-msgid "فعال"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:437
-msgid "غیرفعال"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:439
-msgid "لینک‌های فیلتر، مرتب‌سازی، سبد خرید و ورود را از دید گوگل پنهان کنید تا بودجه خزش صرف صفحات مهم شود."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:442 wpnoinlink.php:116
-msgid "راهنمای راه‌اندازی"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:455 wpnoinlink.php:115
-msgid "کانال تلگرام"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:463
-msgid "حمید پرویز"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:465
-msgid "سازنده WPNoinlink. برای آموزش‌ها، خبر نسخه‌های جدید و پشتیبانی، کانال و شبکه‌های اجتماعی را دنبال کنید."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:473
-msgid "بروزرسانی خودکار"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:474
-msgid "نسخه نصب‌شده:"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:476
-msgid "آخرین نسخه در GitHub:"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:478
-msgid "بروزرسانی موجود است"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:480
-msgid "به‌روز هستید"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:484
-msgid "نسخه‌های جدید از مخزن رسمی GitHub دریافت می‌شوند و مثل هر افزونه دیگری در صفحه افزونه‌ها نمایش داده می‌شوند."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:485
-msgid "تغییرات نسخه‌ها"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:496
-msgid "تست آدرس"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:496
-msgid "یک آدرس وارد کنید تا ببینید تبدیل می‌شود یا نه، و با کدام قانون."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:500
-msgid "بررسی"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:508
-msgid "✔ این لینک تبدیل می‌شود (از دید گوگل مخفی می‌شود)."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:508
-msgid "✘ این لینک تبدیل نمی‌شود (لینک عادی باقی می‌ماند)."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:531
-msgid "۱) ساخت قانون از خروجی سرچ کنسول"
+#: includes/class-wpnl-admin.php:529
+msgid "One rule per line. Lines starting with # are comments. A star * means “anything”."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:532
-msgid "در سرچ کنسول: Pages ← روی یکی از دلایل (مثلاً Excluded by noindex tag یا Crawled - currently not indexed) کلیک کنید ← Export ← CSV. فایل را اینجا آپلود کنید یا آدرس‌ها را بچسبانید."
+msgid "Custom rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:539
-msgid "تحلیل آدرس‌ها"
+#: includes/class-wpnl-admin.php:536
+msgid "Exceptions"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:538
+msgid "Links matching these rules are never converted and never get noindex."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:542
+msgid "Any URL that has this parameter."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:543
+msgid "Only with the given value (a star is allowed too)."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:544
+msgid "URL path relative to the site address (WPML/Polylang language prefixes are removed automatically)."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:545
-msgid "پیشنهادها"
+msgid "Regular expression on the full URL."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:547
+msgid "By CSS class"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:549
-#, php-format
-msgid "%1$d آدرس داخلی بررسی شد؛ %2$d آدرس با قوانین فعلی پوشش داده می‌شود."
+msgid "Links with these classes are always converted. On any link: class wpnl = always convert, class wpnl-keep = never. In Elementor: add data-wpnl-hide|1 to the link Custom Attributes. In Gutenberg: the “Hide from crawlers” button in the text toolbar."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:553
-msgid "پیشنهادی وجود ندارد."
+msgid "Output and behaviour"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:559 includes/class-wpnl-admin.php:679
-msgid "قانون"
+#: includes/class-wpnl-admin.php:554
+msgid "Element type"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:559
-msgid "تعداد آدرس"
+#: includes/class-wpnl-admin.php:556
+msgid "<a> without href (recommended — keeps the theme styles)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:559
-msgid "وضعیت"
+#: includes/class-wpnl-admin.php:562
+msgid "Encode the URL (Base64) in data-wpnl"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:559
-msgid "نمونه"
+#: includes/class-wpnl-admin.php:562
+msgid "The URL is not visible even as plain text in the HTML"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:572
-msgid "پوشش داده شده"
+#: includes/class-wpnl-admin.php:563
+msgid "Apply the rules to external links too"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:574
-msgid "بخش کامل سایت؛ با احتیاط"
+#: includes/class-wpnl-admin.php:564
+msgid "Convert links in the WooCommerce mini cart (AJAX fragments)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:584
-msgid "قبل از افزودن مطمئن شوید هیچ‌کدام از این الگوها صفحات مهم سئو (دسته، محصول، مقاله) را شامل نمی‌شود. موارد «بخش کامل سایت» به‌صورت پیش‌فرض انتخاب نشده‌اند."
+#: includes/class-wpnl-admin.php:565
+msgid "Convert links in AJAX responses (AJAX filters, quick view, …)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:566
+msgid "Do not convert for logged-in users"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:567
+msgid "Show a red outline around converted links (admins only)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:567
+msgid "For checking; switch it off after testing"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:568
+msgid "Hidden-link counter in the admin bar (admins only)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:575
+msgid "Target URLs"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:575
+msgid "For URLs Google already knows"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:578
+msgid "noindex on matching URLs (meta robots + X-Robots-Tag header)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:579
+msgid "Remove matching URLs from sitemaps (WordPress, Yoast, Rank Math)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:580
+msgid "Log verified Googlebot crawls"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:585
-msgid "افزودن قوانین انتخاب‌شده"
+msgid "Clean up the WordPress head"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:588
+msgid "Remove shortlink"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:589
+msgid "Remove REST API link"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:590
+msgid "Remove oEmbed links"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:591
+msgid "Remove RSD link"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:592
-msgid "۲) اسکن سایت"
+msgid "Remove feed links from head"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:593
-msgid "صفحات اصلی سایت (خانه، فروشگاه، دسته‌ها، چند محصول و مقاله) را می‌خواند و لینک‌های پارامتری یا عملکردی را که هنوز به‌صورت <a href> باقی مانده‌اند پیدا می‌کند. نتیجه در همان جدول پیشنهادها نمایش داده می‌شود."
-msgstr ""
-
-#: includes/class-wpnl-admin.php:594
-msgid "شروع اسکن"
+#: includes/class-wpnl-admin.php:592
+msgid "If you do not need the feeds"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:599
-msgid "۳) برون‌بری و درون‌ریزی تنظیمات"
+msgid "Save settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:603
-msgid "دانلود فایل تنظیمات (JSON)"
+#: includes/class-wpnl-admin.php:600
+msgid "Restore recommended WooCommerce settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:610
-msgid "درون‌ریزی"
+#: includes/class-wpnl-admin.php:625
+msgid "Dry run is on: nothing is changed on the site."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:636
-msgid "ثبت گزارش خزش در تنظیمات غیرفعال است."
+#: includes/class-wpnl-admin.php:629
+#, php-format
+msgid "Since %1$s: %2$d page views by visitors, %3$d links would have been hidden."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:639
-msgid "درخواست‌های Googlebot در ۳۰ روز اخیر"
+msgid "Pages served from a full-page cache are not counted. When the numbers look right, switch dry run off."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:643
-#, php-format
-msgid "کل درخواست‌ها: %1$d — درخواست به آدرس‌های منطبق با قوانین: %2$d"
+#: includes/class-wpnl-admin.php:653
+msgid "Detected on your site"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:654
-msgid "همه درخواست‌ها"
+#: includes/class-wpnl-admin.php:653
+msgid "Theme and plugins that create filter, wishlist or compare links, or that affect WPNoinlink."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:655
-msgid "آدرس‌های منطبق با قوانین (باید به‌مرور کم شود)"
+#: includes/class-wpnl-admin.php:658
+msgid "theme"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:657
-msgid "فقط Googlebot تأییدشده با DNS ثبت می‌شود. صفحاتی که مستقیم از کش کامل صفحه (مثل کش سرور یا CDN) سرو می‌شوند به PHP نمی‌رسند و در این گزارش نیستند."
+#: includes/class-wpnl-admin.php:658
+msgid "plugin"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:661
-msgid "پرتکرارترین قوانین"
-msgstr ""
-
-#: includes/class-wpnl-admin.php:663 includes/class-wpnl-admin.php:676
-msgid "هنوز داده‌ای ثبت نشده است."
+#: includes/class-wpnl-admin.php:664
+msgid "covered"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:674
-msgid "آخرین درخواست‌ها"
+msgid "Add the suggested rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:679
-msgid "زمان"
+#: includes/class-wpnl-admin.php:684
+msgid "Shop"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:679
-msgid "آدرس"
+#: includes/class-wpnl-admin.php:686
+msgid "Home page"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:692
-msgid "پاک کردن گزارش"
+#: includes/class-wpnl-admin.php:696
+msgid "Live preview"
 msgstr ""
 
-#: includes/class-wpnl-converter.php:128
-msgid "دستی (کلاس/ویرایشگر)"
+#: includes/class-wpnl-admin.php:696
+msgid "While you change presets and rules, see how many links of a real page would be hidden — before saving."
 msgstr ""
 
-#: includes/class-wpnl-converter.php:130
-msgid "کلاس CSS"
+#: includes/class-wpnl-admin.php:698
+msgid "Page"
 msgstr ""
 
-#: includes/class-wpnl-frontend.php:422
-msgid "لینک مخفی"
+#: includes/class-wpnl-admin.php:704
+msgid "Refresh"
 msgstr ""
 
-#: includes/class-wpnl-frontend.php:430
-msgid "در این صفحه لینکی تبدیل نشد."
+#: includes/class-wpnl-admin.php:735
+msgid "Active"
 msgstr ""
 
-#: includes/class-wpnl-frontend.php:439
-msgid "این صفحه noindex شد؛ قانون:"
+#: includes/class-wpnl-admin.php:735
+msgid "Inactive"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:737
+msgid "Hide filter, sorting, cart and login links from Google so the crawl budget goes to the pages that matter."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:761 includes/class-wpnl-updater.php:134 wpnoinlink.php (header)
+msgid "Hamid Parviz"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:763
+msgid "Creator of WPNoinlink. Follow the channel and social networks for tutorials, release news and support."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:771
+msgid "Automatic updates"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:772
+msgid "Installed version:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:774
+msgid "Latest version on GitHub:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:776
+msgid "Update available"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:778
+msgid "You are up to date"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:782
+msgid "New versions come from the official GitHub repository and appear on the Plugins page like any other plugin."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:783
+msgid "Changelog"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:794
+msgid "URL tester"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:794
+msgid "Enter a URL to see whether it is converted, and by which rule."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:798
+msgid "Check"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:806
+msgid "✔ This link is converted (hidden from Google)."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:806
+msgid "✘ This link is not converted (it stays a normal link)."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:829
+msgid "1) Build rules from a Search Console export"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:830
+msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:837
+msgid "Analyze URLs"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:843
+msgid "Suggestions"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:847
+#, php-format
+msgid "%1$d internal URLs checked; %2$d are covered by the current rules."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:851
+msgid "No suggestions."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:857 includes/class-wpnl-admin.php:1043
+msgid "Rule"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:857
+msgid "URLs"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:857
+msgid "Status"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:857
+msgid "Example"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:870
+msgid "Covered"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:872
+msgid "A whole section of the site; be careful"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:882
+msgid "Before adding, make sure none of these patterns matches important SEO pages (categories, products, posts). “Whole section” items are not selected by default."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:883
+msgid "Add selected rules"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:890
+msgid "2) Scan the site"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:891
+msgid "Reads the main pages of the site (home, shop, categories, some products and posts) and finds parameter or action links that are still plain <a href>. The result appears in the same suggestions table."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:892
+msgid "Start scan"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:897
+msgid "3) Export and import settings"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:901
+msgid "Download settings file (JSON)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:908
+msgid "Import"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:922
+msgid "activated"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:923
+msgid "settings saved"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:924
+msgid "dry run on"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:925
+msgid "dry run off"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:926
+msgid "settings reset"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:927
+msgid "settings imported"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:945
+msgid "Before and after"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:947
+msgid "Not enough data yet. After a few days of Googlebot visits, the first week is compared here with the latest week."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:951
+#, php-format
+msgid "First %d days"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:953 includes/class-wpnl-admin.php:958
+#, php-format
+msgid "hidden-URL hits/day of %1$s (%2$s%%)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:956
+#, php-format
+msgid "Last %d days"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:961
+msgid "Change"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:963
+#, php-format
+msgid "≈ %s fewer wasted Googlebot requests per week"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:966
+msgid "Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:998
+msgid "Crawl logging is disabled in the settings."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1002
+#, php-format
+msgid "Googlebot requests in the last %d days"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1006
+#, php-format
+msgid "All requests: %1$d — requests to URLs matching the rules: %2$d"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1017
+msgid "All requests"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1018
+msgid "URLs matching the rules (should fall over time)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1019
+msgid "activation or settings change"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1021
+msgid "Only Googlebot verified by DNS is logged. Pages served straight from a full-page cache (server cache or CDN) never reach PHP and are not in this report."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1025
+msgid "Most frequent rules"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1027 includes/class-wpnl-admin.php:1040
+msgid "No data yet."
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1038
+msgid "Latest requests"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1043
+msgid "Time"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1043
+msgid "URL"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:1056
+msgid "Clear log"
+msgstr ""
+
+#: includes/class-wpnl-admin.php:312
+msgid "%d extra rule is suggested for them."
+msgid_plural "%d extra rules are suggested for them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-wpnl-admin.php:661
+msgid "%d rule suggested"
+msgid_plural "%d rules suggested"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-wpnl-converter.php:134
+msgid "Manual (class/editor)"
+msgstr ""
+
+#: includes/class-wpnl-converter.php:136
+msgid "CSS class"
+msgstr ""
+
+#: includes/class-wpnl-detector.php:107
+msgid "To hide a single Elementor link, add data-wpnl-hide|1 in its Link → Custom Attributes."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:111
+msgid "Keep the \"SEO plugin noindex\" preset on: it hides links to sections Yoast already marks as noindex."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:115
+msgid "Keep the \"SEO plugin noindex\" preset on: it hides links to sections Rank Math already marks as noindex."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:119 includes/class-wpnl-detector.php:123
+msgid "Purge the page cache after every change of the rules. The click script is already excluded from delay and combine."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:127 includes/class-wpnl-detector.php:131
+msgid "Purge the page cache after every change of the rules."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:135
+msgid "The click script is marked so that Autoptimize leaves it alone; purge its cache after changes."
+msgstr ""
+
+#: includes/class-wpnl-detector.php:139 includes/class-wpnl-detector.php:143
+msgid "Language prefixes (/en/) are removed automatically, so one rule works for every language."
+msgstr ""
+
+#: includes/class-wpnl-frontend.php:429
+msgid "dry run"
+msgstr ""
+
+#: includes/class-wpnl-frontend.php:429
+msgid "hidden links"
+msgstr ""
+
+#: includes/class-wpnl-frontend.php:437
+msgid "No links were converted on this page."
+msgstr ""
+
+#: includes/class-wpnl-frontend.php:446
+msgid "This page is noindex; rule:"
 msgstr ""
 
 #: includes/class-wpnl-rules.php:270
-msgid "آدرس نامعتبر است یا از نوع mailto/tel/javascript/# است."
+msgid "Invalid URL, or a mailto/tel/javascript/# link."
 msgstr ""
 
 #: includes/class-wpnl-rules.php:273
-msgid "لینک خارجی است و گزینه «اعمال روی لینک‌های خارجی» غیرفعال است."
+msgid "External link, and “Apply the rules to external links too” is off."
 msgstr ""
 
 #: includes/class-wpnl-rules.php:277
-msgid "با قانون استثنا منطبق است:"
+msgid "Matches the exception rule:"
 msgstr ""
 
 #: includes/class-wpnl-rules.php:282
-msgid "با قانون منطبق است:"
+msgid "Matches the rule:"
 msgstr ""
 
 #: includes/class-wpnl-rules.php:285
-msgid "با هیچ قانونی منطبق نیست؛ لینک دست نخورده باقی می‌ماند."
+msgid "Matches no rule; the link stays untouched."
+msgstr ""
+
+#: includes/class-wpnl-settings.php:70
+msgid "WooCommerce custom rules (one rule per line; lines starting with # are off)"
+msgstr ""
+
+#: includes/class-wpnl-settings.php:72
+msgid "Filters on common attributes (if you use parameter filters)"
+msgstr ""
+
+#: includes/class-wpnl-settings.php:76
+msgid "Examples; remove the # to activate:"
 msgstr ""
 
 #: includes/class-wpnl-settings.php:94
-msgid "فیلتر و مرتب‌سازی محصولات (ووکامرس، Woodmart، WOOF، YITH، JetSmartFilters و ...)"
+msgid "URLs that must never be hidden (for example a filter page that is an SEO landing page)"
 msgstr ""
 
 #: includes/class-wpnl-settings.php:108
-msgid "افزودن به سبد / حذف از سبد / علاقه‌مندی / مقایسه / مشاهده سریع"
+msgid "Product filters and sorting (WooCommerce, Woodmart, WOOF, YITH, JetSmartFilters, …)"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:117
-msgid "صفحات سبد خرید، تسویه حساب، حساب کاربری، علاقه‌مندی و مقایسه"
+#: includes/class-wpnl-settings.php:122
+msgid "Add to cart / remove from cart / wishlist / compare / quick view"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:121
-msgid "تغییر واحد پول، ردیابی و پارامترهای بازاریابی"
+#: includes/class-wpnl-settings.php:131
+msgid "Cart, checkout, my account, wishlist and compare pages"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:128
-msgid "هماهنگ با noindex افزونه سئو (Yoast / Rank Math): برچسب‌ها، نویسنده و ..."
+#: includes/class-wpnl-settings.php:135
+msgid "Currency switching, tracking and marketing parameters"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:132
-msgid "ورود، عضویت، خروج و پیشخوان"
+#: includes/class-wpnl-settings.php:142
+msgid "Follow the noindex settings of the SEO plugin (Yoast / Rank Math): tags, authors, …"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:136
-msgid "پاسخ به دیدگاه (replytocom) و صفحه‌بندی دیدگاه‌ها"
+#: includes/class-wpnl-settings.php:146
+msgid "Login, registration, logout and dashboard"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:140
-msgid "لینک‌های جستجو (?s=)"
+#: includes/class-wpnl-settings.php:150
+msgid "Comment replies (replytocom) and comment pages"
 msgstr ""
 
-#: includes/class-wpnl-settings.php:144
-msgid "لینک‌های فید (RSS)"
+#: includes/class-wpnl-settings.php:154
+msgid "Search links (?s=)"
+msgstr ""
+
+#: includes/class-wpnl-settings.php:158
+msgid "Feed links (RSS)"
 msgstr ""
 
 #: assets/js/editor.js:14
-msgid "مخفی از خزنده (WPNoinlink)"
+msgid "Hide from crawlers (WPNoinlink)"
+msgstr ""
+
+#: wpnoinlink.php (header)
+msgid "WPNoinlink"
+msgstr ""
+
+#: wpnoinlink.php (header)
+msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript."
 msgstr ""

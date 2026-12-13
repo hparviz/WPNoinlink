@@ -131,7 +131,7 @@ class WPNL_Updater {
 			'name'          => 'WPNoinlink',
 			'slug'          => self::SLUG,
 			'version'       => $rel['version'],
-			'author'        => '<a href="https://hparviz.ir">حمید پرویز</a>',
+			'author'        => '<a href="https://hparviz.ir">' . esc_html__( 'Hamid Parviz', 'wpnoinlink' ) . '</a>',
 			'homepage'      => 'https://github.com/' . self::repo(),
 			'last_updated'  => $rel['date'],
 			'download_link' => $rel['package'],

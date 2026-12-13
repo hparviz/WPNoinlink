@@ -8,6 +8,8 @@
 ![WordPress 5.7+](https://img.shields.io/badge/WordPress-5.7%2B-21759b)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-%D8%B3%D8%A7%D8%B2%DA%AF%D8%A7%D8%B1-96588a)
+![فارسی / English](https://img.shields.io/badge/%D8%B2%D8%A8%D8%A7%D9%86-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C%20%2F%20English-0a7d6c)
+[![Tests](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml)
 
 **[⬇️ دانلود آخرین نسخه (wpnoinlink.zip)](https://github.com/hparviz/WPNoinlink/releases/latest/download/wpnoinlink.zip)**
 
@@ -314,7 +316,19 @@ regex:/shop/page/\d+/\?
 | LiteSpeed و WP Rocket | اسکریپت کلیک از تأخیر و ترکیب مستثناست تا اولین کلیک هم کار کند |
 | برون‌بری و درون‌ریزی | در تب ابزارها فایل JSON تنظیمات را دانلود و روی سایت دیگر درون‌ریزی کنید |
 | بروزرسانی خودکار | نسخه‌های جدید از Releaseهای همین مخزن خوانده می‌شوند |
-| ترجمه | فایل `languages/wpnoinlink.pot` برای Loco Translate یا Poedit آماده است |
+| زبان افزونه | فارسی و انگلیسی؛ پیش‌فرض از زبان وردپرس پیروی می‌کند و در تنظیمات («زبان افزونه») قابل تغییر است |
+| ترجمه به زبان‌های دیگر | فایل `languages/wpnoinlink.pot` برای Loco Translate یا Poedit آماده است |
+
+### ۹-۸) امکانات نسخه 1.3
+
+| امکان | توضیح |
+|---|---|
+| حالت آزمایشی | با کلید «حالت آزمایشی (فقط شمارش)» هیچ لینکی تغییر نمی‌کند و noindex اضافه نمی‌شود؛ فقط شمرده می‌شود چند لینک و با کدام قانون مخفی می‌شد. برای تست بی‌خطر روی سایت‌های بزرگ |
+| پیش‌نمایش زنده | یک صفحه واقعی را انتخاب کنید؛ با هر تغییر قوانین، پیش از ذخیره می‌بینید چند لینک مخفی می‌شود و کدام لینک‌ها اضافه یا حذف شده‌اند |
+| شناسایی قالب و افزونه‌ها | Woodmart، Flatsome، Porto، WOOF، YITH، JetSmartFilters، المنتور، LiteSpeed، WP Rocket، WPML و … شناسایی می‌شوند؛ قوانین لازم با یک کلیک اضافه می‌شوند و نکته هر مورد نمایش داده می‌شود |
+| داشبورد قبل و بعد | در گزارش Googlebot هفته اول با آخرین هفته مقایسه می‌شود؛ نمودار تا ۹۰ روز و روزهای تغییر تنظیمات علامت‌گذاری شده‌اند |
+| فارسی و انگلیسی | کل رابط افزونه دوزبانه است |
+| WP-CLI | دستورهای `wp wpnl` برای مدیریت از خط فرمان (پایین‌تر) |
 
 ---
 
@@ -381,6 +395,27 @@ $html = wpnl_convert_html( $html );
 ```
 
 </div>
+
+WP-CLI:
+
+<div dir="ltr">
+
+```bash
+wp wpnl status                       # state, presets, rule counts, dry-run stats
+wp wpnl test /shop/?orderby=price    # which rule (if any) hides a URL
+wp wpnl enable | disable
+wp wpnl dry-run on | off
+wp wpnl export settings.json         # import settings.json, reset --yes
+wp wpnl analyze not-indexed.csv --add
+wp wpnl log                          # Googlebot before / after
+```
+
+</div>
+
+تست‌ها و انتشار:
+
+- با هر push، GitHub Actions بررسی سینتکس PHP (۷.۴ تا ۸.۴) و تست‌های `tests/` را اجرا می‌کند. اجرای محلی: `php tests/run.php`
+- با push یک تگ مثل `v1.3.0`، نسخه افزونه با تگ چک می‌شود، فایل `wpnoinlink.zip` ساخته و Release منتشر می‌شود.
 
 ---
 
