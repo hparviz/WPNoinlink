@@ -91,6 +91,8 @@ WPNoinlink مرحله اول را قطع می‌کند. لینکی که با ق�
 
 صفحه تنظیمات سه تب دارد: **تنظیمات**، **ابزارها** (تحلیل، اسکن، پشتیبان) و **گزارش خزش Googlebot**.
 
+<p align="center"><img src="docs/images/00-settings-overview.png" alt="صفحه تنظیمات WPNoinlink" width="760"></p>
+
 ---
 
 ## ۳. قوانین آماده
