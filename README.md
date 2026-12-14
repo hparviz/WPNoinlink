@@ -13,6 +13,7 @@
 [![Coding standards](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml)
 [![CodeQL](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hparviz/WPNoinlink/badge)](https://scorecard.dev/viewer/?uri=github.com/hparviz/WPNoinlink)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18174/badge)](https://www.bestpractices.dev/projects/18174)
 
 **[⬇️ دانلود آخرین نسخه (wpnoinlink.zip)](https://github.com/hparviz/WPNoinlink/releases/latest/download/wpnoinlink.zip)**
 
