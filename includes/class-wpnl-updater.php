@@ -44,7 +44,9 @@ class WPNL_Updater {
 	 */
 	private static function release() {
 		$cached = get_transient( self::TRANSIENT );
-		if ( is_array( $cached ) ) {
+		// "Check again" on Dashboard > Updates skips the cache.
+		$force = is_admin() && isset( $_GET['force-check'] ) && ! did_action( 'wpnl_release_fetched' ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( is_array( $cached ) && ! $force ) {
 			return $cached;
 		}
 		$res  = wp_remote_get(
@@ -78,11 +80,28 @@ class WPNL_Updater {
 					'url'     => (string) ( $json['html_url'] ?? '' ),
 					'body'    => (string) ( $json['body'] ?? '' ),
 					'date'    => (string) ( $json['published_at'] ?? '' ),
+					'checked' => time(),
 				);
 			}
 		}
 		set_transient( self::TRANSIENT, $data, $data ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+		do_action( 'wpnl_release_fetched', $data );
 		return $data;
+	}
+
+	/**
+	 * Ask GitHub now, skipping both caches, and refresh WordPress's update list.
+	 *
+	 * @return array Latest release, empty on failure.
+	 */
+	public static function refresh() {
+		delete_transient( self::TRANSIENT );
+		delete_site_transient( 'update_plugins' );
+		$rel = self::release();
+		if ( function_exists( 'wp_update_plugins' ) ) {
+			wp_update_plugins();
+		}
+		return $rel;
 	}
 
 	/**

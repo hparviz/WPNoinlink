@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,10 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.4.1 =
+* "Check now" button and last-check time in the Automatic updates card.
+* "Check again" on Dashboard > Updates now asks GitHub right away instead of using the 6-hour cache.
+
 = 1.4.0 =
 * Automatic page-cache purge after the rules change (LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround, Breeze, Nginx Helper, Autoptimize).
 * Warning, on save and in the live preview, when rules would hide the home page, shop, categories, products, posts or pages.

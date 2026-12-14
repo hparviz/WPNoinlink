@@ -31,6 +31,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
 		add_action( 'admin_post_wpnl_bgscan', array( $this, 'handle_bgscan' ) );
+		add_action( 'admin_post_wpnl_check_updates', array( $this, 'handle_check_updates' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
@@ -299,6 +300,16 @@ class WPNL_Admin {
 		$this->back( 'settings', WPNL_Report::send( true ) ? 'report_sent' : 'report_failed' );
 	}
 
+	/** Check GitHub for a new version now. */
+	public function handle_check_updates() {
+		$this->guard( 'wpnl_check_updates' );
+		$rel = class_exists( 'WPNL_Updater' ) ? WPNL_Updater::refresh() : array();
+		if ( ! $rel ) {
+			$this->back( 'settings', 'update_failed' );
+		}
+		$this->back( 'settings', version_compare( $rel['version'], WPNL_VERSION, '>' ) ? 'update_found' : 'update_none' );
+	}
+
 	/** Start or reset the background scan. */
 	public function handle_bgscan() {
 		$this->guard( 'wpnl_bgscan' );
@@ -466,6 +477,9 @@ class WPNL_Admin {
 			'report_failed' => array( 'error', __( 'The e-mail could not be sent. Check the e-mail settings of the site (for example with an SMTP plugin).', 'wpnoinlink' ) ),
 			'bgscan_started' => array( 'success', __( 'Background scan started. A few pages are scanned every hour; come back later for the suggestions.', 'wpnoinlink' ) ),
 			'bgscan_reset'  => array( 'success', __( 'Background scan stopped and cleared.', 'wpnoinlink' ) ),
+			'update_found'  => array( 'success', __( 'A new version is available. Update it on the Plugins page.', 'wpnoinlink' ) ),
+			'update_none'   => array( 'success', __( 'You have the latest version.', 'wpnoinlink' ) ),
+			'update_failed' => array( 'error', __( 'GitHub could not be reached. Try again later.', 'wpnoinlink' ) ),
 			'imported'      => array( 'success', __( 'Settings imported successfully.', 'wpnoinlink' ) ),
 			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
 			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
@@ -927,8 +941,21 @@ class WPNL_Admin {
 						<?php endif; ?>
 					</p>
 				<?php endif; ?>
+				<?php if ( ! empty( $rel['checked'] ) ) : ?>
+					<p class="wpnl-muted">
+						<?php
+						/* translators: %s: time since the last check, e.g. "5 mins". */
+						printf( esc_html__( 'Last checked %s ago.', 'wpnoinlink' ), esc_html( human_time_diff( (int) $rel['checked'] ) ) );
+						?>
+					</p>
+				<?php endif; ?>
 				<p class="wpnl-muted"><?php esc_html_e( 'New versions come from the official GitHub repository and appear on the Plugins page like any other plugin.', 'wpnoinlink' ); ?></p>
-				<a class="button" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Changelog', 'wpnoinlink' ); ?></a>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wpnl-update-actions">
+					<input type="hidden" name="action" value="wpnl_check_updates">
+					<?php wp_nonce_field( 'wpnl_check_updates' ); ?>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Check now', 'wpnoinlink' ); ?></button>
+					<a class="button" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Changelog', 'wpnoinlink' ); ?></a>
+				</form>
 			</div>
 			<?php endif; ?>
 		</aside>

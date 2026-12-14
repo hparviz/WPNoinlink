@@ -167,3 +167,4 @@ body:not(.rtl) .wpnl-wrap[dir=rtl] select{background-position:left 5px top 55%;p
 .wpnl-pv-risky{margin-top:10px;padding:10px 12px;border-radius:8px;background:#fcf0f1;border:1px solid #f0b8bb}
 .wpnl-pv-risky strong{color:#b32d2e}
 .wpnl-pv-risky ul{margin:4px 0 0;padding:0 18px;list-style:disc;font-size:12px}
+.wpnl-update-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}

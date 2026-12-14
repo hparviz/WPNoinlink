@@ -4,7 +4,7 @@
 
 افزونه وردپرس WPNoinlink کاری می‌کند که گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را **پیدا نکند**؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.
 
-[![Latest release](https://img.shields.io/github/v/release/hparviz/WPNoinlink?label=release&color=2563eb&cacheSeconds=3600)](https://github.com/hparviz/WPNoinlink/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/hparviz/WPNoinlink?label=release&color=2563eb&cacheSeconds=300)](https://github.com/hparviz/WPNoinlink/releases/latest)
 ![WordPress 5.7+](https://img.shields.io/badge/WordPress-5.7%2B-21759b)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
 ![WooCommerce compatible](https://img.shields.io/badge/WooCommerce-compatible-96588a)
@@ -81,6 +81,10 @@ WPNoinlink مرحله اول را قطع می‌کند. لینکی که با ق�
 > 💡 **پیشنهاد:** اول روی نسخه آزمایشی (Staging) سایت نصب و تست کنید، بعد روی سایت اصلی.
 
 از این به بعد نسخه‌های جدید خودکار از همین مخزن خوانده می‌شوند و مثل هر افزونه دیگری در صفحه افزونه‌ها پیام بروزرسانی می‌گیرید.
+
+افزونه هر ۶ ساعت یک بار گیت‌هاب را چک می‌کند و خود وردپرس هر ۱۲ ساعت. اگر نمی‌خواهید صبر کنید، در کارت «بروزرسانی خودکار» کنار تنظیمات دکمه «همین حالا بررسی کن» را بزنید، یا در «پیشخوان ← بروزرسانی‌ها» روی «بررسی دوباره» بزنید.
+
+<p align="center"><img src="docs/images/16-updates.png" alt="کارت بروزرسانی خودکار با دکمه همین حالا بررسی کن" width="300"></p>
 
 ---
 
@@ -343,6 +347,8 @@ regex:/shop/page/\d+/\?
 
 در کارت «خودکارسازی» صفحه تنظیمات، هر ابزار کلید روشن و خاموش خودش را دارد. ابزارهایی که در پس‌زمینه کار می‌کنند به‌طور پیش‌فرض خاموش‌اند تا بار سرور بالا نرود.
 
+<p align="center"><img src="docs/images/15-automation.png" alt="کارت خودکارسازی با کلید روشن و خاموش هر ابزار" width="760"></p>
+
 | ابزار | پیش‌فرض | چه می‌کند و چقدر بار دارد |
 |---|---|---|
 | پاک کردن خودکار کش | روشن | بعد از ذخیره قوانین، کش LiteSpeed، WP Rocket، W3 Total Cache، WP Super Cache، WP Fastest Cache، SiteGround، Breeze، Nginx Helper و Autoptimize پاک می‌شود. فقط هنگام ذخیره و فقط وقتی قوانین تغییر کرده باشند |
@@ -350,6 +356,14 @@ regex:/shop/page/\d+/\?
 | بررسی robots.txt | روشن | قوانینی را نشان می‌دهد که آدرس‌هایشان در robots.txt مسدود شده (گوگل نمی‌تواند noindex آن‌ها را ببیند). حداکثر دو بار در روز و فقط هنگام باز کردن صفحه تنظیمات |
 | گزارش هفتگی ایمیلی | خاموش | هفته‌ای یک بار خلاصه قبل و بعد Googlebot به ایمیل مدیر سایت (یا ایمیلی که وارد کنید). دکمه «ارسال گزارش آزمایشی» هم دارد |
 | اسکن پس‌زمینه کل سایت | خاموش | از نقشه سایت XML، ساعتی ۵ صفحه را اسکن می‌کند و لینک‌های باقی‌مانده را برای ساخت قانون در تب ابزارها پیشنهاد می‌دهد |
+
+هشدار قانون پرخطر در پیش‌نمایش زنده، قبل از ذخیره (اینجا قانون `/shop*` صفحه فروشگاه را هم مخفی می‌کند):
+
+<p align="center"><img src="docs/images/17-risky-warning.png" alt="هشدار قرمز قانون پرخطر در پیش‌نمایش زنده" width="760"></p>
+
+اسکن پس‌زمینه در تب ابزارها:
+
+<p align="center"><img src="docs/images/18-background-scan.png" alt="کارت اسکن پس‌زمینه کل سایت در تب ابزارها" width="760"></p>
 
 ---
 
