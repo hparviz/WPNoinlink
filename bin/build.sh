@@ -2,12 +2,16 @@
 # Builds the two editions of the plugin from the current commit:
 #   dist/wpnoinlink.zip                  GitHub edition (updates itself from GitHub releases)
 #   dist/noinlink.zip                    WordPress.org edition "Noinlink" (no self-updater, updates from WordPress.org)
-# Files marked export-ignore in .gitattributes (tests, workflows, README, screenshots) are left out.
+# Files marked export-ignore in .gitattributes (tests, README, screenshots) and the repository-only files
+# listed below (workflows, security policy, coding-standard rules) are left out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 rm -rf dist && mkdir -p dist/work
 git archive --format=tar --prefix=wpnoinlink/ HEAD | tar -x -C dist/work
+# Kept out of .gitattributes on purpose: OpenSSF Scorecard reads the repository from a GitHub
+# tarball, which honours export-ignore, so these files must stay in the archive.
+(cd dist/work/wpnoinlink && rm -rf .github SECURITY.md CONTRIBUTING.md .phpcs.xml.dist)
 
 # GitHub edition: as it is in the repository.
 (cd dist/work && zip -qr ../wpnoinlink.zip wpnoinlink)
