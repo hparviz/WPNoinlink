@@ -3,6 +3,8 @@ name: Scorecard
 # OpenSSF Scorecard: supply-chain security checks. Results appear in the Security tab
 # and at https://scorecard.dev/viewer/?uri=github.com/hparviz/WPNoinlink
 on:
+  # Rulesets don't fire branch_protection_rule (classic protection only): run it by hand after changing them.
+  workflow_dispatch:
   branch_protection_rule:
   push:
     branches: [main]
