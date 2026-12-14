@@ -1,5 +1,7 @@
 # Files that are not part of the installable plugin (git archive / release zip).
 /.github         export-ignore
+/bin            export-ignore
+/dist           export-ignore
 /tests           export-ignore
 /docs/images     export-ignore
 /README.md       export-ignore

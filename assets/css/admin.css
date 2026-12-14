@@ -155,3 +155,15 @@ a.wpnl-pill.on{background:#f59e0b}
 /* The plugin screen follows the plugin language, which can differ from the admin direction. */
 .rtl .wpnl-wrap[dir=ltr] select{background-position:right 5px top 55%;padding:0 24px 0 8px}
 body:not(.rtl) .wpnl-wrap[dir=rtl] select{background-position:left 5px top 55%;padding:0 8px 0 24px}
+
+/* 1.4.0: automation, robots.txt, background scan, risk warning */
+.wpnl-report-email{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.wpnl-report-email label{font-weight:600}
+.wpnl-robots{border-inline-start:4px solid #dba617}
+.wpnl-robots .wpnl-table code{font-size:12px}
+.wpnl-progress{height:8px;border-radius:8px;background:#eef0f4;overflow:hidden;margin:6px 0 12px;max-width:420px}
+.wpnl-progress span{display:block;height:100%;background:#4f46e5}
+.wpnl-bgscan form .button{margin-inline-end:6px}
+.wpnl-pv-risky{margin-top:10px;padding:10px 12px;border-radius:8px;background:#fcf0f1;border:1px solid #f0b8bb}
+.wpnl-pv-risky strong{color:#b32d2e}
+.wpnl-pv-risky ul{margin:4px 0 0;padding:0 18px;list-style:disc;font-size:12px}

@@ -11,9 +11,13 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function wpnl_uninstall_site() {
 	delete_option( 'wpnl_settings' );
 	delete_option( 'wpnl_crawl_log' );
-	foreach ( array( 'wpnl_events', 'wpnl_dry_stats', 'wpnl_installed', 'wpnl_welcome' ) as $option ) {
+	foreach ( array( 'wpnl_events', 'wpnl_dry_stats', 'wpnl_installed', 'wpnl_welcome', 'wpnl_bgscan' ) as $option ) {
 		delete_option( $option );
 	}
+	delete_transient( 'wpnl_robots_txt' );
+	delete_transient( 'wpnl_guard_urls' );
+	wp_clear_scheduled_hook( 'wpnl_weekly_report' );
+	wp_clear_scheduled_hook( 'wpnl_bgscan_tick' );
 	delete_transient( 'wpnl_gh_release' );
 }
 

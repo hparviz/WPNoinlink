@@ -62,9 +62,13 @@ class WPNL_Updater {
 			$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 			if ( is_array( $json ) && ! empty( $json['tag_name'] ) ) {
 				$package = $json['zipball_url'] ?? '';
+				// Prefer the GitHub edition (wpnoinlink.zip); never take the WordPress.org edition.
 				foreach ( (array) ( $json['assets'] ?? array() ) as $asset ) {
-					if ( isset( $asset['name'], $asset['browser_download_url'] ) && preg_match( '~\.zip$~i', $asset['name'] ) ) {
-						$package = $asset['browser_download_url'];
+					if ( ! isset( $asset['name'], $asset['browser_download_url'] ) || ! preg_match( '~\.zip$~i', $asset['name'] ) || false !== stripos( $asset['name'], 'wordpress-org' ) ) {
+						continue;
+					}
+					$package = $asset['browser_download_url'];
+					if ( 'wpnoinlink.zip' === strtolower( $asset['name'] ) ) {
 						break;
 					}
 				}

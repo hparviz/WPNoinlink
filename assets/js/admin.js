@@ -118,6 +118,20 @@
 			var b = list(cfg.i18n.pv_removed, d.removed, 'removed');
 			if (a) out.appendChild(a);
 			if (b) out.appendChild(b);
+			if (d.risky && d.risky.length) {
+				var rb = el('div', 'wpnl-pv-risky');
+				rb.appendChild(el('strong', '', cfg.i18n.pv_risky));
+				var ul = el('ul');
+				d.risky.forEach(function (r) {
+					var li = el('li', '', r.label + ' — ');
+					var code = el('code', '', r.rule);
+					code.setAttribute('dir', 'ltr');
+					li.appendChild(code);
+					ul.appendChild(li);
+				});
+				rb.appendChild(ul);
+				out.appendChild(rb);
+			}
 		}
 
 		function run() {

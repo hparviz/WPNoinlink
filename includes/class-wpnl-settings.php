@@ -42,6 +42,13 @@ class WPNL_Settings {
 			'adminbar'           => 1,        // admin-bar counter on the front end.
 			'dry_run'            => 0,        // count matching links only, change nothing.
 			'ui_language'        => '',       // '' = WordPress language, or fa_IR / en_US.
+			// Automation (each one can be switched off to keep the server load down).
+			'auto_purge'         => 1,        // purge page caches when the rules change.
+			'risk_warning'       => 1,        // warn when rules hide important pages.
+			'robots_check'       => 1,        // compare the rules with robots.txt (cached 12 h).
+			'weekly_email'       => 0,        // weekly e-mail report (WP-Cron).
+			'report_email'       => '',       // '' = site admin e-mail.
+			'bg_scan'            => 0,        // background sitemap scan, a few pages per hour (WP-Cron).
 		);
 	}
 

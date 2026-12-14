@@ -32,9 +32,9 @@ jobs:
           echo "tag=$TAG header=$HEADER constant=$CONST stable=$STABLE"
           test "$TAG" = "$HEADER" && test "$TAG" = "$CONST" && test "$TAG" = "$STABLE"
 
-      - name: Build wpnoinlink.zip
-        # .gitattributes keeps tests, workflows, README and screenshots out of the zip.
-        run: git archive --format=zip --prefix=wpnoinlink/ -o wpnoinlink.zip HEAD
+      - name: Build both editions
+        # dist/wpnoinlink.zip (GitHub) and dist/wpnoinlink-wordpress-org.zip (WordPress.org).
+        run: bash bin/build.sh
 
       - name: Release notes from readme.txt
         run: |
@@ -47,7 +47,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" wpnoinlink.zip --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/wpnoinlink.zip --clobber
           else
-            gh release create "$GITHUB_REF_NAME" wpnoinlink.zip --title "WPNoinlink ${GITHUB_REF_NAME#v}" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" dist/wpnoinlink.zip --title "WPNoinlink ${GITHUB_REF_NAME#v}" --notes-file notes.md
           fi
+          # Uploaded second on purpose: 1.3.0 sites update with the first .zip of the release.
+          gh release upload "$GITHUB_REF_NAME" dist/wpnoinlink-wordpress-org.zip --clobber

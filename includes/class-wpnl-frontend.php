@@ -396,6 +396,18 @@ class WPNL_Frontend {
 		wp_register_style( 'wpnoinlink', false, array(), WPNL_VERSION );
 		wp_enqueue_style( 'wpnoinlink' );
 		wp_add_inline_style( 'wpnoinlink', $css );
+
+		if ( WPNL_Settings::value( 'adminbar' ) && is_admin_bar_showing() && current_user_can( 'manage_options' ) ) {
+			// WordPress hides every non-core toolbar item below 783px; keep the counter, compact.
+			wp_add_inline_style(
+				'admin-bar',
+				'#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon:before{content:"\\f530";top:2px}'
+				. '@media screen and (max-width:782px){#wpadminbar li#wp-admin-bar-wpnoinlink{display:block}'
+				. '#wpadminbar #wp-admin-bar-wpnoinlink>.ab-item{display:flex;align-items:center;gap:2px;padding:0 6px;font-size:14px;width:auto;text-indent:0}'
+				. '#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon{margin:0;width:auto}#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon:before{top:0;font-size:22px}'
+				. '#wpadminbar #wp-admin-bar-wpnoinlink .wpnl-ab-label{display:none}}'
+			);
+		}
 	}
 
 	/**
@@ -409,7 +421,18 @@ class WPNL_Frontend {
 		if ( '' === $js ) {
 			return;
 		}
-		echo '<script id="wpnoinlink-js" data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" data-pagespeed-no-defer nowprocket>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+		wp_print_inline_script_tag(
+			$js,
+			array(
+				'id'                     => 'wpnoinlink-js',
+				'data-no-optimize'       => '1',
+				'data-no-defer'          => '1',
+				'data-no-minify'         => '1',
+				'data-cfasync'           => 'false',
+				'data-pagespeed-no-defer' => true,
+				'nowprocket'             => true,
+			)
+		);
 	}
 
 	/**
@@ -426,7 +449,7 @@ class WPNL_Frontend {
 		$bar->add_node(
 			array(
 				'id'    => 'wpnoinlink',
-				'title' => 'WPNoinlink' . ( WPNL_Settings::value( 'dry_run' ) ? ' (' . esc_html__( 'dry run', 'wpnoinlink' ) . ')' : '' ) . ': <span class="wpnl-ab-count">0</span> ' . esc_html__( 'hidden links', 'wpnoinlink' ),
+				'title' => '<span class="ab-icon" aria-hidden="true"></span><span class="wpnl-ab-label">WPNoinlink' . ( WPNL_Settings::value( 'dry_run' ) ? ' (' . esc_html__( 'dry run', 'wpnoinlink' ) . ')' : '' ) . ': </span><span class="wpnl-ab-count">0</span><span class="wpnl-ab-label"> ' . esc_html__( 'hidden links', 'wpnoinlink' ) . '</span>',
 				'href'  => admin_url( 'options-general.php?page=wpnoinlink' ),
 			)
 		);

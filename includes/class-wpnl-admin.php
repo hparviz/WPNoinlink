@@ -29,6 +29,8 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
+		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
+		add_action( 'admin_post_wpnl_bgscan', array( $this, 'handle_bgscan' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
@@ -81,6 +83,7 @@ class WPNL_Admin {
 					'pv_added'   => __( 'Newly hidden', 'wpnoinlink' ),
 					'pv_removed' => __( 'No longer hidden', 'wpnoinlink' ),
 					'pv_error'   => __( 'The page could not be loaded.', 'wpnoinlink' ),
+					'pv_risky'   => __( 'Careful: these important pages would be hidden too', 'wpnoinlink' ),
 					'scanning' => __( 'Scanning', 'wpnoinlink' ),
 					'none'     => __( 'No suspicious links found; all parameter links are converted.', 'wpnoinlink' ),
 					'done'     => __( 'Scan finished; analysing …', 'wpnoinlink' ),
@@ -138,6 +141,9 @@ class WPNL_Admin {
 
 		$out['ui_language'] = in_array( $in['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $in['ui_language'] : '';
 
+		$email               = sanitize_email( (string) ( $in['report_email'] ?? '' ) );
+		$out['report_email'] = is_email( $email ) ? $email : '';
+
 		if ( $out['dry_run'] && empty( $old['dry_run'] ) ) {
 			WPNL_Stats::reset_dry();
 			WPNL_Stats::event( 'dry_on' );
@@ -145,6 +151,14 @@ class WPNL_Admin {
 			WPNL_Stats::event( 'dry_off' );
 		}
 		WPNL_Stats::event( 'settings' );
+
+		// Warn (but still save) when the new rules hide important pages.
+		if ( $out['risk_warning'] && class_exists( 'WPNL_Guard' ) ) {
+			$risky = WPNL_Guard::risky( array_merge( $defaults, $out ) );
+			if ( $risky ) {
+				self::settings_error( 'wpnl_risky', WPNL_Guard::message( $risky ), 'warning' );
+			}
+		}
 
 		WPNL_Settings::flush();
 		WPNL_Rules::reset();
@@ -279,6 +293,25 @@ class WPNL_Admin {
 		$this->back( 'crawl', 'log_cleared' );
 	}
 
+	/** Send the weekly report now (test). */
+	public function handle_send_report() {
+		$this->guard( 'wpnl_send_report' );
+		$this->back( 'settings', WPNL_Report::send( true ) ? 'report_sent' : 'report_failed' );
+	}
+
+	/** Start or reset the background scan. */
+	public function handle_bgscan() {
+		$this->guard( 'wpnl_bgscan' );
+		if ( isset( $_POST['wpnl_reset'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			WPNL_BgScan::reset();
+			$this->back( 'tools', 'bgscan_reset' );
+		}
+		WPNL_BgScan::start();
+		WPNL_BgScan::sync( true );
+		WPNL_BgScan::tick( 2 ); // Read the sitemap and the first pages right away.
+		$this->back( 'tools', 'bgscan_started' );
+	}
+
 	/** Hide the welcome notice. */
 	public function handle_dismiss_welcome() {
 		$this->guard( 'wpnl_dismiss_welcome' );
@@ -360,6 +393,7 @@ class WPNL_Admin {
 				'rules'   => array_slice( $draft['rules'], 0, 12, true ),
 				'added'   => array_slice( array_values( array_diff( $draft['hrefs'], $saved['hrefs'] ) ), 0, 8 ),
 				'removed' => array_slice( array_values( array_diff( $saved['hrefs'], $draft['hrefs'] ) ), 0, 8 ),
+				'risky'   => WPNL_Settings::value( 'risk_warning' ) ? array_slice( WPNL_Guard::risky( self::rule_fields( is_array( $form ) ? $form : array() ) ), 0, 8 ) : array(),
 			)
 		);
 	}
@@ -427,7 +461,11 @@ class WPNL_Admin {
 	/** Show notice from ?wpnl_msg=. */
 	private function notice() {
 		$msgs = array(
-			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ),
+			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ( WPNL_Settings::value( 'auto_purge' ) ? '' : ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ) ),
+			'report_sent'   => array( 'success', __( 'The report was sent.', 'wpnoinlink' ) . ' ' . WPNL_Report::recipient() ),
+			'report_failed' => array( 'error', __( 'The e-mail could not be sent. Check the e-mail settings of the site (for example with an SMTP plugin).', 'wpnoinlink' ) ),
+			'bgscan_started' => array( 'success', __( 'Background scan started. A few pages are scanned every hour; come back later for the suggestions.', 'wpnoinlink' ) ),
+			'bgscan_reset'  => array( 'success', __( 'Background scan stopped and cleared.', 'wpnoinlink' ) ),
 			'imported'      => array( 'success', __( 'Settings imported successfully.', 'wpnoinlink' ) ),
 			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
 			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
@@ -435,6 +473,13 @@ class WPNL_Admin {
 		$key  = isset( $_GET['wpnl_msg'] ) ? sanitize_key( $_GET['wpnl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $msgs[ $key ] ) ) {
 			printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $msgs[ $key ][0] ), esc_html( $msgs[ $key ][1] ) );
+		}
+		$purged = get_transient( 'wpnl_purged_' . get_current_user_id() );
+		if ( is_array( $purged ) ) {
+			delete_transient( 'wpnl_purged_' . get_current_user_id() );
+			/* translators: %s: names of cache plugins */
+			$text = sprintf( __( 'Page cache purged automatically: %s.', 'wpnoinlink' ), implode( ', ', $purged ) );
+			printf( '<div class="notice notice-info is-dismissible"><p>%s</p></div>', esc_html( $text ) );
 		}
 	}
 
@@ -506,6 +551,7 @@ class WPNL_Admin {
 				</section>
 
 				<?php $this->render_detected(); ?>
+				<?php $this->render_robots(); ?>
 
 				<section class="wpnl-card">
 					<?php $this->card_head( 'dashicons-screenoptions', __( 'Presets', 'wpnoinlink' ), __( 'Ready-made groups for WooCommerce and WordPress; switch off any you do not need.', 'wpnoinlink' ) ); ?>
@@ -595,10 +641,16 @@ class WPNL_Admin {
 					</section>
 				</div>
 
+				<?php $this->render_automation(); ?>
+
 				<div class="wpnl-actions">
 					<?php submit_button( __( 'Save settings', 'wpnoinlink' ), 'primary large', 'submit', false ); ?>
 					<button type="submit" class="button button-large wpnl-reset" name="<?php echo esc_attr( $name ); ?>[_reset]" value="1"><?php esc_html_e( 'Restore recommended WooCommerce settings', 'wpnoinlink' ); ?></button>
 				</div>
+			</form>
+			<form id="wpnl-report-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_send_report' ); ?>
+				<input type="hidden" name="action" value="wpnl_send_report">
 			</form>
 			<form id="wpnl-detect-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'wpnl_add_rules' ); ?>
@@ -674,6 +726,95 @@ class WPNL_Admin {
 				<button type="submit" form="wpnl-detect-form" class="button button-primary"><?php esc_html_e( 'Add the suggested rules', 'wpnoinlink' ); ?></button>
 			<?php endif; ?>
 		</section>
+		<?php
+	}
+
+	/** robots.txt conflicts (cached 12 hours). */
+	private function render_robots() {
+		if ( ! WPNL_Settings::value( 'robots_check' ) ) {
+			return;
+		}
+		$conflicts = WPNL_Robots::conflicts();
+		if ( ! $conflicts ) {
+			return;
+		}
+		?>
+		<section class="wpnl-card wpnl-robots">
+			<?php $this->card_head( 'dashicons-warning', __( 'robots.txt blocks some of these URLs', 'wpnoinlink' ), __( 'Google cannot crawl a URL blocked in robots.txt, so it never sees its noindex. URLs that are already indexed then stay in Search Console as “Indexed, though blocked by robots.txt”.', 'wpnoinlink' ) ); ?>
+			<table class="wpnl-table" dir="ltr">
+				<thead><tr><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Example', 'wpnoinlink' ); ?></th><th>robots.txt</th></tr></thead>
+				<?php foreach ( array_slice( $conflicts, 0, 15 ) as $c ) : ?>
+					<tr><td><code><?php echo esc_html( $c['rule'] ); ?></code></td><td><code><?php echo esc_html( $c['sample'] ); ?></code></td><td><code>Disallow: <?php echo esc_html( $c['disallow'] ); ?></code></td></tr>
+				<?php endforeach; ?>
+			</table>
+			<p class="description"><?php esc_html_e( 'Hiding the links already stops new discovery. If Search Console shows such URLs as indexed, remove these Disallow lines so Google can read the noindex and drop them; you can add the lines back once they are gone.', 'wpnoinlink' ); ?></p>
+		</section>
+		<?php
+	}
+
+	/** Automation switches. */
+	private function render_automation() {
+		$name = WPNL_OPTION;
+		?>
+		<section class="wpnl-card wpnl-automation">
+			<?php $this->card_head( 'dashicons-controls-repeat', __( 'Automation', 'wpnoinlink' ), __( 'Each tool can be switched off. The ones that run in the background are off by default so they do not add server load.', 'wpnoinlink' ) ); ?>
+			<div class="wpnl-switches">
+				<?php
+				$this->checkbox( 'auto_purge', __( 'Purge the page cache automatically when the rules change', 'wpnoinlink' ), __( 'LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround, Breeze, Nginx Helper, Autoptimize. Runs only when you save.', 'wpnoinlink' ) );
+				$this->checkbox( 'risk_warning', __( 'Warn when the rules hide important pages', 'wpnoinlink' ), __( 'Checks the home page, shop, categories, products, posts and pages on save and in the live preview.', 'wpnoinlink' ) );
+				$this->checkbox( 'robots_check', __( 'Check robots.txt for conflicts', 'wpnoinlink' ), __( 'Reads robots.txt at most twice a day, only when this page is opened.', 'wpnoinlink' ) );
+				$this->checkbox( 'weekly_email', __( 'Weekly e-mail report', 'wpnoinlink' ), __( 'Googlebot before / after and the most hidden rules, once a week.', 'wpnoinlink' ) );
+				?>
+			</div>
+			<p class="wpnl-report-email">
+				<label for="wpnl_report_email"><?php esc_html_e( 'Send the report to', 'wpnoinlink' ); ?></label>
+				<input id="wpnl_report_email" type="email" class="regular-text" dir="ltr" name="<?php echo esc_attr( $name ); ?>[report_email]" value="<?php echo esc_attr( WPNL_Settings::value( 'report_email' ) ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
+				<button type="submit" form="wpnl-report-form" class="button"><?php esc_html_e( 'Send a test report now', 'wpnoinlink' ); ?></button>
+			</p>
+			<div class="wpnl-switches">
+				<?php $this->checkbox( 'bg_scan', __( 'Background scan of the whole site', 'wpnoinlink' ), __( 'Reads the XML sitemap and scans 5 pages per hour for links that are still visible to Google. Start it from the Tools tab.', 'wpnoinlink' ) ); ?>
+			</div>
+		</section>
+		<?php
+	}
+
+	/** Background scan card (Tools tab). */
+	private function render_bgscan() {
+		$s   = WPNL_BgScan::state();
+		$on  = (bool) WPNL_Settings::value( 'bg_scan' );
+		$pct = $s['total'] ? min( 100, (int) round( 100 * $s['done'] / $s['total'] ) ) : 0;
+		?>
+		<div class="card wpnl-bgscan">
+			<h2 class="title"><?php esc_html_e( 'Background scan of the whole site', 'wpnoinlink' ); ?></h2>
+			<p><?php esc_html_e( 'Scans every page of the XML sitemap, a few pages per hour, so the server is not loaded. Useful for large shops where the quick scan above sees only a few pages.', 'wpnoinlink' ); ?></p>
+			<?php if ( ! $on ) : ?>
+				<p class="description"><?php esc_html_e( 'Switch on “Background scan of the whole site” in the Automation card of the settings first.', 'wpnoinlink' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink#wpnl_report_email' ) ); ?>"><?php esc_html_e( 'Settings', 'wpnoinlink' ); ?></a></p>
+			<?php endif; ?>
+			<?php if ( 'idle' !== $s['status'] ) : ?>
+				<p>
+					<?php
+					/* translators: 1: scanned pages, 2: pages in the sitemap, 3: links found */
+					echo esc_html( sprintf( __( '%1$d of %2$d pages scanned, %3$d visible links found.', 'wpnoinlink' ), $s['done'], $s['total'], count( $s['links'] ) ) );
+					if ( 'done' === $s['status'] ) {
+						echo ' ' . esc_html__( 'Finished.', 'wpnoinlink' );
+					}
+					?>
+				</p>
+				<div class="wpnl-progress"><span style="width:<?php echo (int) $pct; ?>%"></span></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_bgscan' ); ?>
+				<input type="hidden" name="action" value="wpnl_bgscan">
+				<?php submit_button( 'idle' === $s['status'] ? __( 'Start background scan', 'wpnoinlink' ) : __( 'Restart', 'wpnoinlink' ), 'secondary', 'wpnl_start', false, $on ? array() : array( 'disabled' => 'disabled' ) ); ?>
+				<?php if ( 'idle' !== $s['status'] ) : ?>
+					<?php submit_button( __( 'Stop and clear', 'wpnoinlink' ), 'delete', 'wpnl_reset', false ); ?>
+					<?php if ( $s['links'] ) : ?>
+						<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1' ) ); ?>"><?php esc_html_e( 'Show rule suggestions', 'wpnoinlink' ); ?></a>
+					<?php endif; ?>
+				<?php endif; ?>
+			</form>
+		</div>
 		<?php
 	}
 
@@ -767,6 +908,13 @@ class WPNL_Admin {
 					<?php endforeach; ?>
 				</ul>
 			</div>
+			<?php if ( ! class_exists( 'WPNL_Updater' ) ) : ?>
+			<div class="wpnl-card wpnl-update">
+				<h3><span class="dashicons dashicons-update" aria-hidden="true"></span> <?php esc_html_e( 'Updates', 'wpnoinlink' ); ?></h3>
+				<p><?php esc_html_e( 'Installed version:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( WPNL_VERSION ); ?></code></p>
+				<p class="wpnl-muted"><?php esc_html_e( 'Updates come from WordPress.org and appear on the Plugins page.', 'wpnoinlink' ); ?></p>
+			</div>
+			<?php else : ?>
 			<div class="wpnl-card wpnl-update">
 				<h3><span class="dashicons dashicons-update" aria-hidden="true"></span> <?php esc_html_e( 'Automatic updates', 'wpnoinlink' ); ?></h3>
 				<p><?php esc_html_e( 'Installed version:', 'wpnoinlink' ); ?> <code dir="ltr"><?php echo esc_html( WPNL_VERSION ); ?></code></p>
@@ -782,6 +930,7 @@ class WPNL_Admin {
 				<p class="wpnl-muted"><?php esc_html_e( 'New versions come from the official GitHub repository and appear on the Plugins page like any other plugin.', 'wpnoinlink' ); ?></p>
 				<a class="button" href="<?php echo esc_url( 'https://github.com/' . WPNL_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Changelog', 'wpnoinlink' ); ?></a>
 			</div>
+			<?php endif; ?>
 		</aside>
 		<?php
 	}
@@ -822,6 +971,8 @@ class WPNL_Admin {
 				$text .= "\n" . (string) file_get_contents( $_FILES['wpnl_csv']['tmp_name'], false, null, 0, 10485760 ); // phpcs:ignore
 			}
 			$result = WPNL_Analyzer::suggest( WPNL_Analyzer::extract_urls( $text ), ! empty( $_POST['wpnl_suspicious'] ) );
+		} elseif ( isset( $_GET['wpnl_bg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$result = WPNL_BgScan::suggestions();
 		}
 		// phpcs:enable
 		?>
@@ -892,6 +1043,8 @@ class WPNL_Admin {
 			<button type="button" class="button button-primary" id="wpnl-scan-btn" data-urls="<?php echo esc_attr( wp_json_encode( WPNL_Analyzer::scan_targets() ) ); ?>"><?php esc_html_e( 'Start scan', 'wpnoinlink' ); ?></button>
 			<span id="wpnl-scan-log" class="wpnl-ltr" style="margin-inline-start:10px"></span>
 		</div>
+
+		<?php $this->render_bgscan(); ?>
 
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( '3) Export and import settings', 'wpnoinlink' ); ?></h2>

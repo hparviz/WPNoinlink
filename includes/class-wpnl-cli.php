@@ -263,6 +263,61 @@ class WPNL_CLI {
 	}
 
 	/**
+	 * Purge the page cache of the supported cache plugins.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function purge( $args, $assoc_args ) {
+		$done = WPNL_Cache::purge();
+		$done ? WP_CLI::success( 'Purged: ' . implode( ', ', $done ) ) : WP_CLI::warning( 'No supported page-cache plugin found.' );
+	}
+
+	/**
+	 * Show rules whose URLs robots.txt blocks (Google cannot see their noindex).
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function robots( $args, $assoc_args ) {
+		WPNL_Robots::content( true );
+		$c = WPNL_Robots::conflicts();
+		if ( null === $c ) {
+			WP_CLI::error( 'robots.txt could not be read.' );
+		}
+		if ( ! $c ) {
+			WP_CLI::success( 'No conflicts with robots.txt.' );
+			return;
+		}
+		WP_CLI\Utils\format_items( 'table', $c, array( 'rule', 'sample', 'disallow' ) );
+	}
+
+	/**
+	 * List important pages that the rules hide.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function risky( $args, $assoc_args ) {
+		$r = WPNL_Guard::risky();
+		if ( ! $r ) {
+			WP_CLI::success( 'No important page is hidden.' );
+			return;
+		}
+		WP_CLI\Utils\format_items( 'table', $r, array( 'label', 'url', 'rule' ) );
+	}
+
+	/**
+	 * Send the weekly report now.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function report( $args, $assoc_args ) {
+		WPNL_Report::send( true ) ? WP_CLI::success( 'Report sent to ' . WPNL_Report::recipient() ) : WP_CLI::error( 'The e-mail could not be sent.' );
+	}
+
+	/**
 	 * Save settings through the regular sanitizer.
 	 *
 	 * @param array $changes Changes.

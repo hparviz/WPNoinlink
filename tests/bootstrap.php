@@ -47,6 +47,14 @@ function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolo
 function get_template() { return $GLOBALS['theme']; }
 function get_stylesheet() { return $GLOBALS['theme']; }
 
+function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
+function set_transient( $k, $v, $e = 0 ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return true; }
+function get_current_user_id() { return 1; }
+function has_action( $t ) { return ! empty( $GLOBALS['actions'][ $t ] ); }
+function do_action( $t, ...$a ) { $GLOBALS['fired'][] = $t; }
+function is_wp_error( $v ) { return false; }
+
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
 require WPNL_DIR . 'includes/class-wpnl-seo.php';
 require WPNL_DIR . 'includes/class-wpnl-rules.php';
@@ -56,6 +64,10 @@ require WPNL_DIR . 'includes/class-wpnl-stats.php';
 require WPNL_DIR . 'includes/class-wpnl-detector.php';
 require WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
 require WPNL_DIR . 'includes/class-wpnl-frontend.php';
+require WPNL_DIR . 'includes/class-wpnl-cache.php';
+require WPNL_DIR . 'includes/class-wpnl-guard.php';
+require WPNL_DIR . 'includes/class-wpnl-robots.php';
+require WPNL_DIR . 'includes/class-wpnl-bgscan.php';
 
 $_SERVER['REQUEST_URI'] = '/shop/';
 

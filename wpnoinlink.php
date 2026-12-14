@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.3.0' );
+define( 'WPNL_VERSION', '1.4.0' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -33,11 +33,20 @@ require_once WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
 require_once WPNL_DIR . 'includes/class-wpnl-stats.php';
 require_once WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require_once WPNL_DIR . 'includes/class-wpnl-editor.php';
-require_once WPNL_DIR . 'includes/class-wpnl-updater.php';
+require_once WPNL_DIR . 'includes/class-wpnl-cache.php';
+require_once WPNL_DIR . 'includes/class-wpnl-report.php';
+require_once WPNL_DIR . 'includes/class-wpnl-bgscan.php';
+
+// GitHub edition only: the WordPress.org edition is built without this file and updates from WordPress.org.
+if ( file_exists( WPNL_DIR . 'includes/class-wpnl-updater.php' ) ) {
+	require_once WPNL_DIR . 'includes/class-wpnl-updater.php';
+}
 
 if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-detector.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-guard.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-robots.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-admin.php';
 }
 
@@ -62,7 +71,11 @@ add_action(
 	static function () {
 		WPNL_Frontend::instance()->init();
 		WPNL_Editor::init();
-		WPNL_Updater::init();
+		WPNL_Report::init();
+		WPNL_BgScan::init();
+		if ( class_exists( 'WPNL_Updater' ) ) {
+			WPNL_Updater::init();
+		}
 		if ( is_admin() ) {
 			WPNL_Admin::instance()->init();
 		}
@@ -119,6 +132,44 @@ add_filter(
 	3
 );
 
+/**
+ * After the settings change: purge page caches and (un)schedule the cron jobs.
+ *
+ * @param mixed $old Old value.
+ * @param mixed $new New value.
+ */
+function wpnl_settings_saved( $old, $new ) {
+	WPNL_Cache::on_save( $old, $new );
+	$new = is_array( $new ) ? $new : array();
+	WPNL_Report::sync( ! empty( $new['weekly_email'] ) );
+	WPNL_BgScan::sync( ! empty( $new['bg_scan'] ) );
+	delete_transient( 'wpnl_guard_urls' );
+}
+add_action( 'update_option_' . WPNL_OPTION, 'wpnl_settings_saved', 10, 2 );
+add_action(
+	'add_option_' . WPNL_OPTION,
+	static function ( $option, $value ) {
+		wpnl_settings_saved( array(), $value );
+	},
+	10,
+	2
+);
+
+/** Schedule the cron jobs of the current site from its saved settings (on activation). */
+function wpnl_sync_cron() {
+	WPNL_Settings::flush();
+	WPNL_Report::sync( (bool) WPNL_Settings::value( 'weekly_email' ) );
+	WPNL_BgScan::sync( (bool) WPNL_Settings::value( 'bg_scan' ) );
+}
+
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( WPNL_Report::HOOK );
+		wp_clear_scheduled_hook( WPNL_BgScan::HOOK );
+	}
+);
+
 /** Add default settings to the current site. */
 function wpnl_install_site() {
 	if ( false === get_option( WPNL_OPTION ) ) {
@@ -134,11 +185,13 @@ register_activation_hook(
 				switch_to_blog( $site_id );
 				wpnl_install_site();
 				WPNL_Stats::activated();
+				wpnl_sync_cron();
 				restore_current_blog();
 			}
 		} else {
 			wpnl_install_site();
 			WPNL_Stats::activated();
+			wpnl_sync_cron();
 		}
 	}
 );
