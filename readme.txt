@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,10 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.4.3 =
+* Release zips now come with signed SLSA build provenance (.intoto.jsonl), so anyone can verify they were built on GitHub from this repository.
+* The GPL license text (LICENSE) is included in the plugin.
+
 = 1.4.2 =
 * Plugin header and translation call cleaned up for the WordPress.org Plugin Check.
 
