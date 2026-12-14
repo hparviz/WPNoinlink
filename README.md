@@ -10,6 +10,9 @@
 ![WooCommerce compatible](https://img.shields.io/badge/WooCommerce-compatible-96588a)
 ![Persian / English](https://img.shields.io/badge/UI-Persian%20%7C%20English-0a7d6c)
 [![Tests](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml)
+[![Coding standards](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml)
+[![CodeQL](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hparviz/WPNoinlink/badge)](https://scorecard.dev/viewer/?uri=github.com/hparviz/WPNoinlink)
 
 **[⬇️ دانلود آخرین نسخه (wpnoinlink.zip)](https://github.com/hparviz/WPNoinlink/releases/latest/download/wpnoinlink.zip)**
 

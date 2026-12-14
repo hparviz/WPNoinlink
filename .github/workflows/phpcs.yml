@@ -1,0 +1,37 @@
+name: Coding standards
+
+# PHPCS with the WordPress security, database, i18n and prefix sniffs and PHPCompatibilityWP
+# (PHP 7.4+). The rules are in .phpcs.xml.dist.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phpcs:
+    name: PHPCS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install PHPCS and the WordPress standards
+        run: |
+          composer global config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress \
+            "squizlabs/php_codesniffer:3.13.6" \
+            "wp-coding-standards/wpcs:3.4.1" \
+            "phpcompatibility/phpcompatibility-wp:2.1.8"
+
+      - name: Run PHPCS
+        run: "$(composer global config bin-dir --absolute --quiet)/phpcs"
