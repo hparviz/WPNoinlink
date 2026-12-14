@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.4.2\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
-#: wpnoinlink.php:220 includes/class-wpnl-admin.php:908
+#: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
 msgstr ""
 
-#: wpnoinlink.php:221 includes/class-wpnl-admin.php:895
+#: wpnoinlink.php:225 includes/class-wpnl-admin.php:902
 msgid "Setup guide"
 msgstr ""
 
-#: wpnoinlink.php:233 includes/class-wpnl-admin.php:506 includes/class-wpnl-admin.php:806
+#: wpnoinlink.php:237 includes/class-wpnl-admin.php:513 includes/class-wpnl-admin.php:813
 msgid "Settings"
 msgstr ""
 
@@ -72,725 +72,725 @@ msgstr ""
 msgid "Invalid regular expression, ignored:"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:220
+#: includes/class-wpnl-admin.php:226
 msgid "You do not have permission."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:245
+#: includes/class-wpnl-admin.php:251
 msgid "Added from the analyzer"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:348
+#: includes/class-wpnl-admin.php:355
 msgid "WPNoinlink is active with the recommended WooCommerce settings."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:352
+#: includes/class-wpnl-admin.php:359
 #, php-format
 msgid "Detected on your site: %s."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:361
+#: includes/class-wpnl-admin.php:368
 msgid "Review the settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:362
+#: includes/class-wpnl-admin.php:369
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:475
+#: includes/class-wpnl-admin.php:482
 msgid "The selected rules were added to “Custom rules”."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:475
+#: includes/class-wpnl-admin.php:482
 msgid "Purge the page cache so visitors get the new rules."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:476
+#: includes/class-wpnl-admin.php:483
 msgid "The report was sent."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:477
+#: includes/class-wpnl-admin.php:484
 msgid "The e-mail could not be sent. Check the e-mail settings of the site (for example with an SMTP plugin)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:478
+#: includes/class-wpnl-admin.php:485
 msgid "Background scan started. A few pages are scanned every hour; come back later for the suggestions."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:479
+#: includes/class-wpnl-admin.php:486
 msgid "Background scan stopped and cleared."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:480
+#: includes/class-wpnl-admin.php:487
 msgid "A new version is available. Update it on the Plugins page."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:481
+#: includes/class-wpnl-admin.php:488
 msgid "You have the latest version."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:482
+#: includes/class-wpnl-admin.php:489
 msgid "GitHub could not be reached. Try again later."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:483
+#: includes/class-wpnl-admin.php:490
 msgid "Settings imported successfully."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:484
+#: includes/class-wpnl-admin.php:491
 msgid "The file or JSON text is not valid."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:485
+#: includes/class-wpnl-admin.php:492
 msgid "Crawl log cleared."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:495
+#: includes/class-wpnl-admin.php:502
 #, php-format
 msgid "Page cache purged automatically: %s."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:507
+#: includes/class-wpnl-admin.php:514
 msgid "Tools (analyze, scan, backup)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:508
+#: includes/class-wpnl-admin.php:515
 msgid "Googlebot crawl report"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:552
+#: includes/class-wpnl-admin.php:559
 msgid "Enable link conversion"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:552
+#: includes/class-wpnl-admin.php:559
 msgid "Links that match the rules stop being <a href> links; a click still takes the visitor to the same address."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:553
+#: includes/class-wpnl-admin.php:560
 msgid "Dry run (count only)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:553
+#: includes/class-wpnl-admin.php:560
 msgid "Links stay unchanged and no noindex is added; the plugin only counts what it would hide. Use it to test safely on a large site."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:558
+#: includes/class-wpnl-admin.php:565
 msgid "Plugin language"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:560
+#: includes/class-wpnl-admin.php:567
 msgid "Same as WordPress"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:571
+#: includes/class-wpnl-admin.php:578
 msgid "Presets"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:571
+#: includes/class-wpnl-admin.php:578
 msgid "Ready-made groups for WooCommerce and WordPress; switch off any you do not need."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:583
+#: includes/class-wpnl-admin.php:590
 msgid "The “SEO plugin” rule is built automatically from the noindex settings of Yoast or Rank Math (for example when tags or author pages are noindex)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:589
+#: includes/class-wpnl-admin.php:596
 msgid "Your rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:589
+#: includes/class-wpnl-admin.php:596
 msgid "One rule per line. Lines starting with # are comments. A star * means “anything”."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:592
+#: includes/class-wpnl-admin.php:599
 msgid "Custom rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:596
+#: includes/class-wpnl-admin.php:603
 msgid "Exceptions"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:598
+#: includes/class-wpnl-admin.php:605
 msgid "Links matching these rules are never converted and never get noindex."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:602
+#: includes/class-wpnl-admin.php:609
 msgid "Any URL that has this parameter."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:603
+#: includes/class-wpnl-admin.php:610
 msgid "Only with the given value (a star is allowed too)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:604
+#: includes/class-wpnl-admin.php:611
 msgid "URL path relative to the site address (WPML/Polylang language prefixes are removed automatically)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:605
+#: includes/class-wpnl-admin.php:612
 msgid "Regular expression on the full URL."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:607
+#: includes/class-wpnl-admin.php:614
 msgid "By CSS class"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:609
+#: includes/class-wpnl-admin.php:616
 msgid "Links with these classes are always converted. On any link: class wpnl = always convert, class wpnl-keep = never. In Elementor: add data-wpnl-hide|1 to the link Custom Attributes. In Gutenberg: the “Hide from crawlers” button in the text toolbar."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:613
+#: includes/class-wpnl-admin.php:620
 msgid "Output and behaviour"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:614
+#: includes/class-wpnl-admin.php:621
 msgid "Element type"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:616
+#: includes/class-wpnl-admin.php:623
 msgid "<a> without href (recommended — keeps the theme styles)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:622
+#: includes/class-wpnl-admin.php:629
 msgid "Encode the URL (Base64) in data-wpnl"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:622
+#: includes/class-wpnl-admin.php:629
 msgid "The URL is not visible even as plain text in the HTML"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:623
+#: includes/class-wpnl-admin.php:630
 msgid "Apply the rules to external links too"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:624
+#: includes/class-wpnl-admin.php:631
 msgid "Convert links in the WooCommerce mini cart (AJAX fragments)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:625
+#: includes/class-wpnl-admin.php:632
 msgid "Convert links in AJAX responses (AJAX filters, quick view, …)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:626
+#: includes/class-wpnl-admin.php:633
 msgid "Do not convert for logged-in users"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:627
+#: includes/class-wpnl-admin.php:634
 msgid "Show a red outline around converted links (admins only)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:627
+#: includes/class-wpnl-admin.php:634
 msgid "For checking; switch it off after testing"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:628
+#: includes/class-wpnl-admin.php:635
 msgid "Hidden-link counter in the admin bar (admins only)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:635
+#: includes/class-wpnl-admin.php:642
 msgid "Target URLs"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:635
+#: includes/class-wpnl-admin.php:642
 msgid "For URLs Google already knows"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:638
+#: includes/class-wpnl-admin.php:645
 msgid "noindex on matching URLs (meta robots + X-Robots-Tag header)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:639
+#: includes/class-wpnl-admin.php:646
 msgid "Remove matching URLs from sitemaps (WordPress, Yoast, Rank Math)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:640
+#: includes/class-wpnl-admin.php:647
 msgid "Log verified Googlebot crawls"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:645
+#: includes/class-wpnl-admin.php:652
 msgid "Clean up the WordPress head"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:648
+#: includes/class-wpnl-admin.php:655
 msgid "Remove shortlink"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:649
+#: includes/class-wpnl-admin.php:656
 msgid "Remove REST API link"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:650
+#: includes/class-wpnl-admin.php:657
 msgid "Remove oEmbed links"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:651
+#: includes/class-wpnl-admin.php:658
 msgid "Remove RSD link"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:652
+#: includes/class-wpnl-admin.php:659
 msgid "Remove feed links from head"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:652
+#: includes/class-wpnl-admin.php:659
 msgid "If you do not need the feeds"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:661
+#: includes/class-wpnl-admin.php:668
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:662
+#: includes/class-wpnl-admin.php:669
 msgid "Restore recommended WooCommerce settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:691
+#: includes/class-wpnl-admin.php:698
 msgid "Dry run is on: nothing is changed on the site."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:695
+#: includes/class-wpnl-admin.php:702
 #, php-format
 msgid "Since %1$s: %2$d page views by visitors, %3$d links would have been hidden."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:705
+#: includes/class-wpnl-admin.php:712
 msgid "Pages served from a full-page cache are not counted. When the numbers look right, switch dry run off."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:719
+#: includes/class-wpnl-admin.php:726
 msgid "Detected on your site"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:719
+#: includes/class-wpnl-admin.php:726
 msgid "Theme and plugins that create filter, wishlist or compare links, or that affect WPNoinlink."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:724
+#: includes/class-wpnl-admin.php:731
 msgid "theme"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:724
+#: includes/class-wpnl-admin.php:731
 msgid "plugin"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:730
+#: includes/class-wpnl-admin.php:737
 msgid "covered"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:740
+#: includes/class-wpnl-admin.php:747
 msgid "Add the suggested rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:757
+#: includes/class-wpnl-admin.php:764
 msgid "robots.txt blocks some of these URLs"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:757
+#: includes/class-wpnl-admin.php:764
 msgid "Google cannot crawl a URL blocked in robots.txt, so it never sees its noindex. URLs that are already indexed then stay in Search Console as “Indexed, though blocked by robots.txt”."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:759 includes/class-wpnl-admin.php:1035 includes/class-wpnl-admin.php:1223
+#: includes/class-wpnl-admin.php:766 includes/class-wpnl-admin.php:1042 includes/class-wpnl-admin.php:1230
 msgid "Rule"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:759 includes/class-wpnl-admin.php:1035
+#: includes/class-wpnl-admin.php:766 includes/class-wpnl-admin.php:1042
 msgid "Example"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:764
+#: includes/class-wpnl-admin.php:771
 msgid "Hiding the links already stops new discovery. If Search Console shows such URLs as indexed, remove these Disallow lines so Google can read the noindex and drop them; you can add the lines back once they are gone."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:774
+#: includes/class-wpnl-admin.php:781
 msgid "Automation"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:774
+#: includes/class-wpnl-admin.php:781
 msgid "Each tool can be switched off. The ones that run in the background are off by default so they do not add server load."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:777
+#: includes/class-wpnl-admin.php:784
 msgid "Purge the page cache automatically when the rules change"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:777
+#: includes/class-wpnl-admin.php:784
 msgid "LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround, Breeze, Nginx Helper, Autoptimize. Runs only when you save."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:778
+#: includes/class-wpnl-admin.php:785
 msgid "Warn when the rules hide important pages"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:778
+#: includes/class-wpnl-admin.php:785
 msgid "Checks the home page, shop, categories, products, posts and pages on save and in the live preview."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:779
+#: includes/class-wpnl-admin.php:786
 msgid "Check robots.txt for conflicts"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:779
+#: includes/class-wpnl-admin.php:786
 msgid "Reads robots.txt at most twice a day, only when this page is opened."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:780
+#: includes/class-wpnl-admin.php:787
 msgid "Weekly e-mail report"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:780
+#: includes/class-wpnl-admin.php:787
 msgid "Googlebot before / after and the most hidden rules, once a week."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:784
+#: includes/class-wpnl-admin.php:791
 msgid "Send the report to"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:786
+#: includes/class-wpnl-admin.php:793
 msgid "Send a test report now"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:789 includes/class-wpnl-admin.php:802
+#: includes/class-wpnl-admin.php:796 includes/class-wpnl-admin.php:809
 msgid "Background scan of the whole site"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:789
+#: includes/class-wpnl-admin.php:796
 msgid "Reads the XML sitemap and scans 5 pages per hour for links that are still visible to Google. Start it from the Tools tab."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:803
+#: includes/class-wpnl-admin.php:810
 msgid "Scans every page of the XML sitemap, a few pages per hour, so the server is not loaded. Useful for large shops where the quick scan above sees only a few pages."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:805
+#: includes/class-wpnl-admin.php:812
 msgid "Switch on “Background scan of the whole site” in the Automation card of the settings first."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:812
+#: includes/class-wpnl-admin.php:819
 #, php-format
 msgid "%1$d of %2$d pages scanned, %3$d visible links found."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:814
+#: includes/class-wpnl-admin.php:821
 msgid "Finished."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:823
+#: includes/class-wpnl-admin.php:830
 msgid "Start background scan"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:823
+#: includes/class-wpnl-admin.php:830
 msgid "Restart"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:825
+#: includes/class-wpnl-admin.php:832
 msgid "Stop and clear"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:827
+#: includes/class-wpnl-admin.php:834
 msgid "Show rule suggestions"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:839 includes/class-wpnl-guard.php:35
+#: includes/class-wpnl-admin.php:846 includes/class-wpnl-guard.php:35
 msgid "Shop"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:841 includes/class-wpnl-guard.php:31
+#: includes/class-wpnl-admin.php:848 includes/class-wpnl-guard.php:31
 msgid "Home page"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:851
+#: includes/class-wpnl-admin.php:858
 msgid "Live preview"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:851
+#: includes/class-wpnl-admin.php:858
 msgid "While you change presets and rules, see how many links of a real page would be hidden — before saving."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:853 includes/class-wpnl-guard.php:45
+#: includes/class-wpnl-admin.php:860 includes/class-wpnl-guard.php:45
 msgid "Page"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:859
+#: includes/class-wpnl-admin.php:866
 msgid "Refresh"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:890
+#: includes/class-wpnl-admin.php:897
 msgid "Active"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:890
+#: includes/class-wpnl-admin.php:897
 msgid "Inactive"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:892
+#: includes/class-wpnl-admin.php:899
 msgid "Hide filter, sorting, cart and login links from Google so the crawl budget goes to the pages that matter."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:916 includes/class-wpnl-updater.php:157 wpnoinlink.php (header)
+#: includes/class-wpnl-admin.php:923 includes/class-wpnl-updater.php:157 wpnoinlink.php (header)
 msgid "Hamid Parviz"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:918
+#: includes/class-wpnl-admin.php:925
 msgid "Creator of WPNoinlink. Follow the channel and social networks for tutorials, release news and support."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:927
+#: includes/class-wpnl-admin.php:934
 msgid "Updates"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:928 includes/class-wpnl-admin.php:934
+#: includes/class-wpnl-admin.php:935 includes/class-wpnl-admin.php:941
 msgid "Installed version:"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:929
+#: includes/class-wpnl-admin.php:936
 msgid "Updates come from WordPress.org and appear on the Plugins page."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:933
+#: includes/class-wpnl-admin.php:940
 msgid "Automatic updates"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:936
+#: includes/class-wpnl-admin.php:943
 msgid "Latest version on GitHub:"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:938
+#: includes/class-wpnl-admin.php:945
 msgid "Update available"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:940
+#: includes/class-wpnl-admin.php:947
 msgid "You are up to date"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:948
+#: includes/class-wpnl-admin.php:955
 #, php-format
 msgid "Last checked %s ago."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:952
+#: includes/class-wpnl-admin.php:959
 msgid "New versions come from the official GitHub repository and appear on the Plugins page like any other plugin."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:956
+#: includes/class-wpnl-admin.php:963
 msgid "Check now"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:957
+#: includes/class-wpnl-admin.php:964
 msgid "Changelog"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:970
+#: includes/class-wpnl-admin.php:977
 msgid "URL tester"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:970
+#: includes/class-wpnl-admin.php:977
 msgid "Enter a URL to see whether it is converted, and by which rule."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:974
+#: includes/class-wpnl-admin.php:981
 msgid "Check"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:982
+#: includes/class-wpnl-admin.php:989
 msgid "✔ This link is converted (hidden from Google)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:982
+#: includes/class-wpnl-admin.php:989
 msgid "✘ This link is not converted (it stays a normal link)."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1007
+#: includes/class-wpnl-admin.php:1014
 msgid "1) Build rules from a Search Console export"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1008
+#: includes/class-wpnl-admin.php:1015
 msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1015
+#: includes/class-wpnl-admin.php:1022
 msgid "Analyze URLs"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1021
+#: includes/class-wpnl-admin.php:1028
 msgid "Suggestions"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1025
+#: includes/class-wpnl-admin.php:1032
 #, php-format
 msgid "%1$d internal URLs checked; %2$d are covered by the current rules."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1029
+#: includes/class-wpnl-admin.php:1036
 msgid "No suggestions."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1035
+#: includes/class-wpnl-admin.php:1042
 msgid "URLs"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1035
+#: includes/class-wpnl-admin.php:1042
 msgid "Status"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1048
+#: includes/class-wpnl-admin.php:1055
 msgid "Covered"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1050
+#: includes/class-wpnl-admin.php:1057
 msgid "A whole section of the site; be careful"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1060
+#: includes/class-wpnl-admin.php:1067
 msgid "Before adding, make sure none of these patterns matches important SEO pages (categories, products, posts). “Whole section” items are not selected by default."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1061
+#: includes/class-wpnl-admin.php:1068
 msgid "Add selected rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1068
+#: includes/class-wpnl-admin.php:1075
 msgid "2) Scan the site"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1069
+#: includes/class-wpnl-admin.php:1076
 msgid "Reads the main pages of the site (home, shop, categories, some products and posts) and finds parameter or action links that are still plain <a href>. The result appears in the same suggestions table."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1070
+#: includes/class-wpnl-admin.php:1077
 msgid "Start scan"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1077
+#: includes/class-wpnl-admin.php:1084
 msgid "3) Export and import settings"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1081
+#: includes/class-wpnl-admin.php:1088
 msgid "Download settings file (JSON)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1088
+#: includes/class-wpnl-admin.php:1095
 msgid "Import"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1102
+#: includes/class-wpnl-admin.php:1109
 msgid "activated"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1103
+#: includes/class-wpnl-admin.php:1110
 msgid "settings saved"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1104
+#: includes/class-wpnl-admin.php:1111
 msgid "dry run on"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1105
+#: includes/class-wpnl-admin.php:1112
 msgid "dry run off"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1106
+#: includes/class-wpnl-admin.php:1113
 msgid "settings reset"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1107
+#: includes/class-wpnl-admin.php:1114
 msgid "settings imported"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1125
+#: includes/class-wpnl-admin.php:1132
 msgid "Before and after"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1127
+#: includes/class-wpnl-admin.php:1134
 msgid "Not enough data yet. After a few days of Googlebot visits, the first week is compared here with the latest week."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1131
+#: includes/class-wpnl-admin.php:1138
 #, php-format
 msgid "First %d days"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1133 includes/class-wpnl-admin.php:1138
+#: includes/class-wpnl-admin.php:1140 includes/class-wpnl-admin.php:1145
 #, php-format
 msgid "hidden-URL hits/day of %1$s (%2$s%%)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1136
+#: includes/class-wpnl-admin.php:1143
 #, php-format
 msgid "Last %d days"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1141 includes/class-wpnl-report.php:93
+#: includes/class-wpnl-admin.php:1148 includes/class-wpnl-report.php:93
 msgid "Change"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1143
+#: includes/class-wpnl-admin.php:1150
 #, php-format
 msgid "≈ %s fewer wasted Googlebot requests per week"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1146
+#: includes/class-wpnl-admin.php:1153
 msgid "Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1178 includes/class-wpnl-report.php:115
+#: includes/class-wpnl-admin.php:1185 includes/class-wpnl-report.php:115
 msgid "Crawl logging is disabled in the settings."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1182
+#: includes/class-wpnl-admin.php:1189
 #, php-format
 msgid "Googlebot requests in the last %d days"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1186
+#: includes/class-wpnl-admin.php:1193
 #, php-format
 msgid "All requests: %1$d — requests to URLs matching the rules: %2$d"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1197
+#: includes/class-wpnl-admin.php:1204
 msgid "All requests"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1198
+#: includes/class-wpnl-admin.php:1205
 msgid "URLs matching the rules (should fall over time)"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1199
+#: includes/class-wpnl-admin.php:1206
 msgid "activation or settings change"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1201
+#: includes/class-wpnl-admin.php:1208
 msgid "Only Googlebot verified by DNS is logged. Pages served straight from a full-page cache (server cache or CDN) never reach PHP and are not in this report."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1205 includes/class-wpnl-report.php:108
+#: includes/class-wpnl-admin.php:1212 includes/class-wpnl-report.php:108
 msgid "Most frequent rules"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1207 includes/class-wpnl-admin.php:1220
+#: includes/class-wpnl-admin.php:1214 includes/class-wpnl-admin.php:1227
 msgid "No data yet."
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1218
+#: includes/class-wpnl-admin.php:1225
 msgid "Latest requests"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1223
+#: includes/class-wpnl-admin.php:1230
 msgid "Time"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1223
+#: includes/class-wpnl-admin.php:1230
 msgid "URL"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:1236
+#: includes/class-wpnl-admin.php:1243
 msgid "Clear log"
 msgstr ""
 
-#: includes/class-wpnl-admin.php:356
+#: includes/class-wpnl-admin.php:363
 msgid "%d extra rule is suggested for them."
 msgid_plural "%d extra rules are suggested for them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-wpnl-admin.php:727
+#: includes/class-wpnl-admin.php:734
 msgid "%d rule suggested"
 msgid_plural "%d rules suggested"
 msgstr[0] ""

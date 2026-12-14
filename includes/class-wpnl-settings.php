@@ -61,7 +61,7 @@ class WPNL_Settings {
 	 */
 	private static function t( $text ) {
 		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the literals are listed in wpnl_i18n_extra().
-		return did_action( 'init' ) ? translate( $text, 'wpnoinlink' ) : $text;
+		return did_action( 'init' ) ? __( $text, 'wpnoinlink' ) : $text;
 	}
 
 	/**

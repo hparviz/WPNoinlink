@@ -159,7 +159,7 @@ class WPNL_Rules {
 		if ( function_exists( 'pll_languages_list' ) ) {
 			$codes = array_merge( $codes, (array) pll_languages_list( array( 'fields' => 'slug' ) ) );
 		}
-		$wpml = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+		$wpml = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
 		if ( is_array( $wpml ) ) {
 			$codes = array_merge( $codes, array_keys( $wpml ) );
 		}

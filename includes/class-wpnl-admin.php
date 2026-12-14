@@ -216,10 +216,15 @@ class WPNL_Admin {
 
 	/** Capability + nonce guard for admin-post handlers. */
 	private function guard( $action ) {
+		$this->can_manage();
+		check_admin_referer( $action );
+	}
+
+	/** Stop unless the user may change the settings. */
+	private function can_manage() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission.', 'wpnoinlink' ) );
 		}
-		check_admin_referer( $action );
 	}
 
 	/**
@@ -235,7 +240,8 @@ class WPNL_Admin {
 
 	/** Append suggested rules to the custom rules. */
 	public function handle_add_rules() {
-		$this->guard( 'wpnl_add_rules' );
+		$this->can_manage();
+		check_admin_referer( 'wpnl_add_rules' );
 		$new = array_filter( array_map( 'sanitize_text_field', array_map( 'wp_unslash', (array) ( $_POST['rules'] ?? array() ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		if ( $new ) {
 			$s        = WPNL_Settings::get();
@@ -266,7 +272,8 @@ class WPNL_Admin {
 
 	/** Import settings from JSON (file or pasted). */
 	public function handle_import() {
-		$this->guard( 'wpnl_import' );
+		$this->can_manage();
+		check_admin_referer( 'wpnl_import' );
 		$json = '';
 		if ( ! empty( $_FILES['wpnl_file']['tmp_name'] ) && is_uploaded_file( $_FILES['wpnl_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$json = (string) file_get_contents( $_FILES['wpnl_file']['tmp_name'], false, null, 0, 1048576 ); // phpcs:ignore
@@ -383,7 +390,7 @@ class WPNL_Admin {
 			if ( ! WPNL_Rules::is_internal( $url ) ) {
 				wp_send_json_error( 'url' );
 			}
-			$res = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+			$res = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 			if ( is_wp_error( $res ) ) {
 				wp_send_json_error( $res->get_error_message() );
 			}

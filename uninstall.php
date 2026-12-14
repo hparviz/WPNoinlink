@@ -22,8 +22,8 @@ function wpnl_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
-		switch_to_blog( $site_id );
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $wpnl_site_id ) {
+		switch_to_blog( $wpnl_site_id );
 		wpnl_uninstall_site();
 		restore_current_blog();
 	}

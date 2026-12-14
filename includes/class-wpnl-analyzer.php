@@ -230,7 +230,7 @@ class WPNL_Analyzer {
 			array(
 				'timeout'     => 20,
 				'redirection' => 3,
-				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ),
+				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 				'headers'     => array( 'Cache-Control' => 'no-cache' ),
 			)
 		);

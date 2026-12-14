@@ -137,7 +137,7 @@ class WPNL_BgScan {
 		while ( $s['sitemaps'] && $reads < 3 && count( $s['queue'] ) < $batch ) {
 			++$reads;
 			$map = array_shift( $s['sitemaps'] );
-			$res = wp_remote_get( $map, array( 'timeout' => 15, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+			$res = wp_remote_get( $map, array( 'timeout' => 15, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 			if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 				continue; // Try the next candidate (e.g. sitemap_index.xml missing).
 			}

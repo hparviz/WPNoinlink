@@ -3,14 +3,17 @@ Contributors: hparviz
 Donate link: https://hparviz.ir
 Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Stops Google from *discovering* functional URLs (filters, sorting, add-to-cart, login, replytocom ...)
-by turning matching <a href> links into href-less elements that navigate via JavaScript.
+Stops Google from discovering filter, sort, cart and login URLs by turning those links into href-less elements that still work.
+
+== Description ==
+
+WPNoinlink keeps search engines from finding low-value URLs such as faceted filters, sorting, add-to-cart, login and replytocom links, which otherwise fill Google Search Console with "Discovered - currently not indexed" pages. Matching links are rendered without an href and keep working for visitors through JavaScript.
 
 Author: Hamid Parviz — https://hparviz.ir — Telegram: https://t.me/hparvizir
 Source and releases: https://github.com/hparviz/WPNoinlink
@@ -45,6 +48,9 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.4.2 =
+* Plugin header and translation call cleaned up for the WordPress.org Plugin Check.
+
 = 1.4.1 =
 * "Check now" button and last-check time in the Automatic updates card.
 * "Check again" on Dashboard > Updates now asks GitHub right away instead of using the 6-hour cache.

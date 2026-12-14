@@ -19,7 +19,7 @@ class WPNL_Cache {
 		$done = array();
 
 		if ( defined( 'LSCWP_V' ) || has_action( 'litespeed_purge_all' ) ) {
-			do_action( 'litespeed_purge_all' );
+			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
 			$done[] = 'LiteSpeed Cache';
 		}
 		if ( function_exists( 'rocket_clean_domain' ) ) {
@@ -43,11 +43,11 @@ class WPNL_Cache {
 			$done[] = 'SiteGround Optimizer';
 		}
 		if ( class_exists( 'Breeze_PurgeCache' ) || has_action( 'breeze_clear_all_cache' ) ) {
-			do_action( 'breeze_clear_all_cache' );
+			do_action( 'breeze_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
 			$done[] = 'Breeze';
 		}
 		if ( has_action( 'rt_nginx_helper_purge_all' ) ) {
-			do_action( 'rt_nginx_helper_purge_all' );
+			do_action( 'rt_nginx_helper_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
 			$done[] = 'Nginx Helper';
 		}
 		if ( class_exists( 'autoptimizeCache' ) && method_exists( 'autoptimizeCache', 'clearall' ) ) {
@@ -55,7 +55,7 @@ class WPNL_Cache {
 			$done[] = 'Autoptimize';
 		}
 		if ( function_exists( 'cache_enabler_clear_complete_cache' ) || has_action( 'cache_enabler_clear_complete_cache' ) ) {
-			do_action( 'cache_enabler_clear_complete_cache' );
+			do_action( 'cache_enabler_clear_complete_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
 			$done[] = 'Cache Enabler';
 		}
 		if ( class_exists( 'WpeCommon' ) && method_exists( 'WpeCommon', 'purge_varnish_cache' ) ) {

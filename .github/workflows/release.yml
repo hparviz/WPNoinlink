@@ -33,7 +33,7 @@ jobs:
           test "$TAG" = "$HEADER" && test "$TAG" = "$CONST" && test "$TAG" = "$STABLE"
 
       - name: Build both editions
-        # dist/wpnoinlink.zip (GitHub) and dist/wpnoinlink-wordpress-org.zip (WordPress.org).
+        # dist/wpnoinlink.zip (GitHub) and dist/noinlink.zip (WordPress.org).
         run: bash bin/build.sh
 
       - name: Release notes from readme.txt
@@ -55,9 +55,9 @@ jobs:
           # the first .zip of the latest release, which must stay the GitHub edition.
           WPORG="wordpress-org-$GITHUB_REF_NAME"
           if gh release view "$WPORG" > /dev/null 2>&1; then
-            gh release upload "$WPORG" dist/wpnoinlink-wordpress-org.zip --clobber
+            gh release upload "$WPORG" dist/noinlink.zip --clobber
           else
-            gh release create "$WPORG" dist/wpnoinlink-wordpress-org.zip --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "WPNoinlink ${GITHUB_REF_NAME#v} (WordPress.org edition)" \
-              --notes "Same version as $GITHUB_REF_NAME, built for the WordPress.org plugin directory: without the GitHub self-updater."
+            gh release create "$WPORG" dist/noinlink.zip --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Noinlink ${GITHUB_REF_NAME#v} (WordPress.org edition of WPNoinlink)" \
+              --notes "Same version as $GITHUB_REF_NAME, built for the WordPress.org plugin directory as \"Noinlink\" (slug noinlink): without the GitHub self-updater."
           fi
