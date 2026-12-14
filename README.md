@@ -440,9 +440,9 @@ wp wpnl report                       # send the weekly report now
 تست‌ها و انتشار:
 
 - با هر push، GitHub Actions بررسی سینتکس PHP (۷.۴ تا ۸.۴) و تست‌های `tests/` را اجرا می‌کند. اجرای محلی: `php tests/run.php`
-- با push یک تگ مثل `v1.4.0`، نسخه افزونه با تگ چک می‌شود و دو فایل در Release منتشر می‌شود:
-  - `wpnoinlink.zip`: نسخه گیت‌هاب، که خودش از Releaseهای همین مخزن بروزرسانی می‌شود.
-  - `wpnoinlink-wordpress-org.zip`: نسخه مخزن وردپرس، بدون بروزرسان گیت‌هاب (قانون wordpress.org).
+- با push یک تگ مثل `v1.4.0`، نسخه افزونه با تگ چک می‌شود و دو فایل منتشر می‌شود:
+  - `wpnoinlink.zip` در Release همان تگ: نسخه گیت‌هاب، که خودش از Releaseهای همین مخزن بروزرسانی می‌شود.
+  - `wpnoinlink-wordpress-org.zip` در پیش‌انتشار جداگانه `wordpress-org-v1.4.0`: نسخه مخزن وردپرس، بدون بروزرسان گیت‌هاب (قانون wordpress.org).
 - ساخت محلی هر دو نسخه: `bash bin/build.sh`
 
 ---
