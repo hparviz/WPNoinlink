@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release and upload the zips
+    outputs:
+      hash-github: ${{ steps.hash.outputs.github }}
+      hash-wporg: ${{ steps.hash.outputs.wporg }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,6 +43,13 @@ jobs:
         # dist/wpnoinlink.zip (GitHub) and dist/noinlink.zip (WordPress.org).
         run: bash bin/build.sh
 
+      - name: Hashes for the SLSA provenance
+        id: hash
+        run: |
+          cd dist
+          echo "github=$(sha256sum wpnoinlink.zip | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "wporg=$(sha256sum noinlink.zip | base64 -w0)" >> "$GITHUB_OUTPUT"
+
       - name: Release notes from readme.txt
         run: |
           awk -v v="= ${GITHUB_REF_NAME#v} =" '$0==v{f=1;next} /^= /{f=0} f' readme.txt > notes.md
@@ -65,3 +75,33 @@ jobs:
               --title "Noinlink ${GITHUB_REF_NAME#v} (WordPress.org edition of WPNoinlink)" \
               --notes "Same version as $GITHUB_REF_NAME, built for the WordPress.org plugin directory as \"Noinlink\" (slug noinlink): without the GitHub self-updater."
           fi
+
+  # Signed SLSA level 3 build provenance (wpnoinlink.zip.intoto.jsonl / noinlink.zip.intoto.jsonl)
+  # attached to each release, so anyone can verify a zip was built here from this tag:
+  #   slsa-verifier verify-artifact wpnoinlink.zip --provenance-path wpnoinlink.zip.intoto.jsonl \
+  #     --source-uri github.com/hparviz/WPNoinlink --source-tag vX.Y.Z
+  # The SLSA generator must be referenced by its version tag, not a commit SHA (it checks its own ref).
+  provenance-github:
+    needs: release
+    permissions:
+      actions: read     # read the workflow run
+      id-token: write   # keyless signing with Sigstore
+      contents: write   # upload the provenance to the release
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.release.outputs.hash-github }}
+      provenance-name: wpnoinlink.zip.intoto.jsonl
+      upload-assets: true
+
+  provenance-wporg:
+    needs: release
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.release.outputs.hash-wporg }}
+      provenance-name: noinlink.zip.intoto.jsonl
+      upload-assets: true
+      upload-tag-name: wordpress-org-${{ github.ref_name }}
