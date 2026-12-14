@@ -4,11 +4,11 @@
 
 افزونه وردپرس WPNoinlink کاری می‌کند که گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را **پیدا نکند**؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.
 
-[![آخرین نسخه](https://img.shields.io/github/v/release/hparviz/WPNoinlink?label=%D9%86%D8%B3%D8%AE%D9%87)](https://github.com/hparviz/WPNoinlink/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/hparviz/WPNoinlink?label=release&color=2563eb&cacheSeconds=3600)](https://github.com/hparviz/WPNoinlink/releases/latest)
 ![WordPress 5.7+](https://img.shields.io/badge/WordPress-5.7%2B-21759b)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
-![WooCommerce](https://img.shields.io/badge/WooCommerce-%D8%B3%D8%A7%D8%B2%DA%AF%D8%A7%D8%B1-96588a)
-![فارسی / English](https://img.shields.io/badge/%D8%B2%D8%A8%D8%A7%D9%86-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C%20%2F%20English-0a7d6c)
+![WooCommerce compatible](https://img.shields.io/badge/WooCommerce-compatible-96588a)
+![Persian / English](https://img.shields.io/badge/UI-Persian%20%7C%20English-0a7d6c)
 [![Tests](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml)
 
 **[⬇️ دانلود آخرین نسخه (wpnoinlink.zip)](https://github.com/hparviz/WPNoinlink/releases/latest/download/wpnoinlink.zip)**
