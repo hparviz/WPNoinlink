@@ -11,6 +11,10 @@
 .wpnl-hero-text{flex:1;min-width:240px}
 .wpnl-hero h2{color:#fff;margin:0 0 6px;font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wpnl-hero p{margin:0;opacity:.92;font-size:13.5px}
+.wpnl-hero p.wpnl-hero-count{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wpnl-hero-count .dashicons{font-size:16px;width:16px;height:16px}
+.wpnl-hero-count a{color:#fff;text-decoration:underline}
+.wpnl-suggestions{scroll-margin-top:50px;border-color:#4f46e5}
 .wpnl-ver{font-size:12px;font-weight:600;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:20px}
 .wpnl-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
 .wpnl-hero-actions .button{display:inline-flex;align-items:center;gap:5px;border-radius:10px;padding:4px 14px;min-height:36px}

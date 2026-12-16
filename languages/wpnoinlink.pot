@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.4.4\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -991,4 +991,78 @@ msgstr ""
 
 #: wpnoinlink.php (header)
 msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Scanning … keep this page open."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Finished. Loading the suggestions …"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The scan step failed; it will try again in a few seconds."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "On the home page %1$d of %2$d links are hidden."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The home page could not be loaded to count the hidden links."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "hidden links on the home page"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Open the site to see the counter of each page"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Counting the hidden links of the home page …"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "In a hurry? “Scan now” runs the scan in small steps while this page stays open, usually in a few minutes. Closing the page is safe: the hourly scan carries on from where it stopped."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Scan now"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The total still grows while more sitemaps are read."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No XML sitemap was found (wp-sitemap.xml or sitemap_index.xml), so there was nothing to scan."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Suggestions from the background scan"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The scan has not found any visible links yet. Come back when more pages are scanned."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The scan found %1$d links that Google can still see; %2$d of them look like filter, sorting, cart or login links."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Nothing to add"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "None of the visible links is a filter, sorting, cart or login link: they are normal pages (posts, products, categories) that Google should see. Your current rules already cover the rest."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Show the links found"
 msgstr ""

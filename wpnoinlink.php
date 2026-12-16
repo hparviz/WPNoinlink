@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.4.3
+ * Version:           1.4.4
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.4.3' );
+define( 'WPNL_VERSION', '1.4.4' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -148,6 +148,7 @@ function wpnl_settings_saved( $old, $new ) {
 	WPNL_Report::sync( ! empty( $new['weekly_email'] ) );
 	WPNL_BgScan::sync( ! empty( $new['bg_scan'] ) );
 	delete_transient( 'wpnl_guard_urls' );
+	delete_transient( 'wpnl_home_count' );
 }
 add_action( 'update_option_' . WPNL_OPTION, 'wpnl_settings_saved', 10, 2 );
 add_action(

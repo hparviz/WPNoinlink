@@ -253,4 +253,49 @@
 		}
 		next();
 	});
+
+	/* ------------------------------------------------------------------
+	 * Background scan: "Scan now" runs the scan step by step while the page is open.
+	 * ---------------------------------------------------------------- */
+	(function bgScanNow() {
+		var btn = document.getElementById('wpnl-bg-now');
+		if (!btn) return;
+		var text = document.getElementById('wpnl-bg-text');
+		var bar = document.getElementById('wpnl-bg-bar');
+		var status = document.getElementById('wpnl-bg-status');
+		var errors = 0;
+
+		function step() {
+			var body = new FormData();
+			body.append('action', 'wpnl_bgscan_step');
+			body.append('nonce', cfg.bgscan);
+			fetchTimeout(cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body }, 60000)
+				.then(function (r) { return r.json(); })
+				.then(function (j) {
+					if (!j || !j.success) throw new Error('step');
+					errors = 0;
+					var d = j.data;
+					if (text) text.textContent = fmt(cfg.i18n.bg_progress, d.done, d.total, d.links);
+					if (bar) bar.style.width = (d.total ? Math.min(100, Math.round(100 * d.done / d.total)) : 0) + '%';
+					if ('running' !== d.status) {
+						status.textContent = cfg.i18n.bg_done;
+						window.location.href = cfg.bgdone;
+						return;
+					}
+					setTimeout(step, 500);
+				})
+				.catch(function () {
+					errors++;
+					status.textContent = cfg.i18n.bg_error;
+					if (errors < 10) setTimeout(step, 5000);
+					else btn.disabled = false;
+				});
+		}
+
+		btn.addEventListener('click', function () {
+			btn.disabled = true;
+			status.textContent = cfg.i18n.bg_running;
+			step();
+		});
+	})();
 })();

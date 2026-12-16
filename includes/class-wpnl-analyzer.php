@@ -218,17 +218,18 @@ class WPNL_Analyzer {
 	/**
 	 * Fetch a page of this site and return its remaining (unconverted) internal links.
 	 *
-	 * @param string $url URL.
+	 * @param string $url     URL.
+	 * @param int    $timeout Seconds to wait for the page.
 	 * @return string[]|WP_Error
 	 */
-	public static function scan_page( $url ) {
+	public static function scan_page( $url, $timeout = 20 ) {
 		if ( ! WPNL_Rules::is_internal( $url ) ) {
 			return new WP_Error( 'wpnl_external', 'External URL' );
 		}
 		$res = wp_remote_get(
 			$url,
 			array(
-				'timeout'     => 20,
+				'timeout'     => (int) $timeout,
 				'redirection' => 3,
 				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 				'headers'     => array( 'Cache-Control' => 'no-cache' ),

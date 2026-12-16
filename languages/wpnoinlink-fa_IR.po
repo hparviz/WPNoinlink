@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.4.4\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -990,3 +990,77 @@ msgstr "WPNoinlink"
 #: wpnoinlink.php (header)
 msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript."
 msgstr "جلوی «کشف» شدن آدرس‌های بی‌ارزش (فیلتر، مرتب‌سازی، افزودن به سبد، ورود، replytocom و ...) توسط گوگل را می‌گیرد؛ لینک‌های <a href> منطبق با قوانین را به عنصر بدون href تبدیل می‌کند که با جاوااسکریپت کار می‌کند."
+
+#: includes/class-wpnl-admin.php
+msgid "Scanning … keep this page open."
+msgstr "در حال اسکن … این صفحه را باز نگه دارید."
+
+#: includes/class-wpnl-admin.php
+msgid "Finished. Loading the suggestions …"
+msgstr "تمام شد. در حال نمایش پیشنهادها …"
+
+#: includes/class-wpnl-admin.php
+msgid "The scan step failed; it will try again in a few seconds."
+msgstr "این مرحله اسکن انجام نشد؛ چند ثانیه دیگر دوباره تلاش می‌کند."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "On the home page %1$d of %2$d links are hidden."
+msgstr "در صفحه اصلی %1$d لینک از %2$d لینک مخفی است."
+
+#: includes/class-wpnl-admin.php
+msgid "The home page could not be loaded to count the hidden links."
+msgstr "صفحه اصلی برای شمردن لینک‌های مخفی باز نشد."
+
+#: includes/class-wpnl-admin.php
+msgid "hidden links on the home page"
+msgstr "لینک مخفی در صفحه اصلی"
+
+#: includes/class-wpnl-admin.php
+msgid "Open the site to see the counter of each page"
+msgstr "برای دیدن شمارنده هر صفحه، سایت را باز کنید"
+
+#: includes/class-wpnl-admin.php
+msgid "Counting the hidden links of the home page …"
+msgstr "در حال شمردن لینک‌های مخفی صفحه اصلی …"
+
+#: includes/class-wpnl-admin.php
+msgid "In a hurry? “Scan now” runs the scan in small steps while this page stays open, usually in a few minutes. Closing the page is safe: the hourly scan carries on from where it stopped."
+msgstr "عجله دارید؟ دکمه «اسکن همین حالا» تا وقتی این صفحه باز است اسکن را مرحله‌به‌مرحله جلو می‌برد و معمولاً در چند دقیقه تمام می‌شود. بستن صفحه مشکلی ندارد؛ اسکن ساعتی از همان‌جا ادامه می‌دهد."
+
+#: includes/class-wpnl-admin.php
+msgid "Scan now"
+msgstr "اسکن همین حالا"
+
+#: includes/class-wpnl-admin.php
+msgid "The total still grows while more sitemaps are read."
+msgstr "تا خواندن بقیه نقشه‌های سایت، عدد کل هنوز بیشتر می‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "No XML sitemap was found (wp-sitemap.xml or sitemap_index.xml), so there was nothing to scan."
+msgstr "نقشه سایت XML پیدا نشد (wp-sitemap.xml یا sitemap_index.xml)، پس صفحه‌ای برای اسکن نبود."
+
+#: includes/class-wpnl-admin.php
+msgid "Suggestions from the background scan"
+msgstr "پیشنهادهای اسکن پس‌زمینه"
+
+#: includes/class-wpnl-admin.php
+msgid "The scan has not found any visible links yet. Come back when more pages are scanned."
+msgstr "اسکن هنوز لینک قابل‌مشاهده‌ای پیدا نکرده است. وقتی صفحه‌های بیشتری اسکن شد دوباره سر بزنید."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The scan found %1$d links that Google can still see; %2$d of them look like filter, sorting, cart or login links."
+msgstr "اسکن %1$d لینک پیدا کرد که گوگل هنوز می‌بیند؛ %2$d تا از آن‌ها شبیه لینک فیلتر، مرتب‌سازی، سبد خرید یا ورود هستند."
+
+#: includes/class-wpnl-admin.php
+msgid "Nothing to add"
+msgstr "قانونی لازم نیست"
+
+#: includes/class-wpnl-admin.php
+msgid "None of the visible links is a filter, sorting, cart or login link: they are normal pages (posts, products, categories) that Google should see. Your current rules already cover the rest."
+msgstr "هیچ‌کدام از لینک‌های قابل‌مشاهده لینک فیلتر، مرتب‌سازی، سبد خرید یا ورود نیست؛ همه صفحه‌های عادی (نوشته، محصول، دسته) هستند که گوگل باید ببیند. بقیه را قوانین فعلی شما پوشش می‌دهد."
+
+#: includes/class-wpnl-admin.php
+msgid "Show the links found"
+msgstr "نمایش لینک‌های پیدا شده"

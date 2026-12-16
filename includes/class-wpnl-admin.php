@@ -34,6 +34,10 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_check_updates', array( $this, 'handle_check_updates' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
+		add_action( 'wp_ajax_wpnl_bgscan_step', array( $this, 'ajax_bgscan_step' ) );
+		add_action( 'wp_ajax_wpnl_home_count', array( $this, 'ajax_home_count' ) );
+		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 999 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'admin_bar_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'admin_notices', array( $this, 'welcome_notice' ) );
 	}
@@ -90,7 +94,14 @@ class WPNL_Admin {
 					'done'     => __( 'Scan finished; analysing …', 'wpnoinlink' ),
 					'failed'   => __( 'Failed pages', 'wpnoinlink' ),
 					'reset'    => __( 'Restore all settings to the recommended WooCommerce defaults? Your custom rules will be removed.', 'wpnoinlink' ),
+					/* translators: 1: scanned pages, 2: pages in the sitemap, 3: links found */
+					'bg_progress' => __( '%1$d of %2$d pages scanned, %3$d visible links found.', 'wpnoinlink' ),
+					'bg_running'  => __( 'Scanning … keep this page open.', 'wpnoinlink' ),
+					'bg_done'     => __( 'Finished. Loading the suggestions …', 'wpnoinlink' ),
+					'bg_error'    => __( 'The scan step failed; it will try again in a few seconds.', 'wpnoinlink' ),
 				),
+				'bgscan'  => wp_create_nonce( 'wpnl_bgscan_step' ),
+				'bgdone'  => admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ),
 			)
 		);
 	}
@@ -437,6 +448,133 @@ class WPNL_Admin {
 			'count' => $conv->count,
 			'rules' => $conv->rule_hits,
 			'hrefs' => array_values( array_unique( $conv->hrefs ) ),
+		);
+	}
+
+	/** AJAX: one step of the background scan, driven by the "Scan now" button. */
+	public function ajax_bgscan_step() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		check_ajax_referer( 'wpnl_bgscan_step', 'nonce' );
+		if ( ! WPNL_Settings::value( 'bg_scan' ) ) {
+			wp_send_json_error( 'off' );
+		}
+		WPNL_BgScan::tick( 5, 15 );
+		$s = WPNL_BgScan::state();
+		wp_send_json_success(
+			array(
+				'status' => $s['status'],
+				'done'   => (int) $s['done'],
+				'total'  => (int) $s['total'],
+				'links'  => count( $s['links'] ),
+				'nomap'  => ! empty( $s['nomap'] ),
+			)
+		);
+	}
+
+	/**
+	 * Hidden links on the home page with the saved settings, cached for 12 hours
+	 * (cleared when the settings are saved).
+	 *
+	 * @param bool $refresh Count again now.
+	 * @return array{hidden:int,total:int}|null Null when not counted yet or the page failed.
+	 */
+	public static function home_count( $refresh = false ) {
+		$c = get_transient( 'wpnl_home_count' );
+		if ( ! $refresh ) {
+			return is_array( $c ) ? $c : null;
+		}
+		$res = wp_remote_get( home_url( '/' ), array( 'timeout' => 15, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$html = WPNL_Converter::unconvert( substr( (string) wp_remote_retrieve_body( $res ), 0, 4 * MB_IN_BYTES ) );
+		$run  = self::preview_run( $html, null );
+		$c    = array(
+			'hidden' => (int) $run['count'],
+			'total'  => (int) preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html ),
+		);
+		set_transient( 'wpnl_home_count', $c, 12 * HOUR_IN_SECONDS );
+		return $c;
+	}
+
+	/** AJAX: count the hidden links of the home page (admin bar and settings header). */
+	public function ajax_home_count() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		check_ajax_referer( 'wpnl_home_count', 'nonce' );
+		$c = self::home_count( true );
+		if ( null === $c ) {
+			wp_send_json_error( 'page' );
+		}
+		wp_send_json_success( $c );
+	}
+
+	/**
+	 * Admin-bar counter on admin screens: hidden links of the home page (the per-page
+	 * counter is shown on the site itself).
+	 *
+	 * @param WP_Admin_Bar $bar Admin bar.
+	 */
+	public function admin_bar( $bar ) {
+		if ( ! is_admin() || ! WPNL_Settings::value( 'adminbar' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$c   = self::home_count();
+		$dry = WPNL_Settings::value( 'dry_run' ) ? ' (' . esc_html__( 'dry run', 'wpnoinlink' ) . ')' : '';
+		$bar->add_node(
+			array(
+				'id'    => 'wpnoinlink',
+				'title' => '<span class="ab-icon" aria-hidden="true"></span><span class="wpnl-ab-label">WPNoinlink' . $dry . ': </span><span class="wpnl-ab-count">' . ( $c ? (int) $c['hidden'] : '…' ) . '</span><span class="wpnl-ab-label"> ' . esc_html__( 'hidden links on the home page', 'wpnoinlink' ) . '</span>',
+				'href'  => admin_url( 'options-general.php?page=wpnoinlink' ),
+			)
+		);
+		$bar->add_node(
+			array(
+				'parent' => 'wpnoinlink',
+				'id'     => 'wpnoinlink-home',
+				'title'  => esc_html__( 'Open the site to see the counter of each page', 'wpnoinlink' ),
+				'href'   => home_url( '/' ),
+			)
+		);
+	}
+
+	/**
+	 * Icon of the admin-bar counter, and the script that counts the home page when the
+	 * number is not cached yet.
+	 */
+	public function admin_bar_assets() {
+		if ( ! WPNL_Settings::value( 'adminbar' ) || ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		wp_add_inline_style(
+			'admin-bar',
+			'#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon:before{content:"\\f530";top:2px}'
+			. '@media screen and (max-width:782px){#wpadminbar li#wp-admin-bar-wpnoinlink{display:block}'
+			. '#wpadminbar #wp-admin-bar-wpnoinlink>.ab-item{display:flex;align-items:center;gap:2px;padding:0 6px;font-size:14px;width:auto;text-indent:0}'
+			. '#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon{margin:0;width:auto}#wpadminbar #wp-admin-bar-wpnoinlink .ab-icon:before{top:0;font-size:22px}'
+			. '#wpadminbar #wp-admin-bar-wpnoinlink .wpnl-ab-label{display:none}}'
+		);
+		if ( null !== self::home_count() ) {
+			return;
+		}
+		$data = array(
+			'ajax'   => admin_url( 'admin-ajax.php' ),
+			'nonce'  => wp_create_nonce( 'wpnl_home_count' ),
+			/* translators: 1: hidden links, 2: links on the home page */
+			'result' => __( 'On the home page %1$d of %2$d links are hidden.', 'wpnoinlink' ),
+			'error'  => __( 'The home page could not be loaded to count the hidden links.', 'wpnoinlink' ),
+		);
+		wp_add_inline_script(
+			'admin-bar',
+			'(function(c){var b=new FormData();b.append("action","wpnl_home_count");b.append("nonce",c.nonce);'
+			. 'fetch(c.ajax,{method:"POST",credentials:"same-origin",body:b}).then(function(r){return r.json();}).then(function(j){'
+			. 'var ok=j&&j.success,d=ok?j.data:null;'
+			. 'document.querySelectorAll(".wpnl-ab-count").forEach(function(e){e.textContent=ok?d.hidden:"–";});'
+			. 'var h=document.getElementById("wpnl-home-count");if(h){h.textContent=ok?c.result.replace("%1$d",d.hidden).replace("%2$d",d.total):c.error;}'
+			. '}).catch(function(){});})(' . wp_json_encode( $data ) . ');'
 		);
 	}
 
@@ -808,30 +946,42 @@ class WPNL_Admin {
 		<div class="card wpnl-bgscan">
 			<h2 class="title"><?php esc_html_e( 'Background scan of the whole site', 'wpnoinlink' ); ?></h2>
 			<p><?php esc_html_e( 'Scans every page of the XML sitemap, a few pages per hour, so the server is not loaded. Useful for large shops where the quick scan above sees only a few pages.', 'wpnoinlink' ); ?></p>
+			<?php if ( $on && 'running' === $s['status'] ) : ?>
+				<p class="description"><?php esc_html_e( 'In a hurry? “Scan now” runs the scan in small steps while this page stays open, usually in a few minutes. Closing the page is safe: the hourly scan carries on from where it stopped.', 'wpnoinlink' ); ?></p>
+			<?php endif; ?>
 			<?php if ( ! $on ) : ?>
 				<p class="description"><?php esc_html_e( 'Switch on “Background scan of the whole site” in the Automation card of the settings first.', 'wpnoinlink' ); ?>
 					<a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink#wpnl_report_email' ) ); ?>"><?php esc_html_e( 'Settings', 'wpnoinlink' ); ?></a></p>
 			<?php endif; ?>
 			<?php if ( 'idle' !== $s['status'] ) : ?>
-				<p>
+				<p id="wpnl-bg-text">
 					<?php
 					/* translators: 1: scanned pages, 2: pages in the sitemap, 3: links found */
 					echo esc_html( sprintf( __( '%1$d of %2$d pages scanned, %3$d visible links found.', 'wpnoinlink' ), $s['done'], $s['total'], count( $s['links'] ) ) );
 					if ( 'done' === $s['status'] ) {
 						echo ' ' . esc_html__( 'Finished.', 'wpnoinlink' );
+					} elseif ( $s['sitemaps'] ) {
+						echo ' ' . esc_html__( 'The total still grows while more sitemaps are read.', 'wpnoinlink' );
 					}
 					?>
 				</p>
-				<div class="wpnl-progress"><span style="width:<?php echo (int) $pct; ?>%"></span></div>
+				<?php if ( ! empty( $s['nomap'] ) ) : ?>
+					<p class="description"><?php esc_html_e( 'No XML sitemap was found (wp-sitemap.xml or sitemap_index.xml), so there was nothing to scan.', 'wpnoinlink' ); ?></p>
+				<?php endif; ?>
+				<div class="wpnl-progress"><span id="wpnl-bg-bar" style="width:<?php echo (int) $pct; ?>%"></span></div>
+				<p id="wpnl-bg-status" class="description" aria-live="polite"></p>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'wpnl_bgscan' ); ?>
 				<input type="hidden" name="action" value="wpnl_bgscan">
 				<?php submit_button( 'idle' === $s['status'] ? __( 'Start background scan', 'wpnoinlink' ) : __( 'Restart', 'wpnoinlink' ), 'secondary', 'wpnl_start', false, $on ? array() : array( 'disabled' => 'disabled' ) ); ?>
+				<?php if ( $on && 'running' === $s['status'] ) : ?>
+					<button type="button" class="button button-primary" id="wpnl-bg-now"><?php esc_html_e( 'Scan now', 'wpnoinlink' ); ?></button>
+				<?php endif; ?>
 				<?php if ( 'idle' !== $s['status'] ) : ?>
 					<?php submit_button( __( 'Stop and clear', 'wpnoinlink' ), 'delete', 'wpnl_reset', false ); ?>
 					<?php if ( $s['links'] ) : ?>
-						<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1' ) ); ?>"><?php esc_html_e( 'Show rule suggestions', 'wpnoinlink' ); ?></a>
+						<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ) ); ?>"><?php esc_html_e( 'Show rule suggestions', 'wpnoinlink' ); ?></a>
 					<?php endif; ?>
 				<?php endif; ?>
 			</form>
@@ -897,6 +1047,22 @@ class WPNL_Admin {
 					<span class="wpnl-pill <?php echo $on ? 'on' : 'off'; ?>"><?php echo $on ? esc_html__( 'Active', 'wpnoinlink' ) : esc_html__( 'Inactive', 'wpnoinlink' ); ?></span>
 				</h2>
 				<p><?php esc_html_e( 'Hide filter, sorting, cart and login links from Google so the crawl budget goes to the pages that matter.', 'wpnoinlink' ); ?></p>
+				<?php if ( $on ) : ?>
+					<?php $count = self::home_count(); ?>
+					<p class="wpnl-hero-count"><span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+						<span id="wpnl-home-count">
+						<?php
+						if ( $count ) {
+							/* translators: 1: hidden links, 2: links on the home page */
+							echo esc_html( sprintf( __( 'On the home page %1$d of %2$d links are hidden.', 'wpnoinlink' ), $count['hidden'], $count['total'] ) );
+						} else {
+							esc_html_e( 'Counting the hidden links of the home page …', 'wpnoinlink' );
+						}
+						?>
+						</span>
+						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open the site to see the counter of each page', 'wpnoinlink' ); ?></a>
+					</p>
+				<?php endif; ?>
 			</div>
 			<div class="wpnl-hero-actions">
 				<a class="button wpnl-btn-light" href="<?php echo esc_url( WPNL_URL . 'docs/guide.html' ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-book-alt" aria-hidden="true"></span> <?php esc_html_e( 'Setup guide', 'wpnoinlink' ); ?></a>
@@ -998,6 +1164,7 @@ class WPNL_Admin {
 	/** Tools tab: analyzer, scanner, import/export. */
 	private function render_tools() {
 		$result = null;
+		$bg     = false;
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput
 		if ( isset( $_POST['wpnl_analyze'] ) && check_admin_referer( 'wpnl_analyze' ) ) {
 			$text = (string) wp_unslash( $_POST['wpnl_urls'] ?? '' );
@@ -1006,6 +1173,7 @@ class WPNL_Admin {
 			}
 			$result = WPNL_Analyzer::suggest( WPNL_Analyzer::extract_urls( $text ), ! empty( $_POST['wpnl_suspicious'] ) );
 		} elseif ( isset( $_GET['wpnl_bg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$bg     = true;
 			$result = WPNL_BgScan::suggestions();
 		}
 		// phpcs:enable
@@ -1023,17 +1191,43 @@ class WPNL_Admin {
 			</form>
 		</div>
 
+		<?php if ( $bg && ! $result ) : ?>
+			<div class="card wpnl-suggestions" id="wpnl-suggestions">
+				<h2 class="title"><?php esc_html_e( 'Suggestions from the background scan', 'wpnoinlink' ); ?></h2>
+				<p><?php esc_html_e( 'The scan has not found any visible links yet. Come back when more pages are scanned.', 'wpnoinlink' ); ?></p>
+			</div>
+		<?php endif; ?>
+
 		<?php if ( $result ) : ?>
-			<div class="card">
-				<h2 class="title"><?php esc_html_e( 'Suggestions', 'wpnoinlink' ); ?></h2>
+			<div class="card wpnl-suggestions" id="wpnl-suggestions">
+				<h2 class="title"><?php echo $bg ? esc_html__( 'Suggestions from the background scan', 'wpnoinlink' ) : esc_html__( 'Suggestions', 'wpnoinlink' ); ?></h2>
 				<p>
 					<?php
-					/* translators: 1: total URLs, 2: URLs already covered */
-					printf( esc_html__( '%1$d internal URLs checked; %2$d are covered by the current rules.', 'wpnoinlink' ), (int) $result['total'], (int) $result['covered'] );
+					if ( $bg ) {
+						$bg_links = array_keys( WPNL_BgScan::state()['links'] );
+						/* translators: 1: visible links found by the scan, 2: of them filter/sort/cart/login style links */
+						printf( esc_html__( 'The scan found %1$d links that Google can still see; %2$d of them look like filter, sorting, cart or login links.', 'wpnoinlink' ), count( $bg_links ), (int) $result['total'] );
+					} else {
+						/* translators: 1: total URLs, 2: URLs already covered */
+						printf( esc_html__( '%1$d internal URLs checked; %2$d are covered by the current rules.', 'wpnoinlink' ), (int) $result['total'], (int) $result['covered'] );
+					}
 					?>
 				</p>
 				<?php if ( empty( $result['items'] ) ) : ?>
-					<p><?php esc_html_e( 'No suggestions.', 'wpnoinlink' ); ?></p>
+					<?php if ( $bg ) : ?>
+						<p><span class="wpnl-badge ok"><?php esc_html_e( 'Nothing to add', 'wpnoinlink' ); ?></span>
+							<?php esc_html_e( 'None of the visible links is a filter, sorting, cart or login link: they are normal pages (posts, products, categories) that Google should see. Your current rules already cover the rest.', 'wpnoinlink' ); ?></p>
+						<details>
+							<summary><?php esc_html_e( 'Show the links found', 'wpnoinlink' ); ?></summary>
+							<ul class="wpnl-ltr" style="max-height:260px;overflow:auto;margin-top:8px">
+								<?php foreach ( array_slice( $bg_links, 0, 100 ) as $bg_link ) : ?>
+									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+						</details>
+					<?php else : ?>
+						<p><?php esc_html_e( 'No suggestions.', 'wpnoinlink' ); ?></p>
+					<?php endif; ?>
 				<?php else : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'wpnl_add_rules' ); ?>

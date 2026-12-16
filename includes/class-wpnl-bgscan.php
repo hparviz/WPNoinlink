@@ -1,8 +1,12 @@
 <?php
 /**
  * Background scan of the whole site from its XML sitemap. A few pages per hour are
- * fetched through WP-Cron (off by default) and their remaining parameter / action
- * links are collected for the rule suggestions in the Tools tab.
+ * fetched through WP-Cron (off by default), or one small step after another while the
+ * Tools tab is open ("Scan now"), and their remaining parameter / action links are
+ * collected for the rule suggestions in the Tools tab.
+ *
+ * Every step has a time budget and saves the state after each page, so a slow host or
+ * a page that times out can never stop the scan from moving on.
  *
  * @package WPNoinlink
  */
@@ -14,6 +18,7 @@ class WPNL_BgScan {
 	const HOOK   = 'wpnl_bgscan_tick';
 	const OPTION = 'wpnl_bgscan';
 	const MAX    = 2000; // Pages per scan.
+	const LOCK   = 'wpnl_bgscan_lock';
 
 	/** Register the cron callback. */
 	public static function init() {
@@ -38,6 +43,7 @@ class WPNL_BgScan {
 			'failed'   => 0,
 			'links'    => array(),
 			'found'    => 0,
+			'nomap'    => 0,
 		);
 	}
 
@@ -88,6 +94,7 @@ class WPNL_BgScan {
 	/** Stop and forget the current scan. */
 	public static function reset() {
 		delete_option( self::OPTION );
+		delete_transient( self::LOCK );
 	}
 
 	/**
@@ -114,11 +121,14 @@ class WPNL_BgScan {
 	}
 
 	/**
-	 * One cron run: read one pending sitemap, then scan a few pages.
+	 * One step: read pending sitemaps, then scan pages until the batch or the time budget
+	 * is used up. The state is saved after each page, so a request that dies (time limit,
+	 * memory) loses at most the page it was on, and that page is not tried again.
 	 *
-	 * @param int|null $batch Pages to scan (default 5, filter wpnl_bgscan_batch).
+	 * @param int|null   $batch  Pages to scan (default 5, filter wpnl_bgscan_batch).
+	 * @param float|null $budget Seconds to spend (default 20, filter wpnl_bgscan_budget).
 	 */
-	public static function tick( $batch = null ) {
+	public static function tick( $batch = null, $budget = null ) {
 		if ( ! WPNL_Settings::value( 'bg_scan' ) ) {
 			return;
 		}
@@ -126,19 +136,27 @@ class WPNL_BgScan {
 		if ( 'running' !== $s['status'] ) {
 			return;
 		}
+		// One step at a time (WP-Cron and the "Scan now" button may overlap).
+		if ( get_transient( self::LOCK ) ) {
+			return;
+		}
+		set_transient( self::LOCK, 1, 90 );
 		if ( ! class_exists( 'WPNL_Analyzer' ) ) {
 			require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
 		}
 
-		$batch = null === $batch ? (int) apply_filters( 'wpnl_bgscan_batch', 5 ) : (int) $batch;
+		$start  = microtime( true );
+		$batch  = null === $batch ? (int) apply_filters( 'wpnl_bgscan_batch', 5 ) : (int) $batch;
+		$budget = null === $budget ? (float) apply_filters( 'wpnl_bgscan_budget', 20 ) : (float) $budget;
 
-		// Read up to 3 sitemaps per run, until there are pages to scan (an index adds its child sitemaps).
+		// Read up to 3 sitemaps per step, until there are pages to scan (an index adds its child sitemaps).
 		$reads = 0;
-		while ( $s['sitemaps'] && $reads < 3 && count( $s['queue'] ) < $batch ) {
+		while ( $s['sitemaps'] && $reads < 3 && count( $s['queue'] ) < $batch && microtime( true ) - $start < $budget ) {
 			++$reads;
 			$map = array_shift( $s['sitemaps'] );
-			$res = wp_remote_get( $map, array( 'timeout' => 15, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
+			$res = wp_remote_get( $map, array( 'timeout' => 10, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 			if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+				self::save( $s );
 				continue; // Try the next candidate (e.g. sitemap_index.xml missing).
 			}
 			list( $maps, $pages ) = self::parse_sitemap( (string) wp_remote_retrieve_body( $res ) );
@@ -158,29 +176,34 @@ class WPNL_BgScan {
 					++$s['total'];
 				}
 			}
+			self::save( $s );
 		}
 
-		for ( $i = 0; $i < $batch && $s['queue']; $i++ ) {
-			$url   = array_shift( $s['queue'] );
-			$links = WPNL_Analyzer::scan_page( $url );
+		for ( $i = 0; $i < $batch && $s['queue'] && microtime( true ) - $start < $budget; $i++ ) {
+			$url = array_shift( $s['queue'] );
 			++$s['done'];
+			self::save( $s ); // Counted before the request: a page that kills the request is not tried again.
+			$links = WPNL_Analyzer::scan_page( $url, 10 );
 			if ( is_wp_error( $links ) ) {
 				++$s['failed'];
-				continue;
-			}
-			foreach ( $links as $link ) {
-				if ( count( $s['links'] ) >= 3000 ) {
-					break;
+			} else {
+				foreach ( $links as $link ) {
+					if ( count( $s['links'] ) >= 3000 ) {
+						break;
+					}
+					$s['links'][ $link ] = 1;
 				}
-				$s['links'][ $link ] = 1;
 			}
+			self::save( $s );
 		}
 
 		if ( ! $s['sitemaps'] && ! $s['queue'] ) {
 			$s['status']   = 'done';
 			$s['finished'] = time();
+			$s['nomap']    = $s['found'] ? 0 : 1;
 		}
 		self::save( $s );
+		delete_transient( self::LOCK );
 	}
 
 	/**

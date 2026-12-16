@@ -16,6 +16,8 @@ function wpnl_uninstall_site() {
 	}
 	delete_transient( 'wpnl_robots_txt' );
 	delete_transient( 'wpnl_guard_urls' );
+	delete_transient( 'wpnl_home_count' );
+	delete_transient( 'wpnl_bgscan_lock' );
 	wp_clear_scheduled_hook( 'wpnl_weekly_report' );
 	wp_clear_scheduled_hook( 'wpnl_bgscan_tick' );
 	delete_transient( 'wpnl_gh_release' );
