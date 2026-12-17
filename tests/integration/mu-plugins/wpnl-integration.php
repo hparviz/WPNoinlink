@@ -1,0 +1,34 @@
+<?php
+/**
+ * Test-only endpoint for tests/integration/run.sh: /wp-admin/admin-post.php?wpnl_it=<group> runs checks inside
+ * a real WordPress request and prints them as JSON. Never shipped (tests/ is export-ignored).
+ *
+ * @package WPNoinlink
+ */
+
+add_action(
+	'init',
+	static function () {
+		if ( empty( $_GET['wpnl_it'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test endpoint.
+			return;
+		}
+		require_once WP_PLUGIN_DIR . '/wpnoinlink/tests/integration/checks.php';
+		// A fatal error cannot be caught: report it as a failed check instead of the error page.
+		add_filter( 'wp_should_handle_php_error', '__return_false' );
+		register_shutdown_function(
+			static function () {
+				$e = error_get_last();
+				if ( $e && in_array( $e['type'], array( E_ERROR, E_PARSE, E_COMPILE_ERROR, E_CORE_ERROR ), true ) ) {
+					echo wp_json_encode( array( array( 'no fatal error', false, $e['message'] . ' at ' . basename( $e['file'] ) . ':' . $e['line'] ) ) );
+				}
+			}
+		);
+		try {
+			$result = wpnl_it_run( sanitize_key( wp_unslash( $_GET['wpnl_it'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test endpoint.
+		} catch ( Throwable $e ) {
+			$result = array( array( 'no error', false, get_class( $e ) . ': ' . $e->getMessage() . ' at ' . basename( $e->getFile() ) . ':' . $e->getLine() ) );
+		}
+		wp_send_json( $result );
+	},
+	99
+);

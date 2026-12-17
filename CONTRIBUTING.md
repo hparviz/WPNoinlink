@@ -27,8 +27,12 @@ Every pull request runs the same checks on GitHub Actions.
 # Unit tests (no WordPress install needed)
 php tests/run.php
 
+# Integration tests on real WordPress + WooCommerce (WordPress Playground, Node.js 24)
+(cd tests/integration && npm ci --ignore-scripts)
+bash tests/integration/run.sh
+
 # PHP syntax on all supported versions is checked by CI (PHP 7.4 to 8.4)
-find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+find . -name '*.php' -not -path './vendor/*' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 php -l
 
 # Coding standards: WordPress security sniffs and PHPCompatibilityWP (rules in .phpcs.xml.dist)
 composer global require squizlabs/php_codesniffer:3.13.6 wp-coding-standards/wpcs:3.4.1 phpcompatibility/phpcompatibility-wp:2.1.8
