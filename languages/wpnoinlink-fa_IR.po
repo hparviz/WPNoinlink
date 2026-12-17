@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.6\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.5.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1072,3 +1072,115 @@ msgstr "رفتن به اسکن پس‌زمینه"
 #: includes/class-wpnl-admin.php
 msgid "Scan again"
 msgstr "اسکن دوباره"
+
+#: includes/class-wpnl-health.php
+msgid "Open the WPNoinlink settings"
+msgstr "باز کردن تنظیمات WPNoinlink"
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink link conversion is switched off"
+msgstr "تبدیل لینک‌های WPNoinlink خاموش است"
+
+#: includes/class-wpnl-health.php
+msgid "Filter, sorting, cart and login links are visible to Google again. Switch link conversion on when you have finished testing."
+msgstr "لینک‌های فیلتر، مرتب‌سازی، سبد خرید و ورود دوباره برای گوگل دیده می‌شوند. وقتی آزمایش‌تان تمام شد، تبدیل لینک را روشن کنید."
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink dry run has been on for a long time"
+msgstr "حالت آزمایشی WPNoinlink مدت زیادی است روشن مانده"
+
+#. translators: days
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "The dry run started %d days ago. It only counts links and hides nothing from Google. Check the numbers and switch the dry run off."
+msgstr "حالت آزمایشی %d روز پیش شروع شده است. این حالت فقط لینک‌ها را می‌شمارد و چیزی را از گوگل پنهان نمی‌کند. آمار را بررسی کنید و حالت آزمایشی را خاموش کنید."
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink is hiding filter and action links"
+msgstr "WPNoinlink لینک‌های فیلتر و عملیاتی را پنهان می‌کند"
+
+#: includes/class-wpnl-health.php
+msgid "Link conversion is on."
+msgstr "تبدیل لینک روشن است."
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink has suggested rules that are not active"
+msgstr "WPNoinlink قانون‌های پیشنهادی دارد که فعال نشده‌اند"
+
+#. translators: names of themes or plugins
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "These make filter, wishlist or compare links that are still visible to Google: %s. Add the suggested rules in the “Detected on your site” card."
+msgstr "این‌ها لینک‌های فیلتر، علاقه‌مندی یا مقایسه‌ای می‌سازند که هنوز برای گوگل دیده می‌شوند: %s. قانون‌های پیشنهادی را از کارت «در سایت شما شناسایی شد» اضافه کنید."
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink covers the detected theme and plugins"
+msgstr "WPNoinlink پوسته و افزونه‌های شناسایی‌شده را پوشش می‌دهد"
+
+#: includes/class-wpnl-health.php
+msgid "All rules suggested for your theme and plugins are active."
+msgstr "همه قانون‌های پیشنهادی برای پوسته و افزونه‌های شما فعال هستند."
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink could not read robots.txt"
+msgstr "WPNoinlink نتوانست robots.txt را بخواند"
+
+#: includes/class-wpnl-health.php
+msgid "Nothing to check: the site has no readable robots.txt."
+msgstr "چیزی برای بررسی نیست: سایت robots.txt قابل‌خواندن ندارد."
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt blocks pages that WPNoinlink hides"
+msgstr "robots.txt صفحه‌هایی را که WPNoinlink پنهان می‌کند مسدود کرده است"
+
+#. translators: rules
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "Google cannot open these pages, so it never sees their noindex and may keep them in the index: %s. Remove the matching Disallow lines from robots.txt."
+msgstr "گوگل نمی‌تواند این صفحه‌ها را باز کند، پس noindex آن‌ها را نمی‌بیند و ممکن است آن‌ها را در ایندکس نگه دارد: %s. خط‌های Disallow مربوط را از robots.txt حذف کنید."
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt works with WPNoinlink"
+msgstr "robots.txt با WPNoinlink هماهنگ است"
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt does not block the pages whose links are hidden."
+msgstr "robots.txt صفحه‌هایی را که لینکشان پنهان شده مسدود نمی‌کند."
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink background scan finds no XML sitemap"
+msgstr "اسکن پس‌زمینه WPNoinlink نقشه سایت XML پیدا نمی‌کند"
+
+#: includes/class-wpnl-health.php
+msgid "Neither wp-sitemap.xml nor sitemap_index.xml answers, so the background scan has no pages to check. Turn on the sitemap of WordPress or of your SEO plugin."
+msgstr "نه wp-sitemap.xml پاسخ می‌دهد و نه sitemap_index.xml، پس اسکن پس‌زمینه صفحه‌ای برای بررسی ندارد. نقشه سایت وردپرس یا افزونه سئوی خود را روشن کنید."
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink background scan can read the XML sitemap"
+msgstr "اسکن پس‌زمینه WPNoinlink نقشه سایت XML را می‌خواند"
+
+#: includes/class-wpnl-health.php
+msgid "The sitemap answers, so the background scan can check every page."
+msgstr "نقشه سایت پاسخ می‌دهد، پس اسکن پس‌زمینه می‌تواند همه صفحه‌ها را بررسی کند."
+
+#. translators: 1: hidden links, 2: links on the home page
+#: includes/class-wpnl-dashboard.php
+#, php-format
+msgid "%1$s of %2$s"
+msgstr "%1$s از %2$s"
+
+#: includes/class-wpnl-dashboard.php
+msgid "Hidden links on the home page"
+msgstr "لینک‌های پنهان صفحه اصلی"
+
+#: includes/class-wpnl-dashboard.php
+msgid "Hidden-URL hits per day since the start"
+msgstr "تغییر بازدید روزانه از آدرس‌های پنهان از ابتدا"
+
+#: includes/class-wpnl-dashboard.php
+msgid "Off"
+msgstr "خاموش"
+
+#: includes/class-wpnl-admin.php
+msgid "Found on:"
+msgstr "پیدا شده در:"

@@ -74,6 +74,13 @@ function load_textdomain( ...$args ) { $GLOBALS['i18n'][] = array_merge( array( 
 function unload_textdomain( ...$args ) { $GLOBALS['i18n'][] = array_merge( array( 'unload' ), $args ); return true; }
 function determine_locale() { return $GLOBALS['locale'] ?? 'en_US'; }
 
+// Admin screens.
+function admin_url( $p = '' ) { return 'https://www.ex.com/wp-admin/' . $p; }
+function esc_url( $u ) { return (string) $u; }
+function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); }
+function wp_list_pluck( $list, $field ) { return array_column( $list, $field ); }
+function wp_remote_head( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
+
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
 require WPNL_DIR . 'includes/class-wpnl-i18n.php';
 require WPNL_DIR . 'includes/class-wpnl-seo.php';
@@ -88,6 +95,8 @@ require WPNL_DIR . 'includes/class-wpnl-cache.php';
 require WPNL_DIR . 'includes/class-wpnl-guard.php';
 require WPNL_DIR . 'includes/class-wpnl-robots.php';
 require WPNL_DIR . 'includes/class-wpnl-bgscan.php';
+require WPNL_DIR . 'includes/class-wpnl-health.php';
+require WPNL_DIR . 'includes/class-wpnl-dashboard.php';
 
 $_SERVER['REQUEST_URI'] = '/shop/';
 

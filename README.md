@@ -345,6 +345,8 @@ regex:/shop/page/\d+/\?
 | شناسایی قالب و افزونه‌ها | Woodmart، Flatsome، Porto، WOOF، YITH، JetSmartFilters، المنتور، LiteSpeed، WP Rocket، WPML و … شناسایی می‌شوند؛ قوانین لازم با یک کلیک اضافه می‌شوند و نکته هر مورد نمایش داده می‌شود |
 | داشبورد قبل و بعد | در گزارش Googlebot هفته اول با آخرین هفته مقایسه می‌شود؛ نمودار تا ۹۰ روز و روزهای تغییر تنظیمات علامت‌گذاری شده‌اند |
 | فارسی و انگلیسی | کل رابط افزونه دوزبانه است |
+| سلامت سایت | در «ابزارها ← سلامت سایت» هشدار می‌دهد اگر تبدیل لینک خاموش باشد، حالت آزمایشی فراموش شده باشد، قانون‌های پیشنهادی فعال نباشند، robots.txt صفحه‌های پنهان را مسدود کند یا نقشه سایت پیدا نشود (نسخه 1.5) |
+| ابزارک پیشخوان | وضعیت، لینک‌های پنهان صفحه اصلی و بازدیدهای Googlebot در ۷ روز اخیر، در صفحه اول پیشخوان (نسخه 1.5) |
 | WP-CLI | دستورهای `wp wpnl` برای مدیریت از خط فرمان (پایین‌تر) |
 
 ### ۹-۹) خودکارسازی (نسخه 1.4)
@@ -446,6 +448,7 @@ wp wpnl enable | disable
 wp wpnl dry-run on | off
 wp wpnl export settings.json         # import settings.json, reset --yes
 wp wpnl analyze not-indexed.csv --add
+wp wpnl bgscan                       # scan every sitemap page now, print suggestions
 wp wpnl log                          # Googlebot before / after
 wp wpnl purge                        # purge page caches
 wp wpnl robots                       # rules blocked by robots.txt

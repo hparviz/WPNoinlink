@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,9 @@ becomes
 * Before / after Googlebot dashboard (first week vs latest week, 90-day chart with settings changes).
 * English and Persian interface (follows the WordPress language, or choose it in the settings).
 * Automation, each with its own on/off switch: cache purge after saving rules, warning when rules hide important pages, robots.txt conflict check, weekly e-mail report, background sitemap scan (a few pages per hour).
-* WP-CLI: wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | log | purge | robots | risky | report
+* Tools → Site Health checks: link conversion off, a forgotten dry run, suggested rules not active, robots.txt conflicts and a missing XML sitemap.
+* Dashboard widget with the hidden links of the home page and the Googlebot numbers of the last 7 days.
+* WP-CLI: wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | bgscan | log | purge | robots | risky | report
 * Same output for users and bots (no cloaking).
 
 == Developer hooks ==
@@ -48,6 +50,12 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.5.0 =
+* The background scan shows the page each link was found on, so you can see where it comes from (a filter widget, a menu, a page).
+* New checks in Tools → Site Health: link conversion off, a dry run left on for 14 days, suggested rules for your theme or plugins not active, robots.txt blocking hidden pages, and no XML sitemap for the background scan.
+* New dashboard widget: status, hidden links of the home page and Googlebot hits of the last 7 days.
+* New WP-CLI command wp wpnl bgscan: scans every page of the sitemap at once, without the time limits of the browser, and prints the suggestions (also as CSV or JSON).
+
 = 1.4.6 =
 * "Scan again" button once the background scan has finished, and a started or restarted scan now runs right away while the Tools tab is open.
 * Clearer background scan text in the Automation card, with a link to the scan.
