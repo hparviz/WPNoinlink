@@ -49,6 +49,7 @@ class WPNL_Settings {
 			'weekly_email'       => 0,        // weekly e-mail report (WP-Cron).
 			'report_email'       => '',       // '' = site admin e-mail.
 			'bg_scan'            => 0,        // background sitemap scan, a few pages per hour (WP-Cron).
+			'bg_monthly'         => 0,        // repeat the background scan every 30 days and e-mail new links.
 		);
 	}
 

@@ -79,6 +79,19 @@ function wpnl_it_run( $group ) {
 		$ok( 'bgscan csv has every link', count( $rows ) === count( $s['links'] ) + 1, (string) count( $rows ) );
 		WPNL_BgScan::mark_seen();
 		$ok( 'bgscan notice dismissed', ! WPNL_BgScan::unseen() );
+
+		// Monthly repeat: a month later the scan starts again by itself and finds nothing new.
+		wpnl_it_set( array( 'bg_scan' => 1, 'bg_monthly' => 1 ) );
+		$s              = WPNL_BgScan::state();
+		$s['finished'] -= 31 * DAY_IN_SECONDS;
+		update_option( WPNL_BgScan::OPTION, $s, false );
+		$ok( 'bgscan monthly repeat starts', WPNL_BgScan::maybe_restart() && 1 === WPNL_BgScan::state()['auto'] );
+		for ( $i = 0; $i < 40 && 'running' === WPNL_BgScan::state()['status']; $i++ ) {
+			WPNL_BgScan::tick( 10, 60, true );
+		}
+		$s = WPNL_BgScan::state();
+		$ok( 'bgscan repeat finished, nothing new', 'done' === $s['status'] && ! empty( $s['prev'] ) && array() === WPNL_BgScan::new_links(), count( WPNL_BgScan::new_links() ) . ' new' );
+		wpnl_it_set( array( 'bg_monthly' => 0 ) );
 	}
 	return $out;
 }

@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,12 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.7.0 =
+* Yoast SEO and Rank Math: the "Detected on your site" card shows which noindex sections (tags, author archives, …) the "SEO plugin noindex" preset follows, or that none is set yet, with a link to the plugin's noindex settings.
+* Detected plugins that only need advice (Elementor, cache plugins) are marked "no rules needed", so nothing seems left to switch on.
+* Background scan: new option "Repeat every 30 days". The scan runs again a month after the last one and e-mails the links that are new and still visible to Google. Nothing new, no e-mail.
+* Links that are new since the previous scan are marked, counted in the scan card and the notice, and flagged in a new column of the CSV.
+
 = 1.6.0 =
 * Site Health: when rules suggested for your theme or plugins are not active, add them with one click right there.
 * Download the links found by the background scan as CSV: each link, the page it was found on and the rule that hides it (if any). Opens in Excel and Google Sheets, Persian addresses included.

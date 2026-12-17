@@ -19,6 +19,7 @@ class WPNL_BgScan {
 	const OPTION = 'wpnl_bgscan';
 	const MAX    = 2000; // Pages per scan.
 	const LOCK   = 'wpnl_bgscan_lock';
+	const EVERY  = 30; // Days between automatic scans (setting bg_monthly).
 
 	/** Register the cron callback. */
 	public static function init() {
@@ -45,6 +46,8 @@ class WPNL_BgScan {
 			'found'    => 0,
 			'nomap'    => 0,
 			'seen'     => 1, // 0 = finished, the result was not looked at yet (admin notice).
+			'prev'     => null, // Links of the previous scan (link => 1), to mark new ones.
+			'auto'     => 0,    // Started by the monthly repeat.
 		);
 	}
 
@@ -71,8 +74,15 @@ class WPNL_BgScan {
 		}
 	}
 
-	/** Start (or restart) a scan. */
-	public static function start() {
+	/**
+	 * Start (or restart) a scan. The links of the previous scan are kept, so links that
+	 * appear for the first time can be marked as new.
+	 *
+	 * @param bool $auto Started by the monthly schedule (e-mails the new links).
+	 */
+	public static function start( $auto = false ) {
+		$old  = self::state();
+		$prev = $old['links'] ? array_fill_keys( array_keys( $old['links'] ), 1 ) : ( isset( $old['prev'] ) ? $old['prev'] : null );
 		$sitemaps = array( home_url( '/wp-sitemap.xml' ) );
 		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) ) {
 			array_unshift( $sitemaps, home_url( '/sitemap_index.xml' ) );
@@ -88,8 +98,101 @@ class WPNL_BgScan {
 				'done'     => 0,
 				'failed'   => 0,
 				'links'    => array(),
+				'prev'     => $prev,
+				'auto'     => $auto ? 1 : 0,
 			)
 		);
+	}
+
+	/**
+	 * Start the next scan when the monthly repeat is on and the last one is old enough.
+	 *
+	 * @return bool True when a scan was started.
+	 */
+	public static function maybe_restart() {
+		$s = self::state();
+		if ( ! WPNL_Settings::value( 'bg_monthly' ) || 'done' !== $s['status'] || ! $s['finished'] || time() - $s['finished'] < self::EVERY * DAY_IN_SECONDS ) {
+			return false;
+		}
+		self::start( true );
+		return true;
+	}
+
+	/**
+	 * When the next automatic scan starts (0 = not scheduled).
+	 *
+	 * @return int Timestamp.
+	 */
+	public static function next_auto() {
+		$s = self::state();
+		return WPNL_Settings::value( 'bg_scan' ) && WPNL_Settings::value( 'bg_monthly' ) && 'done' === $s['status'] && $s['finished'] ? $s['finished'] + self::EVERY * DAY_IN_SECONDS : 0;
+	}
+
+	/**
+	 * Links found by this scan that the previous scan did not see (none on the first scan).
+	 *
+	 * @return string[]
+	 */
+	public static function new_links() {
+		$s = self::state();
+		if ( empty( $s['prev'] ) ) {
+			return array();
+		}
+		return array_map( 'strval', array_keys( array_diff_key( $s['links'], $s['prev'] ) ) );
+	}
+
+	/**
+	 * Whether a link is new since the previous scan.
+	 *
+	 * @param string $link Link.
+	 * @return bool
+	 */
+	public static function is_new( $link ) {
+		$s = self::state();
+		return ! empty( $s['prev'] ) && isset( $s['links'][ $link ] ) && ! isset( $s['prev'][ $link ] );
+	}
+
+	/**
+	 * New links that the rules do not hide yet: the ones worth an e-mail.
+	 *
+	 * @return string[]
+	 */
+	public static function new_visible() {
+		$rules = WPNL_Rules::instance();
+		$out   = array();
+		foreach ( self::new_links() as $link ) {
+			if ( ! $rules->explain( $link )[0] ) {
+				$out[] = $link;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * E-mail the new visible links after an automatic scan (nothing new = no e-mail).
+	 *
+	 * @return bool Sent.
+	 */
+	public static function mail_new() {
+		$new = self::new_visible();
+		if ( ! $new ) {
+			return false;
+		}
+		$s    = self::state();
+		$dir  = class_exists( 'WPNL_Admin' ) ? WPNL_Admin::dir() : ( is_rtl() ? 'rtl' : 'ltr' );
+		$html = '<div dir="' . esc_attr( $dir ) . '" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#1d2327;max-width:560px">';
+		$html .= '<h2 style="margin:0 0 4px">WPNoinlink</h2><p style="margin:0 0 16px;color:#646970">' . esc_html( get_bloginfo( 'name' ) ) . ' — ' . esc_html( home_url( '/' ) ) . '</p>';
+		/* translators: 1: scanned pages, 2: new links */
+		$html .= '<p>' . esc_html( sprintf( __( 'The monthly background scan checked %1$d pages and found %2$d new links that Google can still see.', 'wpnoinlink' ), $s['done'], count( $new ) ) ) . '</p><ul dir="ltr">';
+		foreach ( array_slice( $new, 0, 20 ) as $link ) {
+			$from  = self::source( $link );
+			$html .= '<li><code>' . esc_html( rawurldecode( $link ) ) . '</code>' . ( $from ? '<br><small>' . esc_html( rawurldecode( $from ) ) . '</small>' : '' ) . '</li>';
+		}
+		$html .= '</ul><p><a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ) ) . '">' . esc_html__( 'Show rule suggestions', 'wpnoinlink' ) . '</a></p>';
+		$html .= '<p style="color:#646970;font-size:12px">' . esc_html__( 'You get this e-mail because “Repeat every 30 days” is on for the background scan in the WPNoinlink settings.', 'wpnoinlink' ) . '</p></div>';
+		/* translators: %s: site name */
+		$subject = sprintf( __( '[%s] WPNoinlink: new links found by the background scan', 'wpnoinlink' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+		return wp_mail( WPNL_Report::recipient(), $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}
 
 	/** Stop and forget the current scan. */
@@ -134,6 +237,9 @@ class WPNL_BgScan {
 	public static function tick( $batch = null, $budget = null, $force = false ) {
 		if ( ! $force && ! WPNL_Settings::value( 'bg_scan' ) ) {
 			return;
+		}
+		if ( ! $force ) {
+			self::maybe_restart();
 		}
 		$s = self::state();
 		if ( 'running' !== $s['status'] ) {
@@ -207,9 +313,13 @@ class WPNL_BgScan {
 			$s['finished'] = time();
 			$s['nomap']    = $s['found'] ? 0 : 1;
 			$s['seen']     = 0;
+			$finished      = true;
 		}
 		self::save( $s );
 		delete_transient( self::LOCK );
+		if ( ! empty( $finished ) && ! empty( $s['auto'] ) && WPNL_Settings::value( 'bg_monthly' ) ) {
+			self::mail_new();
+		}
 		return true;
 	}
 
@@ -238,11 +348,11 @@ class WPNL_BgScan {
 	 * @return array List of [link, found_on, hidden_by].
 	 */
 	public static function csv_rows() {
-		$rows  = array( array( 'link', 'found_on', 'hidden_by' ) );
+		$rows  = array( array( 'link', 'found_on', 'hidden_by', 'new' ) );
 		$rules = WPNL_Rules::instance();
 		foreach ( self::state()['links'] as $link => $from ) {
 			list( $hit, $why ) = $rules->explain( $link );
-			$rows[]            = array( rawurldecode( $link ), is_string( $from ) ? rawurldecode( $from ) : '', $hit ? $why : '' );
+			$rows[]            = array( rawurldecode( $link ), is_string( $from ) ? rawurldecode( $from ) : '', $hit ? $why : '', self::is_new( $link ) ? 'yes' : '' );
 		}
 		// A cell that starts with = + - @ is a formula in spreadsheet apps.
 		foreach ( $rows as &$row ) {

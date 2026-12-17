@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.6.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.7.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1198,3 +1198,89 @@ msgstr "%1$d صفحه بررسی شد، %2$d لینک قابل‌مشاهده پ
 #: includes/class-wpnl-admin.php
 msgid "Download links (CSV)"
 msgstr "دانلود لینک‌ها (CSV)"
+
+#: includes/class-wpnl-admin.php
+msgid "preset off"
+msgstr "قانون آماده خاموش است"
+
+#. translators: sections
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%d section followed"
+msgid_plural "%d sections followed"
+msgstr[0] "%d بخش دنبال می‌شود"
+
+#: includes/class-wpnl-admin.php
+msgid "nothing to follow yet"
+msgstr "فعلاً چیزی برای دنبال کردن نیست"
+
+#: includes/class-wpnl-admin.php
+msgid "no rules needed"
+msgstr "نیازی به قانون ندارد"
+
+#: includes/class-wpnl-admin.php
+msgid "The preset “Follow the noindex settings of the SEO plugin” is off, so links to its noindex sections stay visible. Switch it on under “Presets” above."
+msgstr "قانون آماده «هماهنگ با noindex افزونه سئو» خاموش است، پس لینک بخش‌های noindex آن هنوز برای گوگل پیداست. آن را در «قوانین آماده» بالای همین صفحه روشن کنید."
+
+#. translators: list of sections, e.g. "Product tags, Author archives"
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Links to these noindex sections are hidden: %s."
+msgstr "لینک این بخش‌های noindex پنهان می‌شود: %s."
+
+#. translators: SEO plugin name
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "No section with its own address is set to noindex in %s yet, so this preset hides nothing for now. Tags or author archives are the usual candidates."
+msgstr "هنوز در %s هیچ بخشی که آدرس جداگانه دارد noindex نشده، پس این قانون آماده فعلاً چیزی را پنهان نمی‌کند. معمولاً برچسب‌ها و صفحه نویسنده گزینه‌های مناسبی هستند."
+
+#. translators: SEO plugin name
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Open the noindex settings of %s"
+msgstr "باز کردن تنظیمات noindex در %s"
+
+#: includes/class-wpnl-admin.php
+msgid "Repeat every 30 days"
+msgstr "تکرار هر ۳۰ روز"
+
+#: includes/class-wpnl-admin.php
+msgid "Runs the background scan again 30 days after the last one and e-mails the links that are new and still visible to Google (to the report address above). Nothing new, no e-mail."
+msgstr "۳۰ روز بعد از آخرین اسکن، اسکن پس‌زمینه را دوباره اجرا می‌کند و لینک‌های تازه‌ای را که هنوز برای گوگل پیداست به نشانی گزارش (بالا) ایمیل می‌کند. اگر چیز تازه‌ای نباشد، ایمیلی فرستاده نمی‌شود."
+
+#. translators: date
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Next automatic scan: %s."
+msgstr "اسکن خودکار بعدی: %s."
+
+#. translators: links
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%d link is new since the previous scan."
+msgid_plural "%d links are new since the previous scan."
+msgstr[0] "%d لینک نسبت به اسکن قبلی تازه است."
+
+#: includes/class-wpnl-admin.php
+msgid "new"
+msgstr "تازه"
+
+#. translators: 1: scanned pages, 2: new links
+#: includes/class-wpnl-bgscan.php
+#, php-format
+msgid "The monthly background scan checked %1$d pages and found %2$d new links that Google can still see."
+msgstr "اسکن ماهانه پس‌زمینه %1$d صفحه را بررسی کرد و %2$d لینک تازه پیدا کرد که هنوز برای گوگل پیداست."
+
+#: includes/class-wpnl-bgscan.php
+msgid "You get this e-mail because “Repeat every 30 days” is on for the background scan in the WPNoinlink settings."
+msgstr "این ایمیل را دریافت می‌کنید چون گزینه «تکرار هر ۳۰ روز» برای اسکن پس‌زمینه در تنظیمات WPNoinlink روشن است."
+
+#. translators: site name
+#: includes/class-wpnl-bgscan.php
+#, php-format
+msgid "[%s] WPNoinlink: new links found by the background scan"
+msgstr "[%s] WPNoinlink: لینک‌های تازه در اسکن پس‌زمینه"
+
+#: includes/class-wpnl-seo.php
+msgid "Author archives"
+msgstr "صفحه نویسندگان"
