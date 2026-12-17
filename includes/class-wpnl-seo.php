@@ -25,47 +25,83 @@ class WPNL_SEO {
 		if ( ! did_action( 'init' ) ) {
 			return array(); // Taxonomies/post types are not registered yet; do not cache.
 		}
-
 		$rules = array();
+		foreach ( self::sections() as $section ) {
+			$rules = array_merge( $rules, $section['rules'] );
+		}
+		self::$cache = array_values( array_unique( apply_filters( 'wpnl_seo_rules', $rules ) ) );
+		return self::$cache;
+	}
+
+	/**
+	 * Sections the SEO plugins mark as noindex and that have their own URLs, so they can be
+	 * followed by rules (posts and pages have no URL prefix and are left out).
+	 *
+	 * @param string $plugin Only this plugin: 'yoast' or 'rankmath' ('' = both).
+	 * @return array List of [plugin, label, rules[]].
+	 */
+	public static function sections( $plugin = '' ) {
+		$out = array();
 
 		// Yoast SEO.
-		if ( defined( 'WPSEO_VERSION' ) ) {
+		if ( defined( 'WPSEO_VERSION' ) && in_array( $plugin, array( '', 'yoast' ), true ) ) {
 			$t = (array) get_option( 'wpseo_titles', array() );
 			foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tax ) {
 				if ( ! empty( $t[ 'noindex-tax-' . $tax->name ] ) ) {
-					$rules = array_merge( $rules, self::tax_rules( $tax ) );
+					$out[] = self::section( 'yoast', $tax->labels->name, self::tax_rules( $tax ) );
 				}
 			}
 			foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
 				if ( ! empty( $t[ 'noindex-' . $pt->name ] ) ) {
-					$rules = array_merge( $rules, self::post_type_rules( $pt ) );
+					$out[] = self::section( 'yoast', $pt->labels->name, self::post_type_rules( $pt ) );
 				}
 			}
 			if ( ! empty( $t['noindex-author-wpseo'] ) || ! empty( $t['disable-author'] ) ) {
-				$rules = array_merge( $rules, self::author_rules() );
+				$out[] = self::section( 'yoast', __( 'Author archives', 'wpnoinlink' ), self::author_rules() );
 			}
 		}
 
 		// Rank Math.
-		if ( class_exists( 'RankMath' ) ) {
+		if ( class_exists( 'RankMath' ) && in_array( $plugin, array( '', 'rankmath' ), true ) ) {
 			$t = (array) get_option( 'rank-math-options-titles', array() );
 			foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tax ) {
 				if ( self::rm_noindex( $t, 'tax_' . $tax->name ) ) {
-					$rules = array_merge( $rules, self::tax_rules( $tax ) );
+					$out[] = self::section( 'rankmath', $tax->labels->name, self::tax_rules( $tax ) );
 				}
 			}
 			foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
 				if ( self::rm_noindex( $t, 'pt_' . $pt->name ) ) {
-					$rules = array_merge( $rules, self::post_type_rules( $pt ) );
+					$out[] = self::section( 'rankmath', $pt->labels->name, self::post_type_rules( $pt ) );
 				}
 			}
 			if ( ( isset( $t['disable_author_archives'] ) && 'on' === $t['disable_author_archives'] ) || self::rm_noindex( $t, 'author' ) ) {
-				$rules = array_merge( $rules, self::author_rules() );
+				$out[] = self::section( 'rankmath', __( 'Author archives', 'wpnoinlink' ), self::author_rules() );
 			}
 		}
 
-		self::$cache = array_values( array_unique( apply_filters( 'wpnl_seo_rules', $rules ) ) );
-		return self::$cache;
+		return array_values( array_filter( $out ) );
+	}
+
+	/**
+	 * Settings page of an SEO plugin where sections are set to noindex.
+	 *
+	 * @param string $plugin 'yoast' or 'rankmath'.
+	 * @return string
+	 */
+	public static function settings_url( $plugin ) {
+		return 'rankmath' === $plugin ? admin_url( 'admin.php?page=rank-math-options-titles' ) : admin_url( 'admin.php?page=wpseo_page_settings' );
+	}
+
+	/**
+	 * One section, or null when it has no URL of its own.
+	 *
+	 * @param string   $plugin Plugin key.
+	 * @param string   $label  Section name.
+	 * @param string[] $rules  Rules.
+	 * @return array|null
+	 */
+	private static function section( $plugin, $label, array $rules ) {
+		return $rules ? array( 'plugin' => $plugin, 'label' => (string) $label, 'rules' => $rules ) : null;
 	}
 
 	/**

@@ -80,6 +80,14 @@ function esc_url( $u ) { return (string) $u; }
 function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); }
 function wp_list_pluck( $list, $field ) { return array_column( $list, $field ); }
 function wp_remote_head( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
+function get_taxonomies( $args = array(), $output = 'names' ) { return $GLOBALS['taxes'] ?? array(); }
+function get_post_types( $args = array(), $output = 'names' ) { return $GLOBALS['ptypes'] ?? array(); }
+function wp_mail( $to, $subject, $body, $headers = '' ) { $GLOBALS['mails'][] = compact( 'to', 'subject', 'body' ); return true; }
+function get_bloginfo( $k = '' ) { return 'Test shop'; }
+function wp_specialchars_decode( $s, $q = 0 ) { return $s; }
+function is_email( $e ) { return filter_var( $e, FILTER_VALIDATE_EMAIL ) ? $e : false; }
+function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
+if ( ! function_exists( 'is_rtl' ) ) { function is_rtl() { return false; } }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $f = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">'; if ( $echo ) { echo $f; } return $f; }
 
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
@@ -95,6 +103,7 @@ require WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require WPNL_DIR . 'includes/class-wpnl-cache.php';
 require WPNL_DIR . 'includes/class-wpnl-guard.php';
 require WPNL_DIR . 'includes/class-wpnl-robots.php';
+require WPNL_DIR . 'includes/class-wpnl-report.php';
 require WPNL_DIR . 'includes/class-wpnl-bgscan.php';
 require WPNL_DIR . 'includes/class-wpnl-health.php';
 require WPNL_DIR . 'includes/class-wpnl-dashboard.php';

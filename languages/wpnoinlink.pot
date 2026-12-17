@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.6.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.7.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1199,4 +1199,92 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Download links (CSV)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "preset off"
+msgstr ""
+
+#. translators: sections
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%d section followed"
+msgid_plural "%d sections followed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-wpnl-admin.php
+msgid "nothing to follow yet"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "no rules needed"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The preset “Follow the noindex settings of the SEO plugin” is off, so links to its noindex sections stay visible. Switch it on under “Presets” above."
+msgstr ""
+
+#. translators: list of sections, e.g. "Product tags, Author archives"
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Links to these noindex sections are hidden: %s."
+msgstr ""
+
+#. translators: SEO plugin name
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "No section with its own address is set to noindex in %s yet, so this preset hides nothing for now. Tags or author archives are the usual candidates."
+msgstr ""
+
+#. translators: SEO plugin name
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Open the noindex settings of %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Repeat every 30 days"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Runs the background scan again 30 days after the last one and e-mails the links that are new and still visible to Google (to the report address above). Nothing new, no e-mail."
+msgstr ""
+
+#. translators: date
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Next automatic scan: %s."
+msgstr ""
+
+#. translators: links
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%d link is new since the previous scan."
+msgid_plural "%d links are new since the previous scan."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-wpnl-admin.php
+msgid "new"
+msgstr ""
+
+#. translators: 1: scanned pages, 2: new links
+#: includes/class-wpnl-bgscan.php
+#, php-format
+msgid "The monthly background scan checked %1$d pages and found %2$d new links that Google can still see."
+msgstr ""
+
+#: includes/class-wpnl-bgscan.php
+msgid "You get this e-mail because “Repeat every 30 days” is on for the background scan in the WPNoinlink settings."
+msgstr ""
+
+#. translators: site name
+#: includes/class-wpnl-bgscan.php
+#, php-format
+msgid "[%s] WPNoinlink: new links found by the background scan"
+msgstr ""
+
+#: includes/class-wpnl-seo.php
+msgid "Author archives"
 msgstr ""

@@ -393,6 +393,7 @@ class WPNL_Admin {
 			} else {
 				/* translators: 1: scanned pages, 2: visible links, 3: suggested rules */
 				echo ' ' . esc_html( sprintf( __( '%1$d pages scanned, %2$d visible links found, %3$d rule suggestions.', 'wpnoinlink' ), $s['done'], count( $s['links'] ), $open ) );
+				self::new_count_text();
 			}
 			?>
 			</p>
@@ -927,6 +928,7 @@ class WPNL_Admin {
 			<?php $this->card_head( 'dashicons-search', __( 'Detected on your site', 'wpnoinlink' ), __( 'Theme and plugins that create filter, wishlist or compare links, or that affect WPNoinlink.', 'wpnoinlink' ) ); ?>
 			<ul class="wpnl-detect-list">
 				<?php foreach ( $items as $item ) : ?>
+					<?php $seo = WPNL_Detector::seo_status( $item ); ?>
 					<li>
 						<strong><?php echo esc_html( $item['name'] ); ?></strong>
 						<span class="wpnl-badge"><?php echo 'theme' === $item['type'] ? esc_html__( 'theme', 'wpnoinlink' ) : esc_html__( 'plugin', 'wpnoinlink' ); ?></span>
@@ -937,9 +939,35 @@ class WPNL_Admin {
 							<?php else : ?>
 								<span class="wpnl-badge ok"><?php esc_html_e( 'covered', 'wpnoinlink' ); ?></span>
 							<?php endif; ?>
+						<?php elseif ( $seo ) : ?>
+							<?php if ( ! $seo['on'] ) : ?>
+								<span class="wpnl-badge warn"><?php esc_html_e( 'preset off', 'wpnoinlink' ); ?></span>
+							<?php elseif ( $seo['sections'] ) : ?>
+								<span class="wpnl-badge ok"><?php echo esc_html( sprintf( /* translators: %d: sections */ _n( '%d section followed', '%d sections followed', count( $seo['sections'] ), 'wpnoinlink' ), count( $seo['sections'] ) ) ); ?></span>
+							<?php else : ?>
+								<span class="wpnl-badge"><?php esc_html_e( 'nothing to follow yet', 'wpnoinlink' ); ?></span>
+							<?php endif; ?>
+						<?php else : ?>
+							<span class="wpnl-badge"><?php esc_html_e( 'no rules needed', 'wpnoinlink' ); ?></span>
 						<?php endif; ?>
 						<?php if ( $item['tip'] ) : ?>
 							<p class="description"><?php echo esc_html( $item['tip'] ); ?></p>
+						<?php endif; ?>
+						<?php if ( $seo ) : ?>
+							<p class="description">
+								<?php
+								if ( ! $seo['on'] ) {
+									esc_html_e( 'The preset “Follow the noindex settings of the SEO plugin” is off, so links to its noindex sections stay visible. Switch it on under “Presets” above.', 'wpnoinlink' );
+								} elseif ( $seo['sections'] ) {
+									/* translators: %s: list of sections, e.g. "Product tags, Author archives" */
+									echo esc_html( sprintf( __( 'Links to these noindex sections are hidden: %s.', 'wpnoinlink' ), implode( 'rtl' === self::dir() ? '، ' : ', ', $seo['sections'] ) ) );
+								} else {
+									/* translators: %s: SEO plugin name */
+									echo esc_html( sprintf( __( 'No section with its own address is set to noindex in %s yet, so this preset hides nothing for now. Tags or author archives are the usual candidates.', 'wpnoinlink' ), $item['name'] ) );
+								}
+								?>
+								<a href="<?php echo esc_url( $seo['url'] ); ?>"><?php echo esc_html( sprintf( /* translators: %s: SEO plugin name */ __( 'Open the noindex settings of %s', 'wpnoinlink' ), $item['name'] ) ); ?></a>
+							</p>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
@@ -995,6 +1023,7 @@ class WPNL_Admin {
 			</p>
 			<div class="wpnl-switches">
 				<?php $this->checkbox( 'bg_scan', __( 'Background scan of the whole site', 'wpnoinlink' ), __( 'Checks every page of the XML sitemap for links that Google can still see: a few pages per hour in the background, or all at once with “Scan now” in the Tools tab.', 'wpnoinlink' ) ); ?>
+				<?php $this->checkbox( 'bg_monthly', __( 'Repeat every 30 days', 'wpnoinlink' ), __( 'Runs the background scan again 30 days after the last one and e-mails the links that are new and still visible to Google (to the report address above). Nothing new, no e-mail.', 'wpnoinlink' ) ); ?>
 			</div>
 			<p class="description"><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-bgscan' ) ); ?>"><?php esc_html_e( 'Open the background scan', 'wpnoinlink' ); ?></a></p>
 		</section>
@@ -1043,11 +1072,15 @@ class WPNL_Admin {
 					echo esc_html( sprintf( __( '%1$d of %2$d pages scanned, %3$d visible links found.', 'wpnoinlink' ), $s['done'], $s['total'], count( $s['links'] ) ) );
 					if ( 'done' === $s['status'] ) {
 						echo ' ' . esc_html__( 'Finished.', 'wpnoinlink' );
+						self::new_count_text();
 					} elseif ( $s['sitemaps'] ) {
 						echo ' ' . esc_html__( 'The total still grows while more sitemaps are read.', 'wpnoinlink' );
 					}
 					?>
 				</p>
+				<?php if ( WPNL_BgScan::next_auto() ) : ?>
+					<p class="description"><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Next automatic scan: %s.', 'wpnoinlink' ), wp_date( get_option( 'date_format' ), max( time(), WPNL_BgScan::next_auto() ) ) ) ); ?></p>
+				<?php endif; ?>
 				<?php if ( ! empty( $s['nomap'] ) ) : ?>
 					<p class="description"><?php esc_html_e( 'No XML sitemap was found (wp-sitemap.xml or sitemap_index.xml), so there was nothing to scan.', 'wpnoinlink' ); ?></p>
 				<?php endif; ?>
@@ -1080,6 +1113,34 @@ class WPNL_Admin {
 			</form>
 		</div>
 		<?php
+	}
+
+	/** Print " N links are new since the previous scan." when there are any. */
+	private static function new_count_text() {
+		$new = count( WPNL_BgScan::new_links() );
+		if ( $new ) {
+			/* translators: %d: links */
+			echo ' ' . esc_html( sprintf( _n( '%d link is new since the previous scan.', '%d links are new since the previous scan.', $new, 'wpnoinlink' ), $new ) );
+		}
+	}
+
+	/**
+	 * Links with the ones new since the previous scan first.
+	 *
+	 * @param string[] $links Links.
+	 * @return string[]
+	 */
+	private static function new_first( array $links ) {
+		$new = array();
+		$old = array();
+		foreach ( $links as $link ) {
+			if ( WPNL_BgScan::is_new( $link ) ) {
+				$new[] = $link;
+			} else {
+				$old[] = $link;
+			}
+		}
+		return array_merge( $new, $old );
 	}
 
 	/**
@@ -1322,8 +1383,8 @@ class WPNL_Admin {
 						<details>
 							<summary><?php esc_html_e( 'Show the links found', 'wpnoinlink' ); ?></summary>
 							<ul class="wpnl-ltr" style="max-height:260px;overflow:auto;margin-top:8px">
-								<?php foreach ( array_slice( $bg_links, 0, 100 ) as $bg_link ) : ?>
-									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?><?php $this->found_on( $bg_link ); ?></li>
+								<?php foreach ( array_slice( self::new_first( $bg_links ), 0, 100 ) as $bg_link ) : ?>
+									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?><?php echo WPNL_BgScan::is_new( $bg_link ) ? ' <span class="wpnl-badge warn">' . esc_html__( 'new', 'wpnoinlink' ) . '</span>' : ''; ?><?php $this->found_on( $bg_link ); ?></li>
 								<?php endforeach; ?>
 							</ul>
 							<p><a class="button" href="<?php echo esc_url( self::csv_url() ); ?>"><?php esc_html_e( 'Download links (CSV)', 'wpnoinlink' ); ?></a></p>

@@ -204,6 +204,29 @@ class WPNL_Detector {
 	}
 
 	/**
+	 * What the "SEO plugin noindex" preset does for a detected SEO plugin.
+	 *
+	 * @param array $item One item of detect().
+	 * @return array|null Null for other plugins, else [plugin, on, sections[], url].
+	 */
+	public static function seo_status( array $item ) {
+		$map = array(
+			'wordpress-seo'    => 'yoast',
+			'seo-by-rank-math' => 'rankmath',
+		);
+		if ( ! isset( $map[ $item['key'] ] ) || ! class_exists( 'WPNL_SEO' ) ) {
+			return null;
+		}
+		$plugin = $map[ $item['key'] ];
+		return array(
+			'plugin'   => $plugin,
+			'on'       => in_array( 'seo_noindex', (array) WPNL_Settings::value( 'presets' ), true ),
+			'sections' => wp_list_pluck( WPNL_SEO::sections( $plugin ), 'label' ),
+			'url'      => WPNL_SEO::settings_url( $plugin ),
+		);
+	}
+
+	/**
 	 * All rules suggested by the detection that are not active yet.
 	 *
 	 * @param array|null $detected Result of detect().

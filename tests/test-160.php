@@ -52,7 +52,7 @@ check( 'seen: scans from 1.5 do not nag', false === WPNL_BgScan::unseen() );
 WPNL_BgScan::start();
 WPNL_BgScan::tick( 5, 20 );
 $rows = WPNL_BgScan::csv_rows();
-check( 'csv: header', array( 'link', 'found_on', 'hidden_by' ) === $rows[0] );
+check( 'csv: header', array( 'link', 'found_on', 'hidden_by', 'new' ) === $rows[0] );
 $by = array();
 foreach ( array_slice( $rows, 1 ) as $row ) {
 	$by[ $row[0] ] = $row;
