@@ -1,0 +1,79 @@
+<?php
+/**
+ * Checks that need real WordPress (and WooCommerce): run by the test-only endpoint in
+ * mu-plugins/wpnl-integration.php. Each check is [name, passed, detail].
+ *
+ * @package WPNoinlink
+ */
+
+/**
+ * Save settings like the settings page does.
+ *
+ * @param array $changes Changes.
+ */
+function wpnl_it_set( array $changes ) {
+	update_option( WPNL_OPTION, array_merge( WPNL_Settings::get(), $changes ) );
+	WPNL_Settings::flush();
+	WPNL_Rules::reset();
+}
+
+/**
+ * Run one group of checks.
+ *
+ * @param string $group admin | bgscan.
+ * @return array
+ */
+function wpnl_it_run( $group ) {
+	$out = array();
+	$ok  = static function ( $name, $cond, $detail = '' ) use ( &$out ) {
+		$out[] = array( $name, (bool) $cond, $detail );
+	};
+
+	if ( 'admin' === $group ) {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		wp_set_current_user( 1 );
+		$ok( 'plugin active', defined( 'WPNL_VERSION' ) && class_exists( 'WPNL_Health' ) && class_exists( 'WPNL_Dashboard' ), defined( 'WPNL_VERSION' ) ? WPNL_VERSION : '' );
+		$ok( 'woocommerce active', class_exists( 'WooCommerce' ) );
+		$ok( 'shop rule hides sorting', WPNL_Rules::instance()->matches( home_url( '/shop/?orderby=price' ) ) );
+		$ok( 'normal page stays visible', ! WPNL_Rules::instance()->matches( home_url( '/sample-page/' ) ) );
+
+		// Site Health, with the tests registered through the real filter.
+		$tests = apply_filters( 'site_status_tests', array( 'direct' => array(), 'async' => array() ) );
+		$ok( 'site health tests registered', isset( $tests['direct']['wpnl_status'], $tests['direct']['wpnl_detector'] ) );
+		$ok( 'site health: active is good', 'good' === WPNL_Health::status_test()['status'] );
+		wpnl_it_set( array( 'enabled' => 0 ) );
+		$ok( 'site health: off is reported', 'recommended' === WPNL_Health::status_test()['status'] );
+		wpnl_it_set( array( 'enabled' => 1, 'dry_run' => 1 ) );
+		update_option( WPNL_Stats::DRY, array( 'since' => time() - 30 * DAY_IN_SECONDS ) );
+		$ok( 'site health: old dry run is reported', 'recommended' === WPNL_Health::status_test()['status'] );
+		wpnl_it_set( array( 'dry_run' => 0 ) );
+		$ok( 'site health: detector check runs', in_array( WPNL_Health::detector_test()['status'], array( 'good', 'recommended' ), true ) );
+
+		// Dashboard widget.
+		require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+		set_current_screen( 'dashboard' );
+		do_action( 'wp_dashboard_setup' );
+		global $wp_meta_boxes;
+		$ok( 'dashboard widget added', isset( $wp_meta_boxes['dashboard']['normal']['core']['wpnl_dashboard'] ) );
+		ob_start();
+		WPNL_Dashboard::render();
+		$html = ob_get_clean();
+		$ok( 'dashboard widget renders', false !== strpos( $html, 'page=wpnoinlink&amp;tab=crawl' ) || false !== strpos( $html, 'page=wpnoinlink&#038;tab=crawl' ), substr( wp_strip_all_tags( $html ), 0, 120 ) );
+	}
+
+	if ( 'bgscan' === $group ) {
+		// The whole scan, through real HTTP requests to this site.
+		WPNL_BgScan::reset();
+		WPNL_BgScan::start();
+		for ( $i = 0; $i < 40 && 'running' === WPNL_BgScan::state()['status']; $i++ ) {
+			WPNL_BgScan::tick( 10, 60, true );
+		}
+		$s = WPNL_BgScan::state();
+		$ok( 'bgscan finished', 'done' === $s['status'], $s['status'] . ' ' . $s['done'] . '/' . $s['total'] );
+		$ok( 'bgscan read the sitemap', $s['total'] > 0 && ! $s['nomap'], 'total ' . $s['total'] );
+		$ok( 'bgscan has no failed pages', 0 === (int) $s['failed'], 'failed ' . $s['failed'] );
+		$ok( 'bgscan keeps the source page', '' !== WPNL_BgScan::source( (string) array_key_first( $s['links'] ) ), (string) array_key_first( $s['links'] ) );
+		$ok( 'bgscan sitemap check', 'good' === WPNL_Health::sitemap_test()['status'] );
+	}
+	return $out;
+}
