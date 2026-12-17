@@ -939,6 +939,24 @@ class WPNL_Admin {
 		<?php
 	}
 
+	/**
+	 * "Found on" line under a link of the background scan: the page that contains it.
+	 *
+	 * @param string $link Link found by the scan.
+	 */
+	private function found_on( $link ) {
+		$from = WPNL_BgScan::source( $link );
+		if ( '' === $from ) {
+			return;
+		}
+		printf(
+			'<br><small class="wpnl-found-on" dir="auto">%1$s <a href="%2$s" target="_blank" rel="noopener" dir="ltr">%3$s</a></small>',
+			esc_html__( 'Found on:', 'wpnoinlink' ),
+			esc_url( $from ),
+			esc_html( rawurldecode( (string) wp_parse_url( $from, PHP_URL_PATH ) ) )
+		);
+	}
+
 	/** Background scan card (Tools tab). */
 	private function render_bgscan() {
 		$s   = WPNL_BgScan::state();
@@ -1232,7 +1250,7 @@ class WPNL_Admin {
 							<summary><?php esc_html_e( 'Show the links found', 'wpnoinlink' ); ?></summary>
 							<ul class="wpnl-ltr" style="max-height:260px;overflow:auto;margin-top:8px">
 								<?php foreach ( array_slice( $bg_links, 0, 100 ) as $bg_link ) : ?>
-									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?></li>
+									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?><?php $this->found_on( $bg_link ); ?></li>
 								<?php endforeach; ?>
 							</ul>
 						</details>
@@ -1264,7 +1282,7 @@ class WPNL_Admin {
 											<span class="wpnl-badge"><?php echo esc_html( sprintf( '%d / %d', $item['covered'], $item['count'] ) ); ?></span>
 										<?php endif; ?>
 									</td>
-									<td class="wpnl-ltr" style="max-width:420px;overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $item['sample'] ) ); ?></td>
+									<td class="wpnl-ltr" style="max-width:420px;overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $item['sample'] ) ); ?><?php if ( $bg ) { $this->found_on( $item['sample'] ); } ?></td>
 								</tr>
 							<?php endforeach; ?>
 							</tbody>

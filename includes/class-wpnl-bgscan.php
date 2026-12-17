@@ -127,9 +127,11 @@ class WPNL_BgScan {
 	 *
 	 * @param int|null   $batch  Pages to scan (default 5, filter wpnl_bgscan_batch).
 	 * @param float|null $budget Seconds to spend (default 20, filter wpnl_bgscan_budget).
+	 * @param bool       $force  Run even when the setting is off (WP-CLI).
+	 * @return bool False when another step holds the lock.
 	 */
-	public static function tick( $batch = null, $budget = null ) {
-		if ( ! WPNL_Settings::value( 'bg_scan' ) ) {
+	public static function tick( $batch = null, $budget = null, $force = false ) {
+		if ( ! $force && ! WPNL_Settings::value( 'bg_scan' ) ) {
 			return;
 		}
 		$s = self::state();
@@ -138,7 +140,7 @@ class WPNL_BgScan {
 		}
 		// One step at a time (WP-Cron and the "Scan now" button may overlap).
 		if ( get_transient( self::LOCK ) ) {
-			return;
+			return false;
 		}
 		set_transient( self::LOCK, 1, 90 );
 		if ( ! class_exists( 'WPNL_Analyzer' ) ) {
@@ -191,7 +193,9 @@ class WPNL_BgScan {
 					if ( count( $s['links'] ) >= 3000 ) {
 						break;
 					}
-					$s['links'][ $link ] = 1;
+					if ( ! isset( $s['links'][ $link ] ) ) {
+						$s['links'][ $link ] = $url; // The first page the link was found on.
+					}
 				}
 			}
 			self::save( $s );
@@ -204,6 +208,18 @@ class WPNL_BgScan {
 		}
 		self::save( $s );
 		delete_transient( self::LOCK );
+		return true;
+	}
+
+	/**
+	 * Page of the site where a link was first found (empty for scans made before 1.5.0).
+	 *
+	 * @param string $link Link found by the scan.
+	 * @return string
+	 */
+	public static function source( $link ) {
+		$from = self::state()['links'][ $link ] ?? '';
+		return is_string( $from ) ? $from : '';
 	}
 
 	/**

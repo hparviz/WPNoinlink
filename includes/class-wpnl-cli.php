@@ -308,6 +308,78 @@ class WPNL_CLI {
 	}
 
 	/**
+	 * Scan every page of the XML sitemap now and print the rule suggestions (the same scan
+	 * as the background scan in the Tools tab, without the time limits of the browser).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--restart]
+	 * : Start over even when a scan is running or finished.
+	 *
+	 * [--batch=<pages>]
+	 * : Pages per step.
+	 * ---
+	 * default: 20
+	 * ---
+	 *
+	 * [--format=<format>]
+	 * : Format of the suggestions: table, csv, json or yaml.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wpnl bgscan
+	 *     wp wpnl bgscan --restart --format=csv > suggestions.csv
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function bgscan( $args, $assoc_args ) {
+		$s = WPNL_BgScan::state();
+		if ( ! empty( $assoc_args['restart'] ) || ( 'running' !== $s['status'] && ( 'done' !== $s['status'] || ! $s['links'] ) ) ) {
+			WPNL_BgScan::reset();
+			WPNL_BgScan::start();
+		}
+		$batch = max( 1, (int) ( $assoc_args['batch'] ?? 20 ) );
+		$waits = 0;
+		while ( 'running' === WPNL_BgScan::state()['status'] ) {
+			if ( false === WPNL_BgScan::tick( $batch, 120, true ) ) {
+				if ( ++$waits > 30 ) {
+					WP_CLI::error( 'Another scan step is still running. Try again in a few minutes.' );
+				}
+				sleep( 5 );
+				continue;
+			}
+			$waits = 0;
+			$s     = WPNL_BgScan::state();
+			WP_CLI::log( sprintf( 'Scanned %d / %d pages, %d links found.', $s['done'], $s['total'], count( $s['links'] ) ) );
+		}
+		$s = WPNL_BgScan::state();
+		if ( $s['nomap'] ) {
+			WP_CLI::error( 'No XML sitemap found (wp-sitemap.xml or sitemap_index.xml).' );
+		}
+		$result = WPNL_BgScan::suggestions();
+		if ( ! $result || ! $result['items'] ) {
+			WP_CLI::success( sprintf( 'Scanned %d pages: nothing to add.', $s['done'] ) );
+			return;
+		}
+		$rows = array();
+		foreach ( $result['items'] as $item ) {
+			$rows[] = array(
+				'rule'     => $item['rule'],
+				'urls'     => $item['count'],
+				'covered'  => $item['covered'],
+				'example'  => $item['sample'],
+				'found_on' => WPNL_BgScan::source( $item['sample'] ),
+			);
+		}
+		WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $rows, array( 'rule', 'urls', 'covered', 'example', 'found_on' ) );
+		WP_CLI::success( sprintf( 'Scanned %d pages (%d failed). Add the rules you want in the Tools tab of WPNoinlink.', $s['done'], $s['failed'] ) );
+	}
+
+	/**
 	 * Send the weekly report now.
 	 *
 	 * @param array $args       Positional arguments.

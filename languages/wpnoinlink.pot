@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.6\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.5.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1073,4 +1073,116 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Scan again"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Open the WPNoinlink settings"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink link conversion is switched off"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Filter, sorting, cart and login links are visible to Google again. Switch link conversion on when you have finished testing."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink dry run has been on for a long time"
+msgstr ""
+
+#. translators: days
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "The dry run started %d days ago. It only counts links and hides nothing from Google. Check the numbers and switch the dry run off."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink is hiding filter and action links"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Link conversion is on."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink has suggested rules that are not active"
+msgstr ""
+
+#. translators: names of themes or plugins
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "These make filter, wishlist or compare links that are still visible to Google: %s. Add the suggested rules in the “Detected on your site” card."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink covers the detected theme and plugins"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "All rules suggested for your theme and plugins are active."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink could not read robots.txt"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Nothing to check: the site has no readable robots.txt."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt blocks pages that WPNoinlink hides"
+msgstr ""
+
+#. translators: rules
+#: includes/class-wpnl-health.php
+#, php-format
+msgid "Google cannot open these pages, so it never sees their noindex and may keep them in the index: %s. Remove the matching Disallow lines from robots.txt."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt works with WPNoinlink"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "robots.txt does not block the pages whose links are hidden."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink background scan finds no XML sitemap"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Neither wp-sitemap.xml nor sitemap_index.xml answers, so the background scan has no pages to check. Turn on the sitemap of WordPress or of your SEO plugin."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink background scan can read the XML sitemap"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The sitemap answers, so the background scan can check every page."
+msgstr ""
+
+#. translators: 1: hidden links, 2: links on the home page
+#: includes/class-wpnl-dashboard.php
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#: includes/class-wpnl-dashboard.php
+msgid "Hidden links on the home page"
+msgstr ""
+
+#: includes/class-wpnl-dashboard.php
+msgid "Hidden-URL hits per day since the start"
+msgstr ""
+
+#: includes/class-wpnl-dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Found on:"
 msgstr ""
