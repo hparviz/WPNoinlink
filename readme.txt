@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,12 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.6.0 =
+* Site Health: when rules suggested for your theme or plugins are not active, add them with one click right there.
+* Download the links found by the background scan as CSV: each link, the page it was found on and the rule that hides it (if any). Opens in Excel and Google Sheets, Persian addresses included.
+* Notice on the other admin screens when the background scan has finished, with the number of suggestions and a link to them.
+* Integration tests on real WordPress + WooCommerce run on every change.
+
 = 1.5.0 =
 * The background scan shows the page each link was found on, so you can see where it comes from (a filter widget, a menu, a page).
 * New checks in Tools → Site Health: link conversion off, a dry run left on for 14 days, suggested rules for your theme or plugins not active, robots.txt blocking hidden pages, and no XML sitemap for the background scan.

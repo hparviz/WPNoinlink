@@ -32,6 +32,8 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
 		add_action( 'admin_post_wpnl_bgscan', array( $this, 'handle_bgscan' ) );
 		add_action( 'admin_post_wpnl_check_updates', array( $this, 'handle_check_updates' ) );
+		add_action( 'admin_post_wpnl_bgscan_csv', array( $this, 'handle_bgscan_csv' ) );
+		add_action( 'admin_post_wpnl_bgscan_seen', array( $this, 'handle_bgscan_seen' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'wp_ajax_wpnl_bgscan_step', array( $this, 'ajax_bgscan_step' ) );
@@ -40,6 +42,7 @@ class WPNL_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_bar_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'admin_notices', array( $this, 'welcome_notice' ) );
+		add_action( 'admin_notices', array( $this, 'bgscan_notice' ) );
 	}
 
 	/** Menu item. */
@@ -340,6 +343,65 @@ class WPNL_Admin {
 		WPNL_BgScan::sync( true );
 		WPNL_BgScan::tick( 2 ); // Read the sitemap and the first pages right away.
 		$this->back( 'tools', 'bgscan_started', '#wpnl-bgscan' );
+	}
+
+	/** Download the links of the background scan as CSV. */
+	public function handle_bgscan_csv() {
+		$this->guard( 'wpnl_bgscan_csv' );
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename=wpnoinlink-scan-' . gmdate( 'Y-m-d' ) . '.csv' );
+		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming the download.
+		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark so spreadsheet apps show Persian URLs.
+		foreach ( WPNL_BgScan::csv_rows() as $row ) {
+			fputcsv( $out, $row, ',', '"', '\\' );
+		}
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- streaming the download.
+		exit;
+	}
+
+	/** Hide the "background scan finished" notice. */
+	public function handle_bgscan_seen() {
+		$this->guard( 'wpnl_bgscan_seen' );
+		WPNL_BgScan::mark_seen();
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+
+	/** Notice on other admin screens when the background scan has finished. */
+	public function bgscan_notice() {
+		if ( ! current_user_can( 'manage_options' ) || ! WPNL_BgScan::unseen() ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && 'settings_page_wpnoinlink' === $screen->id ) {
+			return;
+		}
+		$s       = WPNL_BgScan::state();
+		$result  = WPNL_BgScan::suggestions();
+		$open    = 0;
+		foreach ( $result ? $result['items'] : array() as $item ) {
+			$open += $item['covered'] < $item['count'] ? 1 : 0;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=wpnl_bgscan_seen' ), 'wpnl_bgscan_seen' );
+		?>
+		<div class="notice notice-info" dir="<?php echo esc_attr( self::dir() ); ?>">
+			<p><strong><?php esc_html_e( 'WPNoinlink: the background scan has finished.', 'wpnoinlink' ); ?></strong>
+			<?php
+			if ( ! empty( $s['nomap'] ) ) {
+				echo ' ' . esc_html__( 'No XML sitemap was found (wp-sitemap.xml or sitemap_index.xml), so there was nothing to scan.', 'wpnoinlink' );
+			} else {
+				/* translators: 1: scanned pages, 2: visible links, 3: suggested rules */
+				echo ' ' . esc_html( sprintf( __( '%1$d pages scanned, %2$d visible links found, %3$d rule suggestions.', 'wpnoinlink' ), $s['done'], count( $s['links'] ), $open ) );
+			}
+			?>
+			</p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ) ); ?>"><?php esc_html_e( 'Show rule suggestions', 'wpnoinlink' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'Dismiss', 'wpnoinlink' ); ?></a>
+			</p>
+		</div>
+		<?php
 	}
 
 	/** Hide the welcome notice. */
@@ -959,6 +1021,7 @@ class WPNL_Admin {
 
 	/** Background scan card (Tools tab). */
 	private function render_bgscan() {
+		WPNL_BgScan::mark_seen();
 		$s   = WPNL_BgScan::state();
 		$on  = (bool) WPNL_Settings::value( 'bg_scan' );
 		$pct = $s['total'] ? min( 100, (int) round( 100 * $s['done'] / $s['total'] ) ) : 0;
@@ -1011,11 +1074,21 @@ class WPNL_Admin {
 					<?php submit_button( __( 'Stop and clear', 'wpnoinlink' ), 'delete', 'wpnl_reset', false ); ?>
 					<?php if ( $s['links'] ) : ?>
 						<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ) ); ?>"><?php esc_html_e( 'Show rule suggestions', 'wpnoinlink' ); ?></a>
+						<a class="button" href="<?php echo esc_url( self::csv_url() ); ?>"><?php esc_html_e( 'Download links (CSV)', 'wpnoinlink' ); ?></a>
 					<?php endif; ?>
 				<?php endif; ?>
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Download link for the CSV of the background scan.
+	 *
+	 * @return string
+	 */
+	private static function csv_url() {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=wpnl_bgscan_csv' ), 'wpnl_bgscan_csv' );
 	}
 
 	/** Live preview card (filled by admin.js). */
@@ -1253,6 +1326,7 @@ class WPNL_Admin {
 									<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $bg_link ) ); ?><?php $this->found_on( $bg_link ); ?></li>
 								<?php endforeach; ?>
 							</ul>
+							<p><a class="button" href="<?php echo esc_url( self::csv_url() ); ?>"><?php esc_html_e( 'Download links (CSV)', 'wpnoinlink' ); ?></a></p>
 						</details>
 					<?php else : ?>
 						<p><?php esc_html_e( 'No suggestions.', 'wpnoinlink' ); ?></p>
@@ -1288,7 +1362,12 @@ class WPNL_Admin {
 							</tbody>
 						</table>
 						<p class="description"><?php esc_html_e( 'Before adding, make sure none of these patterns matches important SEO pages (categories, products, posts). “Whole section” items are not selected by default.', 'wpnoinlink' ); ?></p>
-						<?php submit_button( __( 'Add selected rules', 'wpnoinlink' ) ); ?>
+						<p class="submit">
+							<?php submit_button( __( 'Add selected rules', 'wpnoinlink' ), 'primary', 'submit', false ); ?>
+							<?php if ( $bg ) : ?>
+								<a class="button" href="<?php echo esc_url( self::csv_url() ); ?>"><?php esc_html_e( 'Download links (CSV)', 'wpnoinlink' ); ?></a>
+							<?php endif; ?>
+						</p>
 					</form>
 				<?php endif; ?>
 			</div>

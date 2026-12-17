@@ -74,6 +74,11 @@ function wpnl_it_run( $group ) {
 		$ok( 'bgscan has no failed pages', 0 === (int) $s['failed'], 'failed ' . $s['failed'] );
 		$ok( 'bgscan keeps the source page', '' !== WPNL_BgScan::source( (string) array_key_first( $s['links'] ) ), (string) array_key_first( $s['links'] ) );
 		$ok( 'bgscan sitemap check', 'good' === WPNL_Health::sitemap_test()['status'] );
+		$ok( 'bgscan finished notice waits', WPNL_BgScan::unseen() );
+		$rows = WPNL_BgScan::csv_rows();
+		$ok( 'bgscan csv has every link', count( $rows ) === count( $s['links'] ) + 1, (string) count( $rows ) );
+		WPNL_BgScan::mark_seen();
+		$ok( 'bgscan notice dismissed', ! WPNL_BgScan::unseen() );
 	}
 	return $out;
 }
