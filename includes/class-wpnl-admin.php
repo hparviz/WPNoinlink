@@ -241,11 +241,12 @@ class WPNL_Admin {
 	/**
 	 * Redirect back to a tab with a message key.
 	 *
-	 * @param string $tab Tab.
-	 * @param string $msg Message key.
+	 * @param string $tab    Tab.
+	 * @param string $msg    Message key.
+	 * @param string $anchor Optional #fragment to scroll to.
 	 */
-	private function back( $tab, $msg ) {
-		wp_safe_redirect( add_query_arg( array( 'page' => 'wpnoinlink', 'tab' => $tab, 'wpnl_msg' => $msg ), admin_url( 'options-general.php' ) ) );
+	private function back( $tab, $msg, $anchor = '' ) {
+		wp_safe_redirect( add_query_arg( array( 'page' => 'wpnoinlink', 'tab' => $tab, 'wpnl_msg' => $msg ), admin_url( 'options-general.php' ) ) . $anchor );
 		exit;
 	}
 
@@ -338,7 +339,7 @@ class WPNL_Admin {
 		WPNL_BgScan::start();
 		WPNL_BgScan::sync( true );
 		WPNL_BgScan::tick( 2 ); // Read the sitemap and the first pages right away.
-		$this->back( 'tools', 'bgscan_started' );
+		$this->back( 'tools', 'bgscan_started', '#wpnl-bgscan' );
 	}
 
 	/** Hide the welcome notice. */
@@ -620,7 +621,7 @@ class WPNL_Admin {
 			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ( WPNL_Settings::value( 'auto_purge' ) ? '' : ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ) ),
 			'report_sent'   => array( 'success', __( 'The report was sent.', 'wpnoinlink' ) . ' ' . WPNL_Report::recipient() ),
 			'report_failed' => array( 'error', __( 'The e-mail could not be sent. Check the e-mail settings of the site (for example with an SMTP plugin).', 'wpnoinlink' ) ),
-			'bgscan_started' => array( 'success', __( 'Background scan started. A few pages are scanned every hour; come back later for the suggestions.', 'wpnoinlink' ) ),
+			'bgscan_started' => array( 'success', __( 'Background scan started. It runs right away while this page stays open; if you close it, the scan carries on a few pages every hour.', 'wpnoinlink' ) ),
 			'bgscan_reset'  => array( 'success', __( 'Background scan stopped and cleared.', 'wpnoinlink' ) ),
 			'update_found'  => array( 'success', __( 'A new version is available. Update it on the Plugins page.', 'wpnoinlink' ) ),
 			'update_none'   => array( 'success', __( 'You have the latest version.', 'wpnoinlink' ) ),
@@ -931,8 +932,9 @@ class WPNL_Admin {
 				<button type="submit" form="wpnl-report-form" class="button"><?php esc_html_e( 'Send a test report now', 'wpnoinlink' ); ?></button>
 			</p>
 			<div class="wpnl-switches">
-				<?php $this->checkbox( 'bg_scan', __( 'Background scan of the whole site', 'wpnoinlink' ), __( 'Reads the XML sitemap and scans 5 pages per hour for links that are still visible to Google. Start it from the Tools tab.', 'wpnoinlink' ) ); ?>
+				<?php $this->checkbox( 'bg_scan', __( 'Background scan of the whole site', 'wpnoinlink' ), __( 'Checks every page of the XML sitemap for links that Google can still see: a few pages per hour in the background, or all at once with “Scan now” in the Tools tab.', 'wpnoinlink' ) ); ?>
 			</div>
+			<p class="description"><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-bgscan' ) ); ?>"><?php esc_html_e( 'Open the background scan', 'wpnoinlink' ); ?></a></p>
 		</section>
 		<?php
 	}
@@ -943,7 +945,7 @@ class WPNL_Admin {
 		$on  = (bool) WPNL_Settings::value( 'bg_scan' );
 		$pct = $s['total'] ? min( 100, (int) round( 100 * $s['done'] / $s['total'] ) ) : 0;
 		?>
-		<div class="card wpnl-bgscan">
+		<div class="card wpnl-bgscan" id="wpnl-bgscan">
 			<h2 class="title"><?php esc_html_e( 'Background scan of the whole site', 'wpnoinlink' ); ?></h2>
 			<p><?php esc_html_e( 'Scans every page of the XML sitemap, a few pages per hour, so the server is not loaded. Useful for large shops where the quick scan above sees only a few pages.', 'wpnoinlink' ); ?></p>
 			<?php if ( $on && 'running' === $s['status'] ) : ?>
@@ -974,7 +976,16 @@ class WPNL_Admin {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'wpnl_bgscan' ); ?>
 				<input type="hidden" name="action" value="wpnl_bgscan">
-				<?php submit_button( 'idle' === $s['status'] ? __( 'Start background scan', 'wpnoinlink' ) : __( 'Restart', 'wpnoinlink' ), 'secondary', 'wpnl_start', false, $on ? array() : array( 'disabled' => 'disabled' ) ); ?>
+				<?php
+				if ( 'idle' === $s['status'] ) {
+					$start_label = __( 'Start background scan', 'wpnoinlink' );
+				} elseif ( 'done' === $s['status'] ) {
+					$start_label = __( 'Scan again', 'wpnoinlink' );
+				} else {
+					$start_label = __( 'Restart', 'wpnoinlink' );
+				}
+				submit_button( $start_label, 'secondary', 'wpnl_start', false, $on ? array() : array( 'disabled' => 'disabled' ) );
+				?>
 				<?php if ( $on && 'running' === $s['status'] ) : ?>
 					<button type="button" class="button button-primary" id="wpnl-bg-now"><?php esc_html_e( 'Scan now', 'wpnoinlink' ); ?></button>
 				<?php endif; ?>

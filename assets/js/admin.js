@@ -297,5 +297,10 @@
 			status.textContent = cfg.i18n.bg_running;
 			step();
 		});
+
+		// Started or restarted a moment ago: run it right away.
+		if (/[?&]wpnl_msg=bgscan_started\b/.test(window.location.search)) {
+			btn.click();
+		}
 	})();
 })();

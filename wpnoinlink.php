@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.4.5
+ * Version:           1.4.6
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.4.5' );
+define( 'WPNL_VERSION', '1.4.6' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ define( 'WPNL_OPTION', 'wpnl_settings' );
 define( 'WPNL_GITHUB_REPO', 'hparviz/WPNoinlink' );
 
 require_once WPNL_DIR . 'includes/class-wpnl-settings.php';
+require_once WPNL_DIR . 'includes/class-wpnl-i18n.php';
 require_once WPNL_DIR . 'includes/class-wpnl-seo.php';
 require_once WPNL_DIR . 'includes/class-wpnl-rules.php';
 require_once WPNL_DIR . 'includes/class-wpnl-converter.php';
@@ -81,62 +82,7 @@ add_action(
 	}
 );
 
-/**
- * Interface language chosen in the settings ('' = same as WordPress).
- *
- * @return string
- */
-function wpnl_ui_language() {
-	$s = get_option( WPNL_OPTION, array() );
-	return is_array( $s ) && in_array( $s['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $s['ui_language'] : '';
-}
-
-// English is built in: when it is chosen, no translation file of the plugin may load (also not just-in-time).
-add_filter(
-	'override_load_textdomain',
-	static function ( $override, $domain ) {
-		return 'wpnoinlink' === $domain && 'en_US' === wpnl_ui_language() ? true : $override;
-	},
-	10,
-	2
-);
-
-add_action(
-	'init',
-	static function () {
-		$lang = wpnl_ui_language();
-		if ( 'en_US' === $lang ) {
-			unload_textdomain( 'wpnoinlink' );
-		} elseif ( 'fa_IR' === $lang ) {
-			unload_textdomain( 'wpnoinlink', true );
-			// No locale argument: since WordPress 6.5 translations are looked up for the
-			// current locale only, so on an English site the file must be loaded as en_US.
-			load_textdomain( 'wpnoinlink', WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo' );
-		} else {
-			// Same as WordPress: use the bundled file for the user's language when there is one,
-			// otherwise WordPress loads translations from translate.wordpress.org by itself.
-			$mo = WPNL_DIR . 'languages/wpnoinlink-' . determine_locale() . '.mo';
-			if ( is_readable( $mo ) ) {
-				load_textdomain( 'wpnoinlink', $mo );
-			}
-		}
-	},
-	1
-);
-
-// Block-editor strings follow the same choice.
-add_filter(
-	'load_script_translation_file',
-	static function ( $file, $handle, $domain ) {
-		$lang = wpnl_ui_language();
-		if ( 'wpnoinlink' !== $domain || '' === $lang || ! is_string( $file ) ) {
-			return $file;
-		}
-		return 'en_US' === $lang ? false : preg_replace( '~wpnoinlink-[a-zA-Z_]+-~', 'wpnoinlink-' . $lang . '-', $file );
-	},
-	10,
-	3
-);
+WPNL_I18n::init();
 
 /**
  * After the settings change: purge page caches and (un)schedule the cron jobs.

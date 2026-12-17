@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.5\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.4.6\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -114,8 +114,8 @@ msgid "The e-mail could not be sent. Check the e-mail settings of the site (for 
 msgstr "ایمیل ارسال نشد. تنظیمات ایمیل سایت را بررسی کنید (مثلاً با یک افزونه SMTP)."
 
 #: includes/class-wpnl-admin.php:485
-msgid "Background scan started. A few pages are scanned every hour; come back later for the suggestions."
-msgstr "اسکن پس‌زمینه شروع شد. هر ساعت چند صفحه اسکن می‌شود؛ بعداً برای دیدن پیشنهادها برگردید."
+msgid "Background scan started. It runs right away while this page stays open; if you close it, the scan carries on a few pages every hour."
+msgstr "اسکن پس‌زمینه شروع شد. تا وقتی این صفحه باز است بلافاصله اجرا می‌شود؛ اگر صفحه را ببندید، ساعتی چند صفحه ادامه می‌دهد."
 
 #: includes/class-wpnl-admin.php:486
 msgid "Background scan stopped and cleared."
@@ -452,8 +452,8 @@ msgid "Background scan of the whole site"
 msgstr "اسکن پس‌زمینه کل سایت"
 
 #: includes/class-wpnl-admin.php:796
-msgid "Reads the XML sitemap and scans 5 pages per hour for links that are still visible to Google. Start it from the Tools tab."
-msgstr "نقشه سایت XML را می‌خواند و ساعتی ۵ صفحه را برای لینک‌هایی که هنوز برای گوگل پیداست اسکن می‌کند. شروع از تب ابزارها."
+msgid "Checks every page of the XML sitemap for links that Google can still see: a few pages per hour in the background, or all at once with “Scan now” in the Tools tab."
+msgstr "همه صفحه‌های نقشه سایت XML را برای لینک‌هایی که گوگل هنوز می‌بیند بررسی می‌کند؛ ساعتی چند صفحه در پس‌زمینه، یا همه با هم با دکمه «اسکن همین حالا» در تب ابزارها."
 
 #: includes/class-wpnl-admin.php:810
 msgid "Scans every page of the XML sitemap, a few pages per hour, so the server is not loaded. Useful for large shops where the quick scan above sees only a few pages."
@@ -1064,3 +1064,11 @@ msgstr "هیچ‌کدام از لینک‌های قابل‌مشاهده لین�
 #: includes/class-wpnl-admin.php
 msgid "Show the links found"
 msgstr "نمایش لینک‌های پیدا شده"
+
+#: includes/class-wpnl-admin.php
+msgid "Open the background scan"
+msgstr "رفتن به اسکن پس‌زمینه"
+
+#: includes/class-wpnl-admin.php
+msgid "Scan again"
+msgstr "اسکن دوباره"

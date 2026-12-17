@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.4.5\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.4.6\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -114,7 +114,7 @@ msgid "The e-mail could not be sent. Check the e-mail settings of the site (for 
 msgstr ""
 
 #: includes/class-wpnl-admin.php:485
-msgid "Background scan started. A few pages are scanned every hour; come back later for the suggestions."
+msgid "Background scan started. It runs right away while this page stays open; if you close it, the scan carries on a few pages every hour."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:486
@@ -452,7 +452,7 @@ msgid "Background scan of the whole site"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:796
-msgid "Reads the XML sitemap and scans 5 pages per hour for links that are still visible to Google. Start it from the Tools tab."
+msgid "Checks every page of the XML sitemap for links that Google can still see: a few pages per hour in the background, or all at once with “Scan now” in the Tools tab."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:810
@@ -1065,4 +1065,12 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Show the links found"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Open the background scan"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Scan again"
 msgstr ""

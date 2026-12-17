@@ -53,9 +53,29 @@ function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return 
 function get_current_user_id() { return 1; }
 function has_action( $t ) { return ! empty( $GLOBALS['actions'][ $t ] ); }
 function do_action( $t, ...$a ) { $GLOBALS['fired'][] = $t; }
-function is_wp_error( $v ) { return false; }
+class WP_Error {
+	public $code;
+	public function __construct( $code = '', $message = '' ) { $this->code = $code; }
+	public function get_error_message() { return (string) $this->code; }
+}
+function is_wp_error( $v ) { return $v instanceof WP_Error; }
+
+// HTTP: tests set $GLOBALS['http'] to a callable( $url ) returning array( code, body ) or a WP_Error.
+function wp_remote_get( $url, $args = array() ) {
+	$GLOBALS['requests'][] = $url;
+	$r = isset( $GLOBALS['http'] ) ? ( $GLOBALS['http'] )( $url ) : new WP_Error( 'http' );
+	return is_wp_error( $r ) ? $r : array( 'response' => array( 'code' => $r[0] ), 'body' => $r[1] );
+}
+function wp_remote_retrieve_response_code( $r ) { return $r['response']['code'] ?? 0; }
+function wp_remote_retrieve_body( $r ) { return $r['body'] ?? ''; }
+
+// Translations: calls are recorded with all their arguments.
+function load_textdomain( ...$args ) { $GLOBALS['i18n'][] = array_merge( array( 'load' ), $args ); return true; }
+function unload_textdomain( ...$args ) { $GLOBALS['i18n'][] = array_merge( array( 'unload' ), $args ); return true; }
+function determine_locale() { return $GLOBALS['locale'] ?? 'en_US'; }
 
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
+require WPNL_DIR . 'includes/class-wpnl-i18n.php';
 require WPNL_DIR . 'includes/class-wpnl-seo.php';
 require WPNL_DIR . 'includes/class-wpnl-rules.php';
 require WPNL_DIR . 'includes/class-wpnl-converter.php';
@@ -92,6 +112,9 @@ function check( $name, $cond ) {
 function wpnl_test_reset( array $settings = array() ) {
 	$GLOBALS['opts']    = $settings ? array( 'wpnl_settings' => $settings ) : array();
 	$GLOBALS['filters'] = array();
+	$GLOBALS['requests']   = array();
+	$GLOBALS['i18n']       = array();
+	unset( $GLOBALS['http'] );
 	WPNL_Settings::flush();
 	WPNL_Rules::reset();
 }
