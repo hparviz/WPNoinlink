@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.4.5 =
+* Fix: choosing Persian as the plugin language on a site in another language now translates the plugin screens too (before, only the text direction changed).
+
 = 1.4.4 =
 * Background scan always reaches the end: it saves after every page and each step has a time limit, so a slow or failing page no longer stops it.
 * New "Scan now" button finishes the background scan in a few minutes while the Tools tab is open; the hourly scan still carries on when the page is closed.

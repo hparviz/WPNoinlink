@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.4.4
+ * Version:           1.4.5
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.4.4' );
+define( 'WPNL_VERSION', '1.4.5' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -109,7 +109,9 @@ add_action(
 			unload_textdomain( 'wpnoinlink' );
 		} elseif ( 'fa_IR' === $lang ) {
 			unload_textdomain( 'wpnoinlink', true );
-			load_textdomain( 'wpnoinlink', WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo', 'fa_IR' );
+			// No locale argument: since WordPress 6.5 translations are looked up for the
+			// current locale only, so on an English site the file must be loaded as en_US.
+			load_textdomain( 'wpnoinlink', WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo' );
 		} else {
 			// Same as WordPress: use the bundled file for the user's language when there is one,
 			// otherwise WordPress loads translations from translate.wordpress.org by itself.
