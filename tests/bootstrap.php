@@ -80,6 +80,7 @@ function esc_url( $u ) { return (string) $u; }
 function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); }
 function wp_list_pluck( $list, $field ) { return array_column( $list, $field ); }
 function wp_remote_head( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
+function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $f = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">'; if ( $echo ) { echo $f; } return $f; }
 
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
 require WPNL_DIR . 'includes/class-wpnl-i18n.php';

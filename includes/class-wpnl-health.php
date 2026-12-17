@@ -65,13 +65,14 @@ class WPNL_Health {
 	 * @param string $label       Title.
 	 * @param string $description Plain-text explanation.
 	 * @param string $tab         Settings tab the action links to ('' = no action).
+	 * @param string $before      Extra action HTML before the link (already escaped).
 	 * @return array
 	 */
-	public static function result( $test, $status, $label, $description, $tab = '' ) {
-		$actions = '';
+	public static function result( $test, $status, $label, $description, $tab = '', $before = '' ) {
+		$actions = $before;
 		if ( '' !== $tab ) {
-			$url     = admin_url( 'options-general.php?page=wpnoinlink' . ( 'settings' === $tab ? '' : '&tab=' . $tab ) );
-			$actions = sprintf( '<p><a href="%1$s">%2$s</a></p>', esc_url( $url ), esc_html__( 'Open the WPNoinlink settings', 'wpnoinlink' ) );
+			$url      = admin_url( 'options-general.php?page=wpnoinlink' . ( 'settings' === $tab ? '' : '&tab=' . $tab ) );
+			$actions .= sprintf( '<p><a href="%1$s">%2$s</a></p>', esc_url( $url ), esc_html__( 'Open the WPNoinlink settings', 'wpnoinlink' ) );
 		}
 		return array(
 			'label'       => $label,
@@ -123,9 +124,11 @@ class WPNL_Health {
 		}
 		$detected = null === $detected ? WPNL_Detector::detect() : $detected;
 		$names    = array();
+		$rules    = array();
 		foreach ( $detected as $item ) {
 			if ( $item['missing'] ) {
 				$names[] = $item['name'];
+				$rules   = array_merge( $rules, $item['missing'] );
 			}
 		}
 		if ( $names ) {
@@ -135,10 +138,30 @@ class WPNL_Health {
 				__( 'WPNoinlink has suggested rules that are not active', 'wpnoinlink' ),
 				/* translators: %s: names of themes or plugins */
 				sprintf( __( 'These make filter, wishlist or compare links that are still visible to Google: %s. Add the suggested rules in the “Detected on your site” card.', 'wpnoinlink' ), implode( ', ', $names ) ),
-				'settings'
+				'settings',
+				self::add_rules_form( array_values( array_unique( $rules ) ) )
 			);
 		}
 		return self::result( 'wpnl_detector', 'good', __( 'WPNoinlink covers the detected theme and plugins', 'wpnoinlink' ), __( 'All rules suggested for your theme and plugins are active.', 'wpnoinlink' ) );
+	}
+
+	/**
+	 * One-click form that adds rules through the settings page handler (same nonce, same
+	 * checks as the "Add the suggested rules" button of the settings page).
+	 *
+	 * @param string[] $rules Rules to add.
+	 * @return string HTML.
+	 */
+	public static function add_rules_form( array $rules ) {
+		$html = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><p>'
+			. wp_nonce_field( 'wpnl_add_rules', '_wpnonce', true, false )
+			. '<input type="hidden" name="action" value="wpnl_add_rules">';
+		foreach ( $rules as $rule ) {
+			$html .= '<input type="hidden" name="rules[]" value="' . esc_attr( $rule ) . '">';
+		}
+		$html .= '<code dir="ltr">' . esc_html( implode( '  ', $rules ) ) . '</code><br><br>'
+			. '<button type="submit" class="button button-primary">' . esc_html__( 'Add the suggested rules', 'wpnoinlink' ) . '</button></p></form>';
+		return $html;
 	}
 
 	/**

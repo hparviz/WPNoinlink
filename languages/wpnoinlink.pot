@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.5.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.6.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1185,4 +1185,18 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Found on:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "WPNoinlink: the background scan has finished."
+msgstr ""
+
+#. translators: 1: scanned pages, 2: visible links, 3: suggested rules
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$d pages scanned, %2$d visible links found, %3$d rule suggestions."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Download links (CSV)"
 msgstr ""

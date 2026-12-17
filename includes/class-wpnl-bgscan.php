@@ -44,6 +44,7 @@ class WPNL_BgScan {
 			'links'    => array(),
 			'found'    => 0,
 			'nomap'    => 0,
+			'seen'     => 1, // 0 = finished, the result was not looked at yet (admin notice).
 		);
 	}
 
@@ -205,10 +206,53 @@ class WPNL_BgScan {
 			$s['status']   = 'done';
 			$s['finished'] = time();
 			$s['nomap']    = $s['found'] ? 0 : 1;
+			$s['seen']     = 0;
 		}
 		self::save( $s );
 		delete_transient( self::LOCK );
 		return true;
+	}
+
+	/** The result was looked at: no more "scan finished" notice. */
+	public static function mark_seen() {
+		$s = self::state();
+		if ( empty( $s['seen'] ) ) {
+			$s['seen'] = 1;
+			self::save( $s );
+		}
+	}
+
+	/**
+	 * Whether a finished scan waits to be looked at.
+	 *
+	 * @return bool
+	 */
+	public static function unseen() {
+		$s = self::state();
+		return 'done' === $s['status'] && empty( $s['seen'] );
+	}
+
+	/**
+	 * Rows for the CSV download: link, page it was found on, and whether the rules hide it.
+	 *
+	 * @return array List of [link, found_on, hidden_by].
+	 */
+	public static function csv_rows() {
+		$rows  = array( array( 'link', 'found_on', 'hidden_by' ) );
+		$rules = WPNL_Rules::instance();
+		foreach ( self::state()['links'] as $link => $from ) {
+			list( $hit, $why ) = $rules->explain( $link );
+			$rows[]            = array( rawurldecode( $link ), is_string( $from ) ? rawurldecode( $from ) : '', $hit ? $why : '' );
+		}
+		// A cell that starts with = + - @ is a formula in spreadsheet apps.
+		foreach ( $rows as &$row ) {
+			foreach ( $row as &$cell ) {
+				if ( '' !== $cell && false !== strpos( '=+-@', $cell[0] ) ) {
+					$cell = "'" . $cell;
+				}
+			}
+		}
+		return $rows;
 	}
 
 	/**
