@@ -86,8 +86,21 @@ jobs:
           persist-credentials: false
       - name: Build the WordPress.org edition
         run: bash bin/build.sh && mkdir -p dist/check && unzip -q dist/noinlink.zip -d dist/check
-      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+      # wordpress.org sometimes answers "Bad Gateway" when the action downloads Plugin Check,
+      # so a failed first run is tried once more a minute later. A real finding fails both runs.
+      - id: check
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        continue-on-error: true
         with:
           build-dir: dist/check/noinlink
           # Any finding, warnings included, fails the job.
+          strict: true
+      - name: Wait before the second try
+        if: steps.check.outcome == 'failure'
+        run: sleep 60
+      - name: Plugin Check (second try)
+        if: steps.check.outcome == 'failure'
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: dist/check/noinlink
           strict: true
