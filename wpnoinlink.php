@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.7.0
+ * Version:           1.8.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.7.0' );
+define( 'WPNL_VERSION', '1.8.0' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ define( 'WPNL_OPTION', 'wpnl_settings' );
 define( 'WPNL_GITHUB_REPO', 'hparviz/WPNoinlink' );
 
 require_once WPNL_DIR . 'includes/class-wpnl-settings.php';
+require_once WPNL_DIR . 'includes/class-wpnl-history.php';
 require_once WPNL_DIR . 'includes/class-wpnl-i18n.php';
 require_once WPNL_DIR . 'includes/class-wpnl-seo.php';
 require_once WPNL_DIR . 'includes/class-wpnl-rules.php';
@@ -95,6 +96,7 @@ WPNL_I18n::init();
  * @param mixed $new New value.
  */
 function wpnl_settings_saved( $old, $new ) {
+	WPNL_History::record( $old, $new );
 	WPNL_Cache::on_save( $old, $new );
 	$new = is_array( $new ) ? $new : array();
 	WPNL_Report::sync( ! empty( $new['weekly_email'] ) );

@@ -59,6 +59,15 @@ function wpnl_it_run( $group ) {
 		WPNL_Dashboard::render();
 		$html = ob_get_clean();
 		$ok( 'dashboard widget renders', false !== strpos( $html, 'page=wpnoinlink&amp;tab=crawl' ) || false !== strpos( $html, 'page=wpnoinlink&#038;tab=crawl' ), substr( wp_strip_all_tags( $html ), 0, 120 ) );
+
+		// Settings history: real option updates are recorded and can be undone.
+		$ok( 'history records real changes', count( WPNL_History::get() ) >= 2 && 1 === (int) WPNL_History::get()[0]['user'], (string) count( WPNL_History::get() ) );
+		$before = WPNL_Settings::get()['custom_rules'];
+		wpnl_it_set( array( 'custom_rules' => $before . "\n?wpnl_it_rule" ) );
+		$last = WPNL_History::get()[0];
+		$ok( 'history shows the added rule', in_array( array( 'add', 'Rule added: ?wpnl_it_rule' ), WPNL_History::diff( $last['old'], $last['new'] ), true ) );
+		$ok( 'history restore works', WPNL_History::restore( $last['t'] ) && $before === WPNL_Settings::get()['custom_rules'] && ! WPNL_Rules::instance()->matches( home_url( '/?wpnl_it_rule=1' ) ) );
+		$ok( 'history records the restore', 'restore' === WPNL_History::get()[0]['source'] );
 	}
 
 	if ( 'bgscan' === $group ) {
@@ -72,6 +81,8 @@ function wpnl_it_run( $group ) {
 		$ok( 'bgscan finished', 'done' === $s['status'], $s['status'] . ' ' . $s['done'] . '/' . $s['total'] );
 		$ok( 'bgscan read the sitemap', $s['total'] > 0 && ! $s['nomap'], 'total ' . $s['total'] );
 		$ok( 'bgscan has no failed pages', 0 === (int) $s['failed'], 'failed ' . $s['failed'] );
+		$leak = $s['leaks'][ home_url( '/shop/?orderby=popularity' ) ] ?? null;
+		$ok( 'bgscan finds a hidden address outside links', $leak && 'span[data-url]' === $leak['w'] && false !== strpos( $leak['p'], '/links/' ), wp_json_encode( $s['leaks'] ) );
 		$ok( 'bgscan keeps the source page', '' !== WPNL_BgScan::source( (string) array_key_first( $s['links'] ) ), (string) array_key_first( $s['links'] ) );
 		$ok( 'bgscan sitemap check', 'good' === WPNL_Health::sitemap_test()['status'] );
 		$ok( 'bgscan finished notice waits', WPNL_BgScan::unseen() );

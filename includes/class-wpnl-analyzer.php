@@ -223,6 +223,19 @@ class WPNL_Analyzer {
 	 * @return string[]|WP_Error
 	 */
 	public static function scan_page( $url, $timeout = 20 ) {
+		$res = self::scan_page_full( $url, $timeout );
+		return is_wp_error( $res ) ? $res : $res['links'];
+	}
+
+	/**
+	 * Fetch a page of this site: its remaining internal links and the addresses the rules
+	 * hide that still appear outside links (see leaks()).
+	 *
+	 * @param string $url     URL.
+	 * @param int    $timeout Seconds to wait for the page.
+	 * @return array|WP_Error Array with links (string[]) and leaks (address => where).
+	 */
+	public static function scan_page_full( $url, $timeout = 20 ) {
 		if ( ! WPNL_Rules::is_internal( $url ) ) {
 			return new WP_Error( 'wpnl_external', 'External URL' );
 		}
@@ -238,9 +251,22 @@ class WPNL_Analyzer {
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		$html  = (string) wp_remote_retrieve_body( $res );
+		$html = (string) wp_remote_retrieve_body( $res );
+		return array(
+			'links' => self::links( $html, $url ),
+			'leaks' => self::leaks( $html, $url ),
+		);
+	}
+
+	/**
+	 * Internal links of a page that are still plain <a href>.
+	 *
+	 * @param string $html HTML of the page.
+	 * @param string $url  Address of the page.
+	 * @return string[]
+	 */
+	public static function links( $html, $url ) {
 		$links = array();
-		$base  = preg_replace( '~^(https?://[^/]+).*$~i', '$1', home_url( '/' ) );
 		if ( preg_match_all( '~<a(\s[^>]*)>~is', $html, $m ) ) {
 			foreach ( $m[1] as $attr_str ) {
 				$attrs = WPNL_Converter::parse_attrs( $attr_str );
@@ -248,22 +274,115 @@ class WPNL_Analyzer {
 				if ( ! isset( $attrs['href'] ) || preg_match( '~\bab-item\b~', (string) ( $attrs['class'] ?? '' ) ) ) {
 					continue;
 				}
-				$href = trim( html_entity_decode( $attrs['href'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
-				if ( '' === $href || '#' === $href[0] || preg_match( '~^(mailto|tel|javascript|data|sms):~i', $href ) ) {
-					continue;
-				}
-				if ( 0 === strpos( $href, '//' ) ) {
-					$href = ( is_ssl() ? 'https:' : 'http:' ) . $href;
-				} elseif ( '/' === $href[0] ) {
-					$href = $base . $href;
-				} elseif ( '?' === $href[0] ) {
-					$href = strtok( $url, '?' ) . $href;
-				}
-				if ( WPNL_Rules::is_internal( $href ) && ! preg_match( '~^/wp-admin/~', WPNL_Rules::relative_path( $href ) ) ) {
-					$links[] = strtok( $href, '#' );
+				$href = self::absolute( $attrs['href'], $url );
+				if ( null !== $href && WPNL_Rules::is_internal( $href ) && ! preg_match( '~^/wp-admin/~', WPNL_Rules::relative_path( $href ) ) ) {
+					$links[] = $href;
 				}
 			}
 		}
 		return array_values( array_unique( $links ) );
+	}
+
+	/**
+	 * Addresses that the rules hide but that still appear in the page outside <a href>:
+	 * in other HTML attributes (option values, data-* attributes, <link rel>, iframes) and in
+	 * structured data (JSON-LD). WPNoinlink only changes links, and Google can find
+	 * addresses in these places too. Plain scripts are left out: a URL in a script variable
+	 * is not a link, and every WooCommerce page has some (cart_url, checkout_url).
+	 *
+	 * @param string $html HTML of the page.
+	 * @param string $url  Address of the page.
+	 * @return array Address => where it was found, e.g. option[value], JSON-LD.
+	 */
+	public static function leaks( $html, $url ) {
+		$rules = WPNL_Rules::instance();
+		$found = array();
+		$add   = static function ( $raw, $where ) use ( &$found, $rules, $url ) {
+			$href = self::absolute( $raw, $url );
+			// Templates such as ?s={search_term_string} are not addresses.
+			if ( null === $href || isset( $found[ $href ] ) || preg_match( '~[{}]|%7B|%%~i', $href ) ) {
+				return;
+			}
+			if ( WPNL_Rules::is_internal( $href ) && $rules->matches( $href ) ) {
+				$found[ $href ] = $where;
+			}
+		};
+		$urls_in = static function ( $text ) {
+			preg_match_all( '~https?://[^\s"\'<>\\\\]+~i', str_replace( '\/', '/', $text ), $m );
+			return array_map(
+				static function ( $u ) {
+					return rtrim( $u, '),.;' );
+				},
+				$m[0]
+			);
+		};
+
+		$html = preg_replace( '~<!--.*?-->~s', '', (string) $html );
+		if ( preg_match_all( '~<script\b([^>]*)>(.*?)</script\s*>~is', $html, $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $script ) {
+				if ( preg_match( '~application/ld\+json~i', $script[1] ) ) {
+					foreach ( $urls_in( html_entity_decode( $script[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) as $u ) {
+						$add( $u, 'JSON-LD' );
+					}
+				}
+			}
+		}
+		$html = preg_replace( '~<(script|style)\b.*?</\1\s*>~is', '', $html );
+		if ( ! preg_match_all( '~<([a-z][a-z0-9-]*)(\s[^>]*)?>~i', $html, $m, PREG_SET_ORDER ) ) {
+			return $found;
+		}
+		$skip = array( 'src', 'srcset', 'class', 'id', 'style', 'alt', 'title', 'name', 'type', 'width', 'height' );
+		foreach ( $m as $tag ) {
+			$name = strtolower( $tag[1] );
+			if ( 'a' === $name || empty( $tag[2] ) ) {
+				continue; // Links are handled by the plugin itself.
+			}
+			$attrs = WPNL_Converter::parse_attrs( $tag[2] );
+			if ( 'form' === $name && 'get' !== strtolower( (string) ( $attrs['method'] ?? 'get' ) ) ) {
+				continue; // Google does not send POST forms.
+			}
+			foreach ( $attrs as $attr => $value ) {
+				$attr = strtolower( $attr );
+				if ( 0 === strpos( $attr, 'data-wpnl' ) || 0 === strpos( $attr, 'on' ) || ( in_array( $attr, $skip, true ) && ! ( 'iframe' === $name && 'src' === $attr ) ) ) {
+					continue;
+				}
+				$value = trim( html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+				$where = $name . '[' . $attr . ']';
+				if ( 'link' === $name && isset( $attrs['rel'] ) ) {
+					$where = 'link[rel=' . strtolower( (string) $attrs['rel'] ) . ']';
+				}
+				if ( '' !== $value && ( '{' === $value[0] || '[' === $value[0] ) ) {
+					foreach ( $urls_in( $value ) as $u ) {
+						$add( $u, $where );
+					}
+				} elseif ( preg_match( '~^(https?:)?//|^[/?]~i', $value ) ) {
+					$add( $value, $where );
+				}
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * Make an address from a page absolute; null for anchors, mailto: and the like.
+	 *
+	 * @param string $href Address as written in the page.
+	 * @param string $url  Address of the page.
+	 * @return string|null Without #fragment.
+	 */
+	private static function absolute( $href, $url ) {
+		$href = trim( html_entity_decode( (string) $href, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( '' === $href || '#' === $href[0] || preg_match( '~^(mailto|tel|javascript|data|sms):~i', $href ) ) {
+			return null;
+		}
+		$base = preg_replace( '~^(https?://[^/]+).*$~i', '$1', home_url( '/' ) );
+		if ( 0 === strpos( $href, '//' ) ) {
+			$href = ( is_ssl() ? 'https:' : 'http:' ) . $href;
+		} elseif ( '/' === $href[0] ) {
+			$href = $base . $href;
+		} elseif ( '?' === $href[0] ) {
+			$href = strtok( $url, '?' ) . $href;
+		}
+		return strtok( $href, '#' );
 	}
 }

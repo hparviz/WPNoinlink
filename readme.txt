@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,8 @@ becomes
 * Matching URLs removed from WordPress, Yoast and Rank Math sitemaps.
 * Verified-Googlebot crawl report (reverse + forward DNS).
 * Search Console CSV analyzer and site scanner that suggest rules.
+* Background scan finds hidden addresses that still appear outside links (attributes, <link rel>, JSON-LD).
+* Settings history of the last 10 changes, with one-click restore.
 * Admin-bar counter, block-editor "Hide from crawlers" format, Elementor attribute data-wpnl-hide|1.
 * WPML / Polylang language prefixes, multisite, JSON import/export, GitHub release updates, .pot file.
 * Dry run: count what would be hidden without changing anything.
@@ -50,6 +52,10 @@ wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_aja
 wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
 
 == Changelog ==
+= 1.8.0 =
+* Settings history in the Tools tab: the last 10 changes of the settings (saved, imported, suggested rules added, recommended settings restored, WP-CLI), each with the rules and ready-made groups it added or removed and who made it. One click puts back the version before a change; the restore can be undone too.
+* The background scan also finds addresses that your rules hide but that still appear outside links: in a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head, iframes or structured data (JSON-LD). WPNoinlink only changes links, and Google can pick up addresses from these places too. They are listed with the page they were found on, and counted in the scan card, the scan notice and wp wpnl bgscan.
+
 = 1.7.0 =
 * Yoast SEO and Rank Math: the "Detected on your site" card shows which noindex sections (tags, author archives, …) the "SEO plugin noindex" preset follows, or that none is set yet, with a link to the plugin's noindex settings.
 * Detected plugins that only need advice (Elementor, cache plugins) are marked "no rules needed", so nothing seems left to switch on.

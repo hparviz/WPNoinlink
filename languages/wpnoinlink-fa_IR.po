@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.7.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.8.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1284,3 +1284,170 @@ msgstr "[%s] WPNoinlink: لینک‌های تازه در اسکن پس‌زمی�
 #: includes/class-wpnl-seo.php
 msgid "Author archives"
 msgstr "صفحه نویسندگان"
+
+#. translators: %s: name of a ready-made rule set
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Ready-made rules on: %s"
+msgstr "قوانین آماده روشن شد: %s"
+
+#. translators: %s: name of a ready-made rule set
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Ready-made rules off: %s"
+msgstr "قوانین آماده خاموش شد: %s"
+
+#. translators: %s: rule
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Rule added: %s"
+msgstr "قانون اضافه شد: %s"
+
+#. translators: %s: rule
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Rule removed: %s"
+msgstr "قانون حذف شد: %s"
+
+#. translators: %s: exception rule
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Exception added: %s"
+msgstr "استثنا اضافه شد: %s"
+
+#. translators: %s: exception rule
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "Exception removed: %s"
+msgstr "استثنا حذف شد: %s"
+
+#: includes/class-wpnl-history.php
+msgid "Link conversion switched on"
+msgstr "تبدیل لینک روشن شد"
+
+#: includes/class-wpnl-history.php
+msgid "Link conversion switched off"
+msgstr "تبدیل لینک خاموش شد"
+
+#: includes/class-wpnl-history.php
+msgid "Dry run switched on"
+msgstr "حالت آزمایشی روشن شد"
+
+#: includes/class-wpnl-history.php
+msgid "Dry run switched off"
+msgstr "حالت آزمایشی خاموش شد"
+
+#: includes/class-wpnl-history.php
+msgid "Settings saved"
+msgstr "ذخیره تنظیمات"
+
+#: includes/class-wpnl-history.php
+msgid "Suggested rules added"
+msgstr "افزودن قوانین پیشنهادی"
+
+#: includes/class-wpnl-history.php
+msgid "Settings imported"
+msgstr "درون‌ریزی تنظیمات"
+
+#: includes/class-wpnl-history.php
+msgid "Recommended settings restored"
+msgstr "بازگردانی تنظیمات پیشنهادی"
+
+#: includes/class-wpnl-history.php
+msgid "Earlier version restored"
+msgstr "بازگرداندن نسخه قبلی"
+
+#. translators: %d: number of settings
+#: includes/class-wpnl-history.php
+#, php-format
+msgid "%d other setting changed"
+msgid_plural "%d other settings changed"
+msgstr[0] "%d تنظیم دیگر تغییر کرد"
+
+#: includes/class-wpnl-admin.php
+msgid "The earlier settings were restored. This restore is in the history too, so it can be undone."
+msgstr "تنظیمات قبلی برگردانده شد. این بازگردانی هم در تاریخچه ثبت شده و می‌شود آن را برگرداند."
+
+#: includes/class-wpnl-admin.php
+msgid "That version is no longer in the history."
+msgstr "این نسخه دیگر در تاریخچه نیست."
+
+#: includes/class-wpnl-admin.php
+msgid "Hidden addresses that still appear outside links"
+msgstr "آدرس‌های پنهان که هنوز بیرون از لینک‌ها دیده می‌شوند"
+
+#: includes/class-wpnl-admin.php
+msgid "WPNoinlink changes links (<a href>). Google can also pick up addresses from other places in the HTML: a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head or structured data (JSON-LD). These addresses still get noindex, so they are not indexed, but Google may spend crawl budget on them."
+msgstr "این افزونه فقط لینک‌ها، یعنی تگ‌های a، را تغییر می‌دهد. گوگل گاهی آدرس‌ها را از جاهای دیگر HTML هم برمی‌دارد: منوی کشویی مرتب‌سازی (option value)، ویژگی‌های data-* ابزارک فیلتر، تگ‌های <link rel> در head یا داده ساختاریافته (JSON-LD). این آدرس‌ها همچنان noindex می‌گیرند و ایندکس نمی‌شوند، ولی ممکن است بودجه خزش گوگل صرفشان شود."
+
+#: includes/class-wpnl-admin.php
+msgid "They usually come from the theme or a filter plugin: look for a setting that turns them off, or ask its developer whether the widget can work without full addresses. A feed address in <link rel=alternate> goes away with “Remove feed links from head” in the settings."
+msgstr "معمولاً از قالب یا افزونه فیلتر می‌آیند: دنبال تنظیمی بگردید که خاموششان کند، یا از توسعه‌دهنده‌اش بپرسید آیا ابزارک بدون آدرس کامل هم کار می‌کند. آدرس فید در <link rel=alternate> با گزینه «حذف لینک‌های فید از head» در تنظیمات حذف می‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "Address"
+msgstr "آدرس"
+
+#: includes/class-wpnl-admin.php
+msgid "Where"
+msgstr "محل"
+
+#: includes/class-wpnl-admin.php
+msgid "Found on"
+msgstr "پیداشده در"
+
+#: includes/class-wpnl-admin.php
+msgid "Only the first 100 are shown."
+msgstr "فقط ۱۰۰ مورد اول نمایش داده می‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "4) Settings history"
+msgstr "۴) تاریخچه تنظیمات"
+
+#: includes/class-wpnl-admin.php
+msgid "The last 10 changes of the settings. If a change hid the wrong pages, put back the version before it with one click."
+msgstr "۱۰ تغییر آخر تنظیمات. اگر تغییری صفحه‌های اشتباهی را پنهان کرد، نسخه قبل از آن را با یک کلیک برگردانید."
+
+#: includes/class-wpnl-admin.php
+msgid "No changes recorded yet. Changes made from now on show up here."
+msgstr "هنوز تغییری ثبت نشده. تغییرهایی که از این به بعد بدهید اینجا نمایش داده می‌شوند."
+
+#: includes/class-wpnl-admin.php
+msgid "latest"
+msgstr "آخرین"
+
+#. translators: %d: number of further changes
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "… and %d more"
+msgstr "… و %d مورد دیگر"
+
+#: includes/class-wpnl-admin.php
+msgid "Undo this change?"
+msgstr "این تغییر برگردانده شود؟"
+
+#: includes/class-wpnl-admin.php
+msgid "Put back the settings as they were before this change? The changes made after it are undone too."
+msgstr "تنظیمات به حالت قبل از این تغییر برگردد؟ تغییرهای بعد از آن هم برگردانده می‌شوند."
+
+#: includes/class-wpnl-admin.php
+msgid "Undo this change"
+msgstr "برگرداندن این تغییر"
+
+#: includes/class-wpnl-admin.php
+msgid "Restore the version before this change"
+msgstr "بازگرداندن نسخه قبل از این تغییر"
+
+#. translators: %d: addresses
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%d address that the rules hide still appears outside links."
+msgid_plural "%d addresses that the rules hide still appear outside links."
+msgstr[0] "%d آدرس که قوانین پنهانش می‌کنند هنوز بیرون از لینک‌ها دیده می‌شود."
+
+#. translators: %d: addresses
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The background scan found %d address that your rules hide in the HTML of the site, but not as a link."
+msgid_plural "The background scan found %d addresses that your rules hide in the HTML of the site, but not as a link."
+msgstr[0] "اسکن پس‌زمینه %d آدرس پیدا کرد که قوانین شما پنهانش می‌کنند و در HTML سایت هست، ولی نه به‌شکل لینک."
