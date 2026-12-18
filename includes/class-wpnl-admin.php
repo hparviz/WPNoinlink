@@ -285,7 +285,7 @@ class WPNL_Admin {
 	public function handle_add_rules() {
 		$this->can_manage();
 		check_admin_referer( 'wpnl_add_rules' );
-		$new = isset( $_POST['rules'] ) ? array_map( 'sanitize_text_field', array_map( 'wp_unslash', (array) $_POST['rules'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by array_map( 'sanitize_text_field' ).
+		$new = isset( $_POST['rules'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['rules'] ) ) : array();
 		$new = array_filter( $new, array( 'WPNL_Analyzer', 'valid_rule' ) );
 		if ( $new ) {
 			$s        = WPNL_Settings::get();

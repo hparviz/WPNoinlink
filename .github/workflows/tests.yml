@@ -83,3 +83,5 @@ jobs:
       - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: dist/check/noinlink
+          # Any finding, warnings included, fails the job.
+          strict: true

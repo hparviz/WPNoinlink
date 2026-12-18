@@ -10,19 +10,31 @@ URL="http://127.0.0.1:$PORT"
 LOG="$(mktemp)"
 FAIL=0
 
-"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$(pwd)/blueprint.json" \
-	--mount="$ROOT:/wordpress/wp-content/plugins/wpnoinlink" \
-	--mount="$(pwd)/mu-plugins:/wordpress/wp-content/mu-plugins" >"$LOG" 2>&1 &
-PID=$!
-trap 'kill $PID 2>/dev/null' EXIT
+PID=""
+trap '[ -n "$PID" ] && kill $PID 2>/dev/null' EXIT
 
-# The server answers before the blueprint has finished; "Ready!" comes after the last step.
-for _ in $(seq 1 300); do
+# Start Playground. A failed download from wordpress.org (WooCommerce) is retried twice.
+for ATTEMPT in 1 2 3; do
+	"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$(pwd)/blueprint.json" \
+		--mount="$ROOT:/wordpress/wp-content/plugins/wpnoinlink" \
+		--mount="$(pwd)/mu-plugins:/wordpress/wp-content/mu-plugins" >"$LOG" 2>&1 &
+	PID=$!
+	# The server answers before the blueprint has finished; "Ready!" comes after the last step.
+	for _ in $(seq 1 300); do
+		grep -q "Ready!" "$LOG" && break
+		kill -0 $PID 2>/dev/null || break
+		sleep 2
+	done
 	grep -q "Ready!" "$LOG" && break
-	if ! kill -0 $PID 2>/dev/null; then echo "Playground stopped (a blueprint step failed):"; cat "$LOG"; exit 1; fi
-	sleep 2
+	kill $PID 2>/dev/null
+	wait $PID 2>/dev/null
+	if [ $ATTEMPT -lt 3 ] && grep -q "Could not download" "$LOG"; then
+		echo "Download from wordpress.org failed, retrying ($ATTEMPT)..."
+		sleep 20
+		continue
+	fi
+	echo "Playground stopped (a blueprint step failed):"; cat "$LOG"; exit 1
 done
-grep -q "Ready!" "$LOG" || { echo "Playground did not start:"; cat "$LOG"; exit 1; }
 
 check() { # name, condition result (0 = pass), detail
 	if [ "$2" -eq 0 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; FAIL=1; fi
