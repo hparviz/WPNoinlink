@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,45 +13,94 @@ Stops Google from discovering filter, sort, cart and login URLs by turning those
 
 == Description ==
 
-WPNoinlink keeps search engines from finding low-value URLs such as faceted filters, sorting, add-to-cart, login and replytocom links, which otherwise fill Google Search Console with "Discovered - currently not indexed" pages. Matching links are rendered without an href and keep working for visitors through JavaScript.
+On shops and blogs, Google finds thousands of low-value addresses through ordinary links: product filters, sorting, add-to-cart, login, `replytocom` and similar. Search Console then fills up with "Discovered - currently not indexed" pages and crawl budget is wasted on them.
 
-Author: Hamid Parviz — https://hparviz.ir — Telegram: https://t.me/hparvizir
-Source and releases: https://github.com/hparviz/WPNoinlink
+WPNoinlink stops the problem where it starts. Links that match your rules are printed without an `href`, so search engines have nothing to discover. For visitors nothing changes: a small script keeps every converted link working on click, with the keyboard and with a middle click. Visitors and search engines get the same HTML (no cloaking).
 
-== How it works ==
-<a href="/shop/?orderby=price" class="x">Price</a>
-becomes
-<a data-wpnl="L3Nob3AvP29yZGVyYnk9cHJpY2U=" role="link" tabindex="0" class="x">Price</a>
+Author: Hamid Parviz - [hparviz.ir](https://hparviz.ir) - [Telegram](https://t.me/hparvizir)
+Source code: [github.com/hparviz/WPNoinlink](https://github.com/hparviz/WPNoinlink)
 
-== Features ==
-* Whole-page output buffer (any theme / page builder) + front-end AJAX responses (HTML and JSON).
-* WooCommerce-ready defaults, Yoast SEO / Rank Math noindex sync, custom/exclude/class rules.
-* Rule syntax: ?param  ?param=value  ?filter_*  /path/*  */feed/  regex:...
-* noindex (meta robots + X-Robots-Tag) on matching URLs requested directly.
-* Matching URLs removed from WordPress, Yoast and Rank Math sitemaps.
-* Verified-Googlebot crawl report (reverse + forward DNS).
+= How it works =
+
+A link that matches a rule, for example:
+
+`<a href="/shop/?orderby=price" class="x">Price</a>`
+
+is printed as:
+
+`<a data-wpnl="L3Nob3AvP29yZGVyYnk9cHJpY2U=" role="link" tabindex="0" class="x">Price</a>`
+
+The address is kept in the `data-wpnl` attribute and opened by the script when the link is used.
+
+= Features =
+
+* Converts links in the whole page (any theme or page builder) and in front-end AJAX responses (HTML and JSON).
+* Ready-made rule groups for WooCommerce, comments, login and feeds, plus your own rules, exceptions and CSS classes.
+* Rule syntax: `?param`, `?param=value`, `?filter_*`, `/path/*`, `*/feed/` and `regex:...`
+* noindex (meta robots and `X-Robots-Tag`) for matching URLs that are opened directly, and removal of matching URLs from the WordPress, Yoast SEO and Rank Math sitemaps.
+* Follows the noindex settings of Yoast SEO and Rank Math.
+* Dry run: counts what would be hidden without changing anything.
+* Live preview of unsaved rule changes on a real page.
+* Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
 * Search Console CSV analyzer and site scanner that suggest rules.
-* Background scan finds hidden addresses that still appear outside links (attributes, <link rel>, JSON-LD).
+* Background scan of the whole site from the XML sitemap. It also lists hidden addresses that still appear outside links (data attributes, `<link rel>` tags, JSON-LD).
+* Verified-Googlebot crawl report (reverse and forward DNS) with a before / after comparison and a 90-day chart.
 * Settings history of the last 10 changes, with one-click restore.
-* Admin-bar counter, block-editor "Hide from crawlers" format, Elementor attribute data-wpnl-hide|1.
-* WPML / Polylang language prefixes, multisite, JSON import/export, GitHub release updates, .pot file.
-* Dry run: count what would be hidden without changing anything.
-* Live preview of rule changes on a real page before saving.
-* Detects the theme and filter / wishlist / compare / cache plugins and suggests rules and tips.
-* Before / after Googlebot dashboard (first week vs latest week, 90-day chart with settings changes).
-* English and Persian interface (follows the WordPress language, or choose it in the settings).
-* Automation, each with its own on/off switch: cache purge after saving rules, warning when rules hide important pages, robots.txt conflict check, weekly e-mail report, background sitemap scan (a few pages per hour).
-* Tools → Site Health checks: link conversion off, a forgotten dry run, suggested rules not active, robots.txt conflicts and a missing XML sitemap.
-* Dashboard widget with the hidden links of the home page and the Googlebot numbers of the last 7 days.
-* WP-CLI: wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | bgscan | log | purge | robots | risky | report
-* Same output for users and bots (no cloaking).
+* Automation, each with its own switch: page-cache purge after saving rules, warning when rules would hide important pages, robots.txt conflict check, weekly e-mail report.
+* Site Health checks, dashboard widget and admin-bar counter of hidden links.
+* Block-editor format "Hide from crawlers" and the Elementor attribute `data-wpnl-hide|1`.
+* WPML and Polylang language prefixes, multisite, JSON import / export.
+* English and Persian interface.
+* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | bgscan | log | purge | robots | risky | report`
+
+== Installation ==
+
+1. Install the plugin from Plugins > Add New, or upload the plugin folder to `/wp-content/plugins/`.
+2. Activate it on the Plugins screen.
+3. Open Settings > WPNoinlink. The recommended WooCommerce rules are on by default; the "Detected on your site" card suggests rules for your theme and plugins.
+4. Optional: switch on "Dry run" first. The plugin then only counts the links it would hide, so you can check the numbers before going live.
+5. Open a shop or blog page and check the counter in the admin bar, or use "URL tester" and the live preview in the settings.
+6. Clear your page cache once after changing the rules (the plugin does this for the common cache plugins).
+
+== Frequently Asked Questions ==
+
+= Do converted links still work for visitors? =
+
+Yes. They open on click, Enter and middle click, exactly like before. Only the `href` attribute is missing from the HTML.
+
+= Is this cloaking? =
+
+No. Every visitor, search engine or not, receives the same HTML.
+
+= Does it replace noindex or robots.txt? =
+
+No, it works before them: Google cannot crawl or report an address it never discovers. Matching URLs that are opened directly still get noindex, and the plugin warns when robots.txt blocks them, because a blocked page cannot show its noindex to Google.
+
+= Which links should I hide? =
+
+Addresses that only change the view of a page you already have indexed: filters, sorting, pagination parameters of filters, add-to-cart, wishlist, compare, login and `replytocom`. Never hide your products, categories, posts or pages; the plugin warns you if a rule would.
+
+= How do I see the result? =
+
+Tools > Background scan and the Googlebot report show the effect on your site. In Search Console the number of "Discovered - currently not indexed" pages usually goes down over a few weeks.
 
 == Developer hooks ==
-wpnl_rules, wpnl_exclude_rules, wpnl_presets, wpnl_seo_rules, wpnl_language_prefixes,
-wpnl_should_convert ($bool, $url, $attrs), wpnl_should_process, wpnl_convert_ajax ($bool, $action),
-wpnl_scan_targets, wpnl_client_ip, wpnl_convert_html( $html ) helper.
+
+Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_presets`, `wpnl_seo_rules`, `wpnl_language_prefixes`, `wpnl_should_convert` ($bool, $url, $attrs), `wpnl_should_process`, `wpnl_convert_ajax` ($bool, $action), `wpnl_scan_targets`, `wpnl_client_ip`, `wpnl_cloudflare_ranges`, `wpnl_bgscan_sitemaps`.
+
+Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.8.1 =
+* Every value read from the request (form fields, uploaded files, AJAX action, referrer, user agent, IP address) is now sanitized as soon as it is read.
+* WordPress 6.9 and later: page links are converted through the output buffer of WordPress itself. On older versions the plugin closes its own buffer explicitly, and the buffer of front-end AJAX responses is closed explicitly too. The WordPress sitemaps are filtered without an output buffer.
+* The Cloudflare visitor IP is only trusted for requests that really come from Cloudflare, and the Googlebot check makes at most 30 DNS lookups per hour.
+* Suggested rules can no longer contain spaces or line breaks.
+* The background scan gets the sitemap addresses from WordPress, Yoast SEO and Rank Math, so it also works with plain permalinks.
+* The WordPress.org edition comes without translation files; translations come from translate.wordpress.org.
+* Readme: installation steps and frequently asked questions.
+
 = 1.8.0 =
 * Settings history in the Tools tab: the last 10 changes of the settings (saved, imported, suggested rules added, recommended settings restored, WP-CLI), each with the rules and ready-made groups it added or removed and who made it. One click puts back the version before a change; the restore can be undone too.
 * The background scan also finds addresses that your rules hide but that still appear outside links: in a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head, iframes or structured data (JSON-LD). WPNoinlink only changes links, and Google can pick up addresses from these places too. They are listed with the page they were found on, and counted in the scan card, the scan notice and wp wpnl bgscan.

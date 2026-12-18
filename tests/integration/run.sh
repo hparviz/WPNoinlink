@@ -10,7 +10,7 @@ URL="http://127.0.0.1:$PORT"
 LOG="$(mktemp)"
 FAIL=0
 
-"$CLI" server --port="$PORT" --blueprint="$(pwd)/blueprint.json" \
+"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$(pwd)/blueprint.json" \
 	--mount="$ROOT:/wordpress/wp-content/plugins/wpnoinlink" \
 	--mount="$(pwd)/mu-plugins:/wordpress/wp-content/mu-plugins" >"$LOG" 2>&1 &
 PID=$!
@@ -42,6 +42,20 @@ SHOP="$(curl -sfL "$URL/shop/?orderby=price")"
 grep -qi '<meta name=.robots. content=.[^>]*noindex' <<<"$SHOP"; check "noindex on hidden URL" $? ""
 curl -sfI "$URL/shop/?orderby=price" | grep -qi '^x-robots-tag: noindex'; check "X-Robots-Tag on hidden URL" $? ""
 curl -sfL "$URL/sample-page/" | grep -qi '<meta name=.robots. content=.[^>]*noindex'; [ $? -ne 0 ]; check "no noindex on normal page" $? ""
+
+# Front-end AJAX: links in the response are hidden, whether the handler ends with wp_die() or exit.
+AJ="$(curl -sf -H "Referer: $URL/shop/" "$URL/wp-admin/admin-ajax.php?action=it_json")"
+grep -q 'orderby=price' <<<"$AJ"; [ $? -ne 0 ]; check "ajax json: sorting link hidden" $? "$AJ"
+grep -q 'sample-page' <<<"$AJ" && grep -q '"success":true' <<<"$AJ"; check "ajax json: valid, normal link kept" $? "$AJ"
+AX="$(curl -sf -H "Referer: $URL/shop/" "$URL/wp-admin/admin-ajax.php?action=it_exit")"
+grep -q 'href="/shop/?orderby=price"' <<<"$AX"; [ $? -ne 0 ]; check "ajax exit: sorting link hidden" $? "$AX"
+grep -q 'data-wpnl="' <<<"$AX" && grep -q 'href="/sample-page/"' <<<"$AX"; check "ajax exit: converted, normal link kept" $? "$AX"
+
+# Core sitemaps: hidden URLs (the cart page) are left out, other pages stay.
+SM="$(curl -sfL "$URL/wp-sitemap-posts-page-1.xml")"
+grep -q '/sample-page/' <<<"$SM"; check "sitemap keeps normal page" $? ""
+grep -q '/cart/' <<<"$SM"; [ $? -ne 0 ]; check "sitemap drops cart page" $? ""
+curl -sfL "$URL/wp-sitemap.xml" | grep -q 'wp-sitemap-posts-page-1.xml'; check "sitemap index" $? ""
 
 # Checks inside WordPress.
 for GROUP in admin bgscan; do

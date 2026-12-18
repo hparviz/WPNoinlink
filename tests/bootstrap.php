@@ -12,6 +12,8 @@ define( 'WPNL_URL', 'https://ex.com/wp-content/plugins/wpnoinlink/' );
 define( 'WPNL_OPTION', 'wpnl_settings' );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'MB_IN_BYTES', 1048576 );
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'WP_LANG_DIR', __DIR__ . '/no-such-languages-dir' );
 
 $GLOBALS['opts']    = array();
 $GLOBALS['filters'] = array();
@@ -89,6 +91,14 @@ function is_email( $e ) { return filter_var( $e, FILTER_VALIDATE_EMAIL ) ? $e : 
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 if ( ! function_exists( 'is_rtl' ) ) { function is_rtl() { return false; } }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $f = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">'; if ( $echo ) { echo $f; } return $f; }
+
+// Sanitizing (simplified versions of the WordPress functions).
+function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); }
+function esc_url_raw( $u ) { return preg_replace( '|[^a-z0-9-~+_.?#=!&;,/:%@$\|*\'()\[\]\x80-\xff]|i', '', (string) $u ); }
+function wp_check_invalid_utf8( $s, $strip = false ) { return mb_check_encoding( (string) $s, 'UTF-8' ) ? (string) $s : ( $strip ? mb_convert_encoding( (string) $s, 'UTF-8', 'UTF-8' ) : '' ); }
+function map_deep( $v, $cb ) { if ( is_array( $v ) ) { foreach ( $v as $k => $x ) { $v[ $k ] = map_deep( $x, $cb ); } return $v; } return call_user_func( $cb, $v ); }
+function get_sitemap_url( $name ) { return 'index' === $name ? home_url( '/wp-sitemap.xml' ) : false; }
+if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $cb, $p = 10, $n = 1 ) { $GLOBALS['actions'][ $t ][] = $cb; return true; } }
 
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
 require WPNL_DIR . 'includes/class-wpnl-history.php';
