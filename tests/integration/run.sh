@@ -10,12 +10,20 @@ URL="http://127.0.0.1:$PORT"
 LOG="$(mktemp)"
 FAIL=0
 
+# WPNL_IT_WC pins a WooCommerce version (the latest one may need a newer WordPress than WPNL_IT_WP).
+BLUEPRINT="$(pwd)/blueprint.json"
+if [ -n "${WPNL_IT_WC:-}" ]; then
+	BLUEPRINT="$(mktemp -d)/blueprint.json"
+	sed 's#{ "resource": "wordpress.org/plugins", "slug": "woocommerce" }#{ "resource": "url", "url": "https://downloads.wordpress.org/plugin/woocommerce.'"$WPNL_IT_WC"'.zip" }#' "$(pwd)/blueprint.json" >"$BLUEPRINT"
+	grep -q "woocommerce.$WPNL_IT_WC.zip" "$BLUEPRINT" || { echo "Could not pin WooCommerce $WPNL_IT_WC"; exit 1; }
+fi
+
 PID=""
 trap '[ -n "$PID" ] && kill $PID 2>/dev/null' EXIT
 
 # Start Playground. A failed download from wordpress.org (WooCommerce) is retried twice.
 for ATTEMPT in 1 2 3; do
-	"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$(pwd)/blueprint.json" \
+	"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$BLUEPRINT" \
 		--mount="$ROOT:/wordpress/wp-content/plugins/wpnoinlink" \
 		--mount="$(pwd)/mu-plugins:/wordpress/wp-content/mu-plugins" >"$LOG" 2>&1 &
 	PID=$!

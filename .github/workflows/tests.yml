@@ -54,7 +54,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wp: ['latest', '6.8']
+        include:
+          - wp: latest
+            wc: ''
+          # WooCommerce 10.7.1 is the last version that supports WordPress 6.8.
+          - wp: '6.8'
+            wc: '10.7.1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,6 +74,7 @@ jobs:
         run: bash tests/integration/run.sh
         env:
           WPNL_IT_WP: ${{ matrix.wp != 'latest' && matrix.wp || '' }}
+          WPNL_IT_WC: ${{ matrix.wc }}
 
   plugin-check:
     name: Plugin Check (WordPress.org edition)
