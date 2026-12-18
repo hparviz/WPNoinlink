@@ -179,10 +179,48 @@ class WPNL_Frontend {
 		}
 		$conv = WPNL_Converter::instance();
 		$out  = $conv->convert( $html );
-		if ( WPNL_Settings::value( 'dry_run' ) && ! current_user_can( 'manage_options' ) ) {
+		$dry  = (bool) WPNL_Settings::value( 'dry_run' );
+		if ( $dry && ! current_user_can( 'manage_options' ) ) {
 			WPNL_Stats::record_dry( $conv->count, $conv->rule_hits );
 		}
+		if ( ! $dry && WPNL_Settings::value( 'remove_rel_hidden' ) ) {
+			$out = self::strip_rel_links( $out );
+		}
 		return $out;
+	}
+
+	/**
+	 * Remove <link rel="next|prev"> tags from <head> whose address matches the rules. Themes and
+	 * SEO plugins print them on paginated (filtered) pages, and Google discovers URLs from them
+	 * like from links.
+	 *
+	 * @param string $html    Page HTML.
+	 * @param int    $removed Number of removed tags (output).
+	 * @return string
+	 */
+	public static function strip_rel_links( $html, &$removed = 0 ) {
+		$removed = 0;
+		$end     = stripos( (string) $html, '</head>' );
+		if ( false === $end ) {
+			return $html;
+		}
+		$head = preg_replace_callback(
+			'~<link\b[^>]*>~i',
+			static function ( $m ) use ( &$removed ) {
+				if ( ! preg_match( '~\brel\s*=\s*(["\']?)[^"\'>]*\b(?:next|prev|previous)\b~i', $m[0] )
+					|| ! preg_match( '~\bhref\s*=\s*(["\'])(.*?)\1~is', $m[0], $h ) ) {
+					return $m[0];
+				}
+				$url = html_entity_decode( $h[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				if ( ! WPNL_Rules::instance()->matches( $url ) ) {
+					return $m[0];
+				}
+				++$removed;
+				return '';
+			},
+			substr( $html, 0, $end )
+		);
+		return null === $head ? $html : $head . substr( $html, $end );
 	}
 
 	/**

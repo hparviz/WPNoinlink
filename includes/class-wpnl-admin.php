@@ -728,7 +728,7 @@ class WPNL_Admin {
 			'bgscan_reset'  => array( 'success', __( 'Background scan stopped and cleared.', 'wpnoinlink' ) ),
 			'update_found'  => array( 'success', __( 'A new version is available. Update it on the Plugins page.', 'wpnoinlink' ) ),
 			'update_none'   => array( 'success', __( 'You have the latest version.', 'wpnoinlink' ) ),
-			'update_failed' => array( 'error', __( 'GitHub could not be reached. Try again later.', 'wpnoinlink' ) ),
+			'update_failed' => array( 'error', __( 'GitHub could not be reached: the connection from your server to GitHub is slow or blocked. Try again in a few minutes.', 'wpnoinlink' ) ),
 			'imported'      => array( 'success', __( 'Settings imported successfully.', 'wpnoinlink' ) ),
 			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
 			'restored'       => array( 'success', __( 'The earlier settings were restored. This restore is in the history too, so it can be undone.', 'wpnoinlink' ) ),
@@ -901,6 +901,7 @@ class WPNL_Admin {
 							$this->checkbox( 'remove_oembed', __( 'Remove oEmbed links', 'wpnoinlink' ), '/wp-json/oembed/1.0/embed?url=...' );
 							$this->checkbox( 'remove_rsd', __( 'Remove RSD link', 'wpnoinlink' ), 'xmlrpc.php?rsd' );
 							$this->checkbox( 'remove_feed_links', __( 'Remove feed links from head', 'wpnoinlink' ), __( 'If you do not need the feeds', 'wpnoinlink' ) );
+							$this->checkbox( 'remove_rel_hidden', __( 'Remove next / previous page links to hidden URLs', 'wpnoinlink' ), __( '<link rel="next"> in the head of filtered pages; Google follows these too', 'wpnoinlink' ) );
 							?>
 						</div>
 					</section>
@@ -1193,7 +1194,8 @@ class WPNL_Admin {
 				?>
 			</p>
 			<p class="description"><?php esc_html_e( 'WPNoinlink changes links (<a href>). Google can also pick up addresses from other places in the HTML: a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head or structured data (JSON-LD). These addresses still get noindex, so they are not indexed, but Google may spend crawl budget on them.', 'wpnoinlink' ); ?></p>
-			<p class="description"><?php esc_html_e( 'They usually come from the theme or a filter plugin: look for a setting that turns them off, or ask its developer whether the widget can work without full addresses. A feed address in <link rel=alternate> goes away with “Remove feed links from head” in the settings.', 'wpnoinlink' ); ?></p>
+			<p class="description"><?php esc_html_e( 'They usually come from the theme or a filter plugin: look for a setting that turns them off, or ask its developer whether the widget can work without full addresses. A feed address in <link rel=alternate> goes away with “Remove feed links from head” in the settings.', 'wpnoinlink' ); ?>
+				<?php esc_html_e( 'Next / previous page links (<link rel=next>, <link rel=prev>) to hidden URLs go away with “Remove next / previous page links to hidden URLs”, on by default.', 'wpnoinlink' ); ?></p>
 			<table class="wpnl-table">
 				<thead><tr><th><?php esc_html_e( 'Address', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Where', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Found on', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th></tr></thead>
 				<?php foreach ( array_slice( $leaks, 0, 100, true ) as $leak => $info ) : ?>
@@ -1700,9 +1702,9 @@ class WPNL_Admin {
 				<?php endforeach; ?>
 			</div>
 			<p class="description">
-				<span style="display:inline-block;width:10px;height:10px;background:#c3c4c7"></span> <?php esc_html_e( 'All requests', 'wpnoinlink' ); ?>
-				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:#d63638"></span> <?php esc_html_e( 'URLs matching the rules (should fall over time)', 'wpnoinlink' ); ?>
-				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:rgba(79,70,229,.6);width:2px"></span> <?php esc_html_e( 'activation or settings change', 'wpnoinlink' ); ?>
+				<span style="display:inline-block;width:10px;height:10px;background:#e0e7ff;border:1px solid #c7d2fe"></span> <?php esc_html_e( 'All requests', 'wpnoinlink' ); ?>
+				&nbsp; <span style="display:inline-block;width:10px;height:10px;background:#7c3aed"></span> <?php esc_html_e( 'URLs matching the rules (should fall over time)', 'wpnoinlink' ); ?>
+				&nbsp; <span style="display:inline-block;width:2px;height:10px;background:rgba(79,70,229,.6)"></span> <?php esc_html_e( 'activation or settings change', 'wpnoinlink' ); ?>
 			</p>
 			<p class="description"><?php esc_html_e( 'Only Googlebot verified by DNS is logged. Pages served straight from a full-page cache (server cache or CDN) never reach PHP and are not in this report.', 'wpnoinlink' ); ?></p>
 		</div>

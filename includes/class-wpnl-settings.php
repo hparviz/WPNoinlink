@@ -35,6 +35,7 @@ class WPNL_Settings {
 			'remove_oembed'      => 1,
 			'remove_rsd'         => 1,
 			'remove_feed_links'  => 0,
+			'remove_rel_hidden'  => 1,        // drop <link rel=next/prev> to hidden URLs from <head>.
 			'noindex_header'     => 1,        // noindex (meta + X-Robots-Tag) on matching URLs opened directly.
 			'sitemap_exclude'    => 1,        // drop matching URLs from XML sitemaps.
 			'crawl_log'          => 1,        // log verified Googlebot hits.

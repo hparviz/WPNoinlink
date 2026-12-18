@@ -52,3 +52,14 @@ add_action(
 // No background updates in the test site: an update of an older WordPress or WooCommerce
 // puts the site in maintenance mode in the middle of the checks.
 add_filter( 'automatic_updater_disabled', '__return_true' );
+
+// Next / previous page links in <head> for run.sh: one to a hidden URL, one to a normal page.
+add_action(
+	'wp_head',
+	static function () {
+		if ( isset( $_GET['it_rel'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test endpoint.
+			echo '<link rel="next" href="' . esc_url( home_url( '/shop/?orderby=price&paged=2' ) ) . '" />' . "\n";
+			echo '<link rel="prev" href="' . esc_url( home_url( '/sample-page/' ) ) . '" />' . "\n";
+		}
+	}
+);
