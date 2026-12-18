@@ -131,7 +131,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.8.1</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.9.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.6+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -239,7 +239,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.8.1 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.9.0 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -561,6 +561,7 @@ regex:/shop/page/\d+/\?</div>
     </table>
     <p><b>آدرس‌های پنهان بیرون از لینک‌ها (نسخه 1.8):</b> افزونه فقط لینک‌ها را تغییر می‌دهد، ولی گوگل گاهی آدرس را از جاهای دیگر HTML هم برمی‌دارد: منوی کشویی مرتب‌سازی، ویژگی‌های <code>data-*</code> ابزارک فیلتر، تگ <code>&lt;link rel&gt;</code> در head یا داده ساختاریافته (JSON-LD). اسکن پس‌زمینه این آدرس‌ها را هم پیدا می‌کند و در کارت «آدرس‌های پنهان که هنوز بیرون از لینک‌ها دیده می‌شوند» در تب ابزارها، همراه با محل و صفحه‌ای که پیدا شده‌اند، نمایش می‌دهد. این آدرس‌ها همچنان noindex می‌گیرند؛ معمولاً با تنظیمات قالب یا افزونه فیلتر برطرف می‌شوند.</p>
     <p><b>تاریخچه تنظیمات (نسخه 1.8):</b> در تب ابزارها، کارت «تاریخچه تنظیمات» ۱۰ تغییر آخر را نشان می‌دهد: چه قانون یا گروهی اضافه یا حذف شد، کی و توسط چه کسی. اگر تغییری صفحه‌های اشتباهی را پنهان کرد، دکمه «برگرداندن این تغییر» تنظیمات را به نسخه قبل برمی‌گرداند. خود این بازگردانی هم در تاریخچه ثبت می‌شود.</p>
+    <p><b>لینک صفحه بعد و قبل (نسخه 1.9):</b> قالب یا افزونه سئو در صفحه‌های چندصفحه‌ای فیلتر، تگ <code>&lt;link rel="next"&gt;</code> را با آدرس فیلتر در head می‌گذارد و گوگل از آن هم آدرس پیدا می‌کند. گزینه «حذف لینک صفحه بعد / قبل به آدرس‌های پنهان» در کارت «پاک‌سازی head وردپرس» این تگ‌ها را فقط وقتی آدرسشان با قوانین منطبق است حذف می‌کند. این گزینه به‌طور پیش‌فرض روشن است.</p>
   </section>
 
   <!-- FAQ -->
@@ -574,7 +575,7 @@ regex:/shop/page/\d+/\?</div>
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.8.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.9.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

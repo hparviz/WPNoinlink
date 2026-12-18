@@ -63,6 +63,11 @@ grep -qi '<meta name=.robots. content=.[^>]*noindex' <<<"$SHOP"; check "noindex 
 curl -sfI "$URL/shop/?orderby=price" | grep -qi '^x-robots-tag: noindex'; check "X-Robots-Tag on hidden URL" $? ""
 curl -sfL "$URL/sample-page/" | grep -qi '<meta name=.robots. content=.[^>]*noindex'; [ $? -ne 0 ]; check "no noindex on normal page" $? ""
 
+# Next / previous page links in <head>: the one to a hidden URL is removed, the other stays.
+REL="$(curl -sfL "$URL/links/?it_rel=1")"
+grep -q 'rel="next"[^>]*orderby=price' <<<"$REL"; [ $? -ne 0 ]; check "rel next to hidden URL removed" $? ""
+grep -q 'rel="prev"[^>]*sample-page' <<<"$REL"; check "rel prev to normal page kept" $? ""
+
 # Front-end AJAX: links in the response are hidden, whether the handler ends with wp_die() or exit.
 AJ="$(curl -sf -H "Referer: $URL/shop/" "$URL/wp-admin/admin-ajax.php?action=it_json")"
 grep -q 'orderby=price' <<<"$AJ"; [ $? -ne 0 ]; check "ajax json: sorting link hidden" $? "$AJ"

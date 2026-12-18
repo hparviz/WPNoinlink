@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.8.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.9.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -129,9 +129,6 @@ msgstr "نسخه جدید آماده است. از صفحه افزونه‌ها �
 msgid "You have the latest version."
 msgstr "آخرین نسخه را دارید."
 
-#: includes/class-wpnl-admin.php:489
-msgid "GitHub could not be reached. Try again later."
-msgstr "اتصال به گیت‌هاب برقرار نشد. کمی بعد دوباره امتحان کنید."
 
 #: includes/class-wpnl-admin.php:490
 msgid "Settings imported successfully."
@@ -1451,3 +1448,23 @@ msgstr[0] "%d آدرس که قوانین پنهانش می‌کنند هنوز �
 msgid "The background scan found %d address that your rules hide in the HTML of the site, but not as a link."
 msgid_plural "The background scan found %d addresses that your rules hide in the HTML of the site, but not as a link."
 msgstr[0] "اسکن پس‌زمینه %d آدرس پیدا کرد که قوانین شما پنهانش می‌کنند و در HTML سایت هست، ولی نه به‌شکل لینک."
+
+#: includes/class-wpnl-admin.php
+msgid "Remove next / previous page links to hidden URLs"
+msgstr "حذف لینک صفحه بعد / قبل به آدرس‌های پنهان"
+
+#: includes/class-wpnl-admin.php
+msgid "<link rel=\"next\"> in the head of filtered pages; Google follows these too"
+msgstr "<link rel=\"next\"> در head صفحه‌های فیلترشده؛ گوگل این‌ها را هم دنبال می‌کند"
+
+#: includes/class-wpnl-admin.php
+msgid "Next / previous page links (<link rel=next>, <link rel=prev>) to hidden URLs go away with “Remove next / previous page links to hidden URLs”, on by default."
+msgstr "لینک صفحه بعد و قبل (<link rel=next> و <link rel=prev>) به آدرس‌های پنهان با گزینه «حذف لینک صفحه بعد / قبل به آدرس‌های پنهان» حذف می‌شود؛ این گزینه به‌طور پیش‌فرض روشن است."
+
+#: includes/class-wpnl-admin.php
+msgid "GitHub could not be reached: the connection from your server to GitHub is slow or blocked. Try again in a few minutes."
+msgstr "اتصال به GitHub برقرار نشد: ارتباط سرور شما با GitHub کند است یا مسدود شده. چند دقیقه دیگر دوباره امتحان کنید."
+
+#: includes/class-wpnl-updater.php
+msgid "The update could not be downloaded from GitHub: the connection from your server to GitHub is slow or blocked. Please try again in a few minutes."
+msgstr "به‌روزرسانی از GitHub دریافت نشد: ارتباط سرور شما با GitHub کند است یا مسدود شده. لطفاً چند دقیقه دیگر دوباره امتحان کنید."

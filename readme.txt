@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
 * Search Console CSV analyzer and site scanner that suggest rules.
 * Background scan of the whole site from the XML sitemap. It also lists hidden addresses that still appear outside links (data attributes, `<link rel>` tags, JSON-LD).
+* Removes next / previous page links (`<link rel="next">`, `<link rel="prev">`) to hidden URLs from the head.
 * Verified-Googlebot crawl report (reverse and forward DNS) with a before / after comparison and a 90-day chart.
 * Settings history of the last 10 changes, with one-click restore.
 * Automation, each with its own switch: page-cache purge after saving rules, warning when rules would hide important pages, robots.txt conflict check, weekly e-mail report.
@@ -91,6 +92,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_presets`, `wpnl_seo_rules`, `
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.9.0 =
+* New option, on by default: remove next / previous page links (<link rel="next">, <link rel="prev">) to hidden URLs from the head. Themes and SEO plugins print them on paginated filter pages, and Google discovers URLs from them like from links.
+* GitHub updates on servers with a slow connection to GitHub: more time to connect and a second try, for the update check and the download, and a clear message when GitHub still cannot be reached (instead of "cURL error 28").
+* Googlebot report: the colours in the legend now match the chart.
 
 = 1.8.1 =
 * Every value read from the request (form fields, uploaded files, AJAX action, referrer, user agent, IP address) is now sanitized as soon as it is read.

@@ -16,6 +16,9 @@ class WPNL_Updater {
 	const SLUG      = 'wpnoinlink';
 	const TRANSIENT = 'wpnl_gh_release';
 
+	/** Seconds to wait for a connection to GitHub (WordPress waits 10, too short for slow routes). */
+	const CONNECT_TIMEOUT = 30;
+
 	/** Hooks (can be turned off with the wpnl_github_updates filter). */
 	public static function init() {
 		if ( '' === self::repo() || ! apply_filters( 'wpnl_github_updates', true ) ) {
@@ -24,6 +27,63 @@ class WPNL_Updater {
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'check' ) );
 		add_filter( 'plugins_api', array( __CLASS__, 'info' ), 10, 3 );
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_folder' ), 10, 4 );
+		add_filter( 'upgrader_pre_download', array( __CLASS__, 'download' ), 10, 2 );
+		add_action( 'http_api_curl', array( __CLASS__, 'curl_options' ), 10, 3 );
+	}
+
+	/**
+	 * Is the address one of this plugin's GitHub addresses (release check or update package)?
+	 *
+	 * @param mixed $url Address.
+	 * @return bool
+	 */
+	public static function is_own_url( $url ) {
+		$repo = strtolower( self::repo() );
+		if ( '' === $repo || ! is_string( $url ) ) {
+			return false;
+		}
+		$url = strtolower( $url );
+		return 0 === strpos( $url, 'https://api.github.com/repos/' . $repo . '/' ) || 0 === strpos( $url, 'https://github.com/' . $repo . '/' );
+	}
+
+	/**
+	 * Give connections to this plugin's GitHub addresses more time. Servers with a slow route
+	 * to GitHub otherwise stop with "cURL error 28: Connection timed out after 10001 milliseconds".
+	 *
+	 * @param resource|CurlHandle $handle cURL handle.
+	 * @param array               $args   Request arguments.
+	 * @param string              $url    Address.
+	 */
+	public static function curl_options( $handle, $args, $url ) {
+		if ( self::is_own_url( $url ) && defined( 'CURLOPT_CONNECTTIMEOUT' ) ) {
+			curl_setopt( $handle, CURLOPT_CONNECTTIMEOUT, self::CONNECT_TIMEOUT ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- only way to change the connect timeout of a WordPress request.
+		}
+	}
+
+	/**
+	 * Download this plugin's update package, trying a second time when the first try fails,
+	 * and explain a failure in plain words.
+	 *
+	 * @param mixed  $reply   false to let WordPress download, or the result.
+	 * @param string $package Package address.
+	 * @return mixed File path, WP_Error, or $reply unchanged.
+	 */
+	public static function download( $reply, $package ) {
+		if ( false !== $reply || ! self::is_own_url( $package ) || ! function_exists( 'download_url' ) ) {
+			return $reply;
+		}
+		$file = download_url( $package, 300 );
+		if ( is_wp_error( $file ) ) {
+			// Slow connections to GitHub often work on the second try.
+			$file = download_url( $package, 300 );
+		}
+		if ( is_wp_error( $file ) ) {
+			return new WP_Error(
+				'wpnl_download_failed',
+				__( 'The update could not be downloaded from GitHub: the connection from your server to GitHub is slow or blocked. Please try again in a few minutes.', 'wpnoinlink' ) . ' (' . $file->get_error_message() . ')'
+			);
+		}
+		return $file;
 	}
 
 	/** @return string owner/repo or empty. */
@@ -49,16 +109,18 @@ class WPNL_Updater {
 		if ( is_array( $cached ) && ! $force ) {
 			return $cached;
 		}
-		$res  = wp_remote_get(
-			'https://api.github.com/repos/' . self::repo() . '/releases/latest',
-			array(
-				'timeout' => 10,
-				'headers' => array(
-					'Accept'     => 'application/vnd.github+json',
-					'User-Agent' => 'WPNoinlink-Updater',
-				),
-			)
+		$url  = 'https://api.github.com/repos/' . self::repo() . '/releases/latest';
+		$args = array(
+			'timeout' => 20,
+			'headers' => array(
+				'Accept'     => 'application/vnd.github+json',
+				'User-Agent' => 'WPNoinlink-Updater',
+			),
 		);
+		$res  = wp_remote_get( $url, $args );
+		if ( is_wp_error( $res ) || (int) wp_remote_retrieve_response_code( $res ) >= 500 ) {
+			$res = wp_remote_get( $url, $args ); // One more try for a slow or briefly failing connection.
+		}
 		$data = array();
 		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
 			$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
