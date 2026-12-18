@@ -19,6 +19,12 @@ class WPNL_Frontend {
 	/** @var string|null|false Rule matched by the current request URL (false = not computed). */
 	private $request_rule = false;
 
+	/** @var int Level of the page output buffer this plugin opened (0 = none open). */
+	private $page_level = 0;
+
+	/** @var int Level of the AJAX output buffer this plugin opened (0 = none open). */
+	private $ajax_level = 0;
+
 	/** @return WPNL_Frontend */
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -63,7 +69,7 @@ class WPNL_Frontend {
 		}
 
 		if ( WPNL_Settings::value( 'sitemap_exclude' ) && ! $dry ) {
-			add_action( 'template_redirect', array( $this, 'start_sitemap_buffer' ), 0 );
+			add_filter( 'wp_sitemaps_add_provider', array( $this, 'wrap_sitemap_provider' ), 999, 2 );
 			add_filter( 'wpseo_sitemap_entry', array( $this, 'filter_sitemap_entry' ), 999, 1 );
 			add_filter( 'rank_math/sitemap/entry', array( $this, 'filter_sitemap_entry' ), 999, 1 );
 		}
@@ -101,14 +107,48 @@ class WPNL_Frontend {
 		return (bool) apply_filters( 'wpnl_should_process', true );
 	}
 
-	/** Start output buffering. */
+	/**
+	 * Convert the links of the page.
+	 *
+	 * WordPress 6.9+ passes the whole page through the 'wp_template_enhancement_output_buffer'
+	 * filter, from an output buffer that WordPress itself opens and closes, so no buffer of
+	 * our own is needed. On older versions the plugin opens one buffer and closes it itself
+	 * at shutdown (before WordPress flushes the remaining buffers), only if it is still the
+	 * innermost one.
+	 */
 	public function start_buffer() {
-		if ( $this->should_process() ) {
-			$this->buffering = true;
-			// Administrators get the matching rule on each converted link (admin-bar counter).
-			WPNL_Converter::instance()->annotate = WPNL_Settings::value( 'adminbar' ) && current_user_can( 'manage_options' );
-			ob_start( array( $this, 'buffer_callback' ) );
+		if ( ! $this->should_process() ) {
+			return;
 		}
+		$this->buffering = true;
+		// Administrators get the matching rule on each converted link (admin-bar counter).
+		WPNL_Converter::instance()->annotate = WPNL_Settings::value( 'adminbar' ) && current_user_can( 'manage_options' );
+		if ( function_exists( 'wp_start_template_enhancement_output_buffer' ) ) {
+			add_filter( 'wp_template_enhancement_output_buffer', array( $this, 'enhance_output' ), 10, 1 );
+			return;
+		}
+		if ( ob_start( array( $this, 'buffer_callback' ) ) ) {
+			$this->page_level = ob_get_level();
+			add_action( 'shutdown', array( $this, 'end_buffer' ), 0 );
+		}
+	}
+
+	/**
+	 * WordPress 6.9+ template output filter.
+	 *
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	public function enhance_output( $html ) {
+		return $this->buffer_callback( (string) $html );
+	}
+
+	/** Close the page buffer opened by start_buffer() (WordPress before 6.9). */
+	public function end_buffer() {
+		if ( $this->page_level > 0 && ob_get_level() === $this->page_level ) {
+			ob_end_flush();
+		}
+		$this->page_level = 0;
 	}
 
 	/**
@@ -177,11 +217,11 @@ class WPNL_Frontend {
 		if ( ! $is_ajax ) {
 			return false;
 		}
-		$action = isset( $_REQUEST['action'] ) ? (string) wp_unslash( $_REQUEST['action'] ) : '';
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
 		if ( 'heartbeat' === $action || 0 === strpos( $action, 'wpnl_' ) ) {
 			return false;
 		}
-		$referer = isset( $_SERVER['HTTP_REFERER'] ) ? (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+		$referer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
 		// phpcs:enable
 		if ( '' !== $referer && false !== strpos( $referer, '/wp-admin/' ) ) {
 			return false;
@@ -189,9 +229,35 @@ class WPNL_Frontend {
 		return (bool) apply_filters( 'wpnl_convert_ajax', true, $action );
 	}
 
-	/** Buffer the AJAX response. */
+	/**
+	 * Buffer the AJAX response. The buffer is closed by end_ajax_buffer() when the handler
+	 * ends with wp_die() / wp_send_json(), or at shutdown when it ends with exit.
+	 */
 	public function start_ajax_buffer() {
-		ob_start( array( $this, 'ajax_callback' ) );
+		if ( ob_start( array( $this, 'ajax_callback' ) ) ) {
+			$this->ajax_level = ob_get_level();
+			add_filter( 'wp_die_ajax_handler', array( $this, 'end_ajax_buffer_on_die' ), 0 );
+			add_action( 'shutdown', array( $this, 'end_ajax_buffer' ), 0 );
+		}
+	}
+
+	/**
+	 * Close the AJAX buffer just before wp_die() ends the request.
+	 *
+	 * @param callable $handler wp_die handler (returned unchanged).
+	 * @return callable
+	 */
+	public function end_ajax_buffer_on_die( $handler ) {
+		$this->end_ajax_buffer();
+		return $handler;
+	}
+
+	/** Close the AJAX buffer opened by start_ajax_buffer(), if it is still the innermost one. */
+	public function end_ajax_buffer() {
+		if ( $this->ajax_level > 0 && ob_get_level() === $this->ajax_level ) {
+			ob_end_flush();
+		}
+		$this->ajax_level = 0;
 	}
 
 	/**
@@ -335,7 +401,7 @@ class WPNL_Frontend {
 	 * @param string $loc URL.
 	 * @return bool
 	 */
-	private function sitemap_url_matches( $loc ) {
+	public function sitemap_url_matches( $loc ) {
 		return WPNL_Rules::instance()->matches( html_entity_decode( trim( (string) $loc ), ENT_QUOTES | ENT_XML1, 'UTF-8' ) );
 	}
 
@@ -352,34 +418,20 @@ class WPNL_Frontend {
 		return $url;
 	}
 
-	/** Core WordPress sitemaps (wp-sitemap*.xml): filter the XML output. */
-	public function start_sitemap_buffer() {
-		if ( get_query_var( 'sitemap' ) && ! get_query_var( 'sitemap-stylesheet' ) ) {
-			ob_start( array( $this, 'sitemap_callback' ) );
-		}
-	}
-
 	/**
-	 * Remove <url> blocks whose <loc> matches the rules.
+	 * Core WordPress sitemaps (wp-sitemap*.xml): wrap each provider so that its URL list
+	 * leaves out the URLs that match the rules. No output buffer is needed.
 	 *
-	 * @param string $xml Sitemap XML.
-	 * @return string
+	 * @param WP_Sitemaps_Provider $provider Provider.
+	 * @param string               $name     Provider name.
+	 * @return WP_Sitemaps_Provider
 	 */
-	public function sitemap_callback( $xml ) {
-		if ( ! is_string( $xml ) || false === strpos( $xml, '<url>' ) ) {
-			return $xml;
+	public function wrap_sitemap_provider( $provider, $name ) {
+		if ( ! class_exists( 'WP_Sitemaps_Provider' ) || ! $provider instanceof WP_Sitemaps_Provider || $provider instanceof WPNL_Sitemap_Provider ) {
+			return $provider;
 		}
-		$res = preg_replace_callback(
-			'~<url>.*?</url>~s',
-			function ( $m ) {
-				if ( preg_match( '~<loc>(.*?)</loc>~s', $m[0], $loc ) && $this->sitemap_url_matches( $loc[1] ) ) {
-					return '';
-				}
-				return $m[0];
-			},
-			$xml
-		);
-		return null === $res ? $xml : $res;
+		require_once WPNL_DIR . 'includes/class-wpnl-sitemap-provider.php';
+		return new WPNL_Sitemap_Provider( $provider, array( $this, 'sitemap_url_matches' ) );
 	}
 
 	/* ---------------------------------------------------------------------

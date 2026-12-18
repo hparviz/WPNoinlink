@@ -54,15 +54,13 @@ class WPNL_Settings {
 	}
 
 	/**
-	 * Translate a default-rule comment, but only once translations may load (WP 6.7+ warns
-	 * about loading them before init).
+	 * Translations may only load after init (WordPress 6.7+ warns about earlier loading);
+	 * before that the English text of the default rules is used.
 	 *
-	 * @param string $text English text.
-	 * @return string
+	 * @return bool
 	 */
-	private static function t( $text ) {
-		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the literals are listed in wpnl_i18n_extra().
-		return did_action( 'init' ) ? __( $text, 'wpnoinlink' ) : $text;
+	private static function can_translate() {
+		return (bool) did_action( 'init' );
 	}
 
 	/**
@@ -75,13 +73,13 @@ class WPNL_Settings {
 		return implode(
 			"\n",
 			array(
-				'# ' . self::t( 'WooCommerce custom rules (one rule per line; lines starting with # are off)' ),
+				'# ' . ( self::can_translate() ? __( 'WooCommerce custom rules (one rule per line; lines starting with # are off)', 'wpnoinlink' ) : 'WooCommerce custom rules (one rule per line; lines starting with # are off)' ),
 				'',
-				'# ' . self::t( 'Filters on common attributes (if you use parameter filters)' ),
+				'# ' . ( self::can_translate() ? __( 'Filters on common attributes (if you use parameter filters)', 'wpnoinlink' ) : 'Filters on common attributes (if you use parameter filters)' ),
 				'?color',
 				'?size',
 				'',
-				'# ' . self::t( 'Examples; remove the # to activate:' ),
+				'# ' . ( self::can_translate() ? __( 'Examples; remove the # to activate:', 'wpnoinlink' ) : 'Examples; remove the # to activate:' ),
 				'# ?brand',
 				'# /product-tag/*',
 				'# ?product_cat',
@@ -99,7 +97,7 @@ class WPNL_Settings {
 		return implode(
 			"\n",
 			array(
-				'# ' . self::t( 'URLs that must never be hidden (for example a filter page that is an SEO landing page)' ),
+				'# ' . ( self::can_translate() ? __( 'URLs that must never be hidden (for example a filter page that is an SEO landing page)', 'wpnoinlink' ) : 'URLs that must never be hidden (for example a filter page that is an SEO landing page)' ),
 				'# ?filter_brand=samsung',
 			)
 		);
@@ -250,4 +248,19 @@ class WPNL_Settings {
 		}
 		return $out;
 	}
+
+	/**
+	 * Clean multi-line text such as URL lists, rules or JSON: valid UTF-8, no HTML tags,
+	 * no control characters (line breaks and tabs are kept). Unlike sanitize_textarea_field()
+	 * it keeps percent-encoded characters, which addresses in other languages need.
+	 *
+	 * @param mixed $text Text.
+	 * @return string
+	 */
+	public static function clean_text( $text ) {
+		$text = wp_check_invalid_utf8( is_scalar( $text ) ? (string) $text : '', true );
+		$text = preg_replace( '~<[a-z!/?][^>]*>~i', '', $text );
+		return (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $text );
+	}
+
 }

@@ -232,7 +232,7 @@ class WPNL_CLI {
 				'covered' => $item['covered'],
 				'type'    => $item['type'],
 			);
-			if ( 'section' !== $item['type'] && $item['covered'] < $item['count'] ) {
+			if ( 'section' !== $item['type'] && $item['covered'] < $item['count'] && WPNL_Analyzer::valid_rule( $item['rule'] ) ) {
 				$add[] = $item['rule'];
 			}
 		}

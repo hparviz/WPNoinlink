@@ -211,9 +211,35 @@ class WPNL_Admin {
 	}
 
 	/**
-	 * Rule-related fields from a (possibly unsaved) settings form.
+	 * Tags and attributes kept from the page HTML sent for the live preview.
 	 *
-	 * @param array $in Raw input.
+	 * @return array
+	 */
+	private static function preview_tags() {
+		$attrs = array(
+			'href'     => true,
+			'class'    => true,
+			'id'       => true,
+			'rel'      => true,
+			'role'     => true,
+			'tabindex' => true,
+			'target'   => true,
+			'title'    => true,
+			'data-*'   => true,
+		);
+		return array(
+			'a'    => $attrs,
+			'span' => array(
+				'class'  => true,
+				'data-*' => true,
+			),
+		);
+	}
+
+	/**
+	 * Rule fields of the (unsaved) settings form, sanitized like on save.
+	 *
+	 * @param array $in Form values.
 	 * @return array
 	 */
 	private static function rule_fields( array $in ) {
@@ -259,7 +285,8 @@ class WPNL_Admin {
 	public function handle_add_rules() {
 		$this->can_manage();
 		check_admin_referer( 'wpnl_add_rules' );
-		$new = array_filter( array_map( 'sanitize_text_field', array_map( 'wp_unslash', (array) ( $_POST['rules'] ?? array() ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$new = isset( $_POST['rules'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['rules'] ) ) : array();
+		$new = array_filter( $new, array( 'WPNL_Analyzer', 'valid_rule' ) );
 		if ( $new ) {
 			$s        = WPNL_Settings::get();
 			$existing = WPNL_Settings::lines( $s['custom_rules'] );
@@ -294,9 +321,9 @@ class WPNL_Admin {
 		check_admin_referer( 'wpnl_import' );
 		$json = '';
 		if ( ! empty( $_FILES['wpnl_file']['tmp_name'] ) && is_uploaded_file( $_FILES['wpnl_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			$json = (string) file_get_contents( $_FILES['wpnl_file']['tmp_name'], false, null, 0, 1048576 ); // phpcs:ignore
+			$json = WPNL_Settings::clean_text( file_get_contents( $_FILES['wpnl_file']['tmp_name'], false, null, 0, 1048576 ) ); // phpcs:ignore
 		} elseif ( ! empty( $_POST['wpnl_json'] ) ) {
-			$json = (string) wp_unslash( $_POST['wpnl_json'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$json = WPNL_Settings::clean_text( wp_unslash( $_POST['wpnl_json'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by clean_text().
 		}
 		$data = json_decode( $json, true );
 		if ( is_array( $data ) && isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
@@ -468,11 +495,12 @@ class WPNL_Admin {
 			wp_send_json_error( 'forbidden', 403 );
 		}
 		check_ajax_referer( 'wpnl_preview', 'nonce' );
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput
-		$url  = esc_url_raw( wp_unslash( $_POST['url'] ?? '' ) );
-		$html = isset( $_POST['html'] ) ? (string) wp_unslash( $_POST['html'] ) : '';
-		$form = isset( $_POST['form'] ) ? json_decode( (string) wp_unslash( $_POST['form'] ), true ) : array();
-		// phpcs:enable
+		$url = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
+		// Page HTML read by the browser: only the links (and the marks around them) are kept.
+		$html = isset( $_POST['html'] ) ? wp_kses( substr( (string) wp_unslash( $_POST['html'] ), 0, 4 * MB_IN_BYTES ), self::preview_tags() ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by wp_kses().
+		// Unsaved settings form: decoded, then every value is cleaned and only the rule fields are used.
+		$form = isset( $_POST['form'] ) ? json_decode( WPNL_Settings::clean_text( wp_unslash( $_POST['form'] ) ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by clean_text().
+		$form = is_array( $form ) ? map_deep( $form, array( 'WPNL_Settings', 'clean_text' ) ) : array();
 		if ( '' === $html ) {
 			if ( ! WPNL_Rules::is_internal( $url ) ) {
 				wp_send_json_error( 'url' );
@@ -1391,9 +1419,9 @@ class WPNL_Admin {
 		$bg     = false;
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput
 		if ( isset( $_POST['wpnl_analyze'] ) && check_admin_referer( 'wpnl_analyze' ) ) {
-			$text = (string) wp_unslash( $_POST['wpnl_urls'] ?? '' );
+			$text = isset( $_POST['wpnl_urls'] ) ? WPNL_Settings::clean_text( wp_unslash( $_POST['wpnl_urls'] ) ) : '';
 			if ( ! empty( $_FILES['wpnl_csv']['tmp_name'] ) && is_uploaded_file( $_FILES['wpnl_csv']['tmp_name'] ) ) {
-				$text .= "\n" . (string) file_get_contents( $_FILES['wpnl_csv']['tmp_name'], false, null, 0, 10485760 ); // phpcs:ignore
+				$text .= "\n" . WPNL_Settings::clean_text( file_get_contents( $_FILES['wpnl_csv']['tmp_name'], false, null, 0, 10485760 ) ); // phpcs:ignore
 			}
 			$result = WPNL_Analyzer::suggest( WPNL_Analyzer::extract_urls( $text ), ! empty( $_POST['wpnl_suspicious'] ) );
 		} elseif ( isset( $_GET['wpnl_bg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification

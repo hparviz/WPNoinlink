@@ -46,9 +46,20 @@ jobs:
       - run: for f in assets/js/*.js; do node --check "$f"; done
 
   wordpress:
-    name: WordPress + WooCommerce
+    # latest: page links through the core template output buffer (WordPress 6.9+);
+    # 6.8: the plugin's own buffer, closed by the plugin at shutdown.
+    name: WordPress ${{ matrix.wp }} + WooCommerce
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wp: latest
+            wc: ''
+          # WooCommerce 10.7.1 is the last version that supports WordPress 6.8.
+          - wp: '6.8'
+            wc: '10.7.1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,3 +72,22 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Integration tests
         run: bash tests/integration/run.sh
+        env:
+          WPNL_IT_WP: ${{ matrix.wp != 'latest' && matrix.wp || '' }}
+          WPNL_IT_WC: ${{ matrix.wc }}
+
+  plugin-check:
+    name: Plugin Check (WordPress.org edition)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the WordPress.org edition
+        run: bash bin/build.sh && mkdir -p dist/check && unzip -q dist/noinlink.zip -d dist/check
+      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: dist/check/noinlink
+          # Any finding, warnings included, fails the job.
+          strict: true

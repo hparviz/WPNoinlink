@@ -20,6 +20,9 @@ function wpnl_ui_language() {
 
 class WPNL_I18n {
 
+	/** Text domain, used to find language-pack files. */
+	const DOMAIN = 'wpnoinlink';
+
 	/** Register the hooks. */
 	public static function init() {
 		add_filter( 'override_load_textdomain', array( __CLASS__, 'override' ), 10, 2 );
@@ -46,9 +49,17 @@ class WPNL_I18n {
 			unload_textdomain( 'wpnoinlink' );
 		} elseif ( 'fa_IR' === $lang ) {
 			unload_textdomain( 'wpnoinlink', true );
-			// No locale argument: since WordPress 6.5 translations are looked up for the
-			// current locale only, so on an English site the file must be loaded as en_US.
-			load_textdomain( 'wpnoinlink', WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo' );
+			// Bundled file, or the language pack from translate.wordpress.org when the plugin
+			// comes without translation files. No locale argument: since WordPress 6.5
+			// translations are looked up for the current locale only, so on an English site
+			// the file must be loaded as en_US.
+			$mo = WPNL_DIR . 'languages/wpnoinlink-fa_IR.mo';
+			if ( ! is_readable( $mo ) ) {
+				$mo = WP_LANG_DIR . '/plugins/' . self::DOMAIN . '-fa_IR.mo';
+			}
+			if ( is_readable( $mo ) ) {
+				load_textdomain( 'wpnoinlink', $mo );
+			}
 		} else {
 			// Same as WordPress: use the bundled file for the user's language when there is one,
 			// otherwise WordPress loads translations from translate.wordpress.org by itself.

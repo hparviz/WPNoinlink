@@ -32,3 +32,23 @@ add_action(
 	},
 	99
 );
+
+// Front-end AJAX handlers for run.sh: one ends with wp_send_json(), one with a plain exit.
+$wpnl_it_links = '<a href="/shop/?orderby=price">sort</a> <a href="/sample-page/">page</a>';
+add_action(
+	'wp_ajax_nopriv_it_json',
+	static function () use ( $wpnl_it_links ) {
+		wp_send_json_success( array( 'html' => $wpnl_it_links ) );
+	}
+);
+add_action(
+	'wp_ajax_nopriv_it_exit',
+	static function () use ( $wpnl_it_links ) {
+		echo $wpnl_it_links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed test markup.
+		exit;
+	}
+);
+
+// No background updates in the test site: an update of an older WordPress or WooCommerce
+// puts the site in maintenance mode in the middle of the checks.
+add_filter( 'automatic_updater_disabled', '__return_true' );

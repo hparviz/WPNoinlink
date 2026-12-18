@@ -199,7 +199,7 @@ class WPNL_Rules {
 	 */
 	public static function current_url() {
 		$scheme_host = preg_replace( '~^(https?://[^/]+).*$~i', '$1', home_url( '/' ) );
-		$uri         = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$uri         = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		return $scheme_host . $uri;
 	}
 
@@ -302,7 +302,7 @@ class WPNL_Rules {
 			$url = ( is_ssl() ? 'https:' : 'http:' ) . $url;
 		} elseif ( ! preg_match( '~^[a-z][a-z0-9+.-]*:~i', $url ) ) {
 			if ( '?' === $url[0] ) {
-				$base = isset( $_SERVER['REQUEST_URI'] ) ? strtok( wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+				$base = isset( $_SERVER['REQUEST_URI'] ) ? strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' ) : '/';
 				$url  = $base . $url;
 			}
 			$scheme_host = preg_replace( '~^(https?://[^/]+).*$~i', '$1', home_url( '/' ) );

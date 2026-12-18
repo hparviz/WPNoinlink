@@ -64,6 +64,18 @@ class WPNL_Analyzer {
 	}
 
 	/**
+	 * Can a suggested rule be added as it is (one line, no spaces or control characters,
+	 * not a comment)?
+	 *
+	 * @param string $rule Rule.
+	 * @return bool
+	 */
+	public static function valid_rule( $rule ) {
+		$rule = (string) $rule;
+		return '' !== $rule && strlen( $rule ) <= 200 && '#' !== $rule[0] && ! preg_match( '/[\s\x00-\x1F\x7F]/u', $rule );
+	}
+
+	/**
 	 * Build suggestions.
 	 *
 	 * @param string[] $urls            URLs.
@@ -86,6 +98,11 @@ class WPNL_Analyzer {
 			$is_cv = $rules->matches( $url );
 
 			$add = static function ( $rule, $type ) use ( &$groups, $url, $is_cv ) {
+				// A rule is one line without spaces: a parameter name with an encoded line
+				// break, space or control character must not turn into extra rules.
+				if ( ! WPNL_Analyzer::valid_rule( $rule ) ) {
+					return;
+				}
 				if ( ! isset( $groups[ $rule ] ) ) {
 					$groups[ $rule ] = array(
 						'rule'    => $rule,

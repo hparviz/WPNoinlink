@@ -129,9 +129,11 @@ def main(root):
             open(os.path.join(lang, nf), 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))
         elif f.endswith('.mo'):
             os.remove(p)
+    # WordPress.org hands out translations through translate.wordpress.org, so this edition
+    # ships only the .pot template: no .po, .mo or .json translation files.
     for f in os.listdir(lang):
-        if f.endswith('.po'):
-            write_mo(read_po(os.path.join(lang, f)), os.path.join(lang, f[:-3] + '.mo'))
+        if not f.endswith('.pot'):
+            os.remove(os.path.join(lang, f))
 
     os.rename(os.path.join(root, '%s.php' % OLD), os.path.join(root, '%s.php' % NEW))
 

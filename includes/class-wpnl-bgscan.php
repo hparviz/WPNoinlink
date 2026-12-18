@@ -76,6 +76,28 @@ class WPNL_BgScan {
 	}
 
 	/**
+	 * Sitemap index addresses to read, as WordPress and the SEO plugins build them (they
+	 * also work with plain permalinks): the SEO plugin's index first, then the core one.
+	 *
+	 * @return string[]
+	 */
+	public static function sitemap_urls() {
+		$urls = array();
+		if ( class_exists( 'WPSEO_Sitemaps_Router' ) && method_exists( 'WPSEO_Sitemaps_Router', 'get_base_url' ) ) {
+			$urls[] = WPSEO_Sitemaps_Router::get_base_url( 'sitemap_index.xml' );
+		} elseif ( class_exists( 'RankMath\\Sitemap\\Router' ) && method_exists( 'RankMath\\Sitemap\\Router', 'get_base_url' ) ) {
+			$urls[] = call_user_func( array( 'RankMath\\Sitemap\\Router', 'get_base_url' ), 'sitemap_index.xml' );
+		} elseif ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) ) {
+			$urls[] = home_url( '/sitemap_index.xml' );
+		}
+		$core = function_exists( 'get_sitemap_url' ) ? get_sitemap_url( 'index' ) : false;
+		if ( $core ) {
+			$urls[] = $core;
+		}
+		return array_values( array_unique( array_filter( array_map( 'strval', $urls ) ) ) );
+	}
+
+	/**
 	 * Start (or restart) a scan. The links of the previous scan are kept, so links that
 	 * appear for the first time can be marked as new.
 	 *
@@ -84,10 +106,7 @@ class WPNL_BgScan {
 	public static function start( $auto = false ) {
 		$old  = self::state();
 		$prev = $old['links'] ? array_fill_keys( array_keys( $old['links'] ), 1 ) : ( isset( $old['prev'] ) ? $old['prev'] : null );
-		$sitemaps = array( home_url( '/wp-sitemap.xml' ) );
-		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) ) {
-			array_unshift( $sitemaps, home_url( '/sitemap_index.xml' ) );
-		}
+		$sitemaps = self::sitemap_urls();
 		self::save(
 			array(
 				'status'   => 'running',
