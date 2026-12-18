@@ -48,3 +48,7 @@ add_action(
 		exit;
 	}
 );
+
+// No background updates in the test site: an update of an older WordPress or WooCommerce
+// puts the site in maintenance mode in the middle of the checks.
+add_filter( 'automatic_updater_disabled', '__return_true' );

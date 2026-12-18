@@ -87,5 +87,6 @@ for GROUP in admin bgscan; do
 	[ $RC -eq 0 ] || FAIL=1
 done
 
+[ $FAIL -eq 0 ] || { echo "--- Playground log (tail) ---"; tail -40 "$LOG"; }
 [ $FAIL -eq 0 ] && echo "All integration checks passed." || echo "Integration checks failed."
 exit $FAIL
