@@ -27,6 +27,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_add_rules', array( $this, 'handle_add_rules' ) );
 		add_action( 'admin_post_wpnl_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
+		add_action( 'admin_post_wpnl_restore', array( $this, 'handle_restore' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
@@ -128,6 +129,7 @@ class WPNL_Admin {
 			WPNL_Settings::flush();
 			WPNL_Rules::reset();
 			WPNL_Stats::event( 'reset' );
+			WPNL_History::$source = 'reset';
 			return $defaults;
 		}
 
@@ -264,6 +266,7 @@ class WPNL_Admin {
 			$add      = array_diff( $new, $existing );
 			if ( $add ) {
 				$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# " . __( 'Added from the analyzer', 'wpnoinlink' ) . ' ' . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
+				WPNL_History::$source = 'rules';
 				update_option( WPNL_OPTION, $s );
 			}
 		}
@@ -304,9 +307,17 @@ class WPNL_Admin {
 		}
 		unset( $data['_reset'] );
 		// update_option runs sanitize() on the merged array.
+		WPNL_History::$source = 'import';
 		update_option( WPNL_OPTION, array_merge( WPNL_Settings::defaults(), $data ) );
 		WPNL_Stats::event( 'import' );
 		$this->back( 'tools', 'imported' );
+	}
+
+	/** Put back the settings as they were before a change of the history. */
+	public function handle_restore() {
+		$this->guard( 'wpnl_restore' );
+		$t = isset( $_POST['t'] ) ? absint( $_POST['t'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		$this->back( 'tools', WPNL_History::restore( $t ) ? 'restored' : 'restore_failed', '#wpnl-history' );
 	}
 
 	/** Clear the Googlebot log. */
@@ -394,6 +405,7 @@ class WPNL_Admin {
 				/* translators: 1: scanned pages, 2: visible links, 3: suggested rules */
 				echo ' ' . esc_html( sprintf( __( '%1$d pages scanned, %2$d visible links found, %3$d rule suggestions.', 'wpnoinlink' ), $s['done'], count( $s['links'] ), $open ) );
 				self::new_count_text();
+				self::leak_count_text();
 			}
 			?>
 			</p>
@@ -691,6 +703,8 @@ class WPNL_Admin {
 			'update_failed' => array( 'error', __( 'GitHub could not be reached. Try again later.', 'wpnoinlink' ) ),
 			'imported'      => array( 'success', __( 'Settings imported successfully.', 'wpnoinlink' ) ),
 			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
+			'restored'       => array( 'success', __( 'The earlier settings were restored. This restore is in the history too, so it can be undone.', 'wpnoinlink' ) ),
+			'restore_failed' => array( 'error', __( 'That version is no longer in the history.', 'wpnoinlink' ) ),
 			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
 		);
 		$key  = isset( $_GET['wpnl_msg'] ) ? sanitize_key( $_GET['wpnl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1073,6 +1087,7 @@ class WPNL_Admin {
 					if ( 'done' === $s['status'] ) {
 						echo ' ' . esc_html__( 'Finished.', 'wpnoinlink' );
 						self::new_count_text();
+						self::leak_count_text();
 					} elseif ( $s['sitemaps'] ) {
 						echo ' ' . esc_html__( 'The total still grows while more sitemaps are read.', 'wpnoinlink' );
 					}
@@ -1122,6 +1137,52 @@ class WPNL_Admin {
 			/* translators: %d: links */
 			echo ' ' . esc_html( sprintf( _n( '%d link is new since the previous scan.', '%d links are new since the previous scan.', $new, 'wpnoinlink' ), $new ) );
 		}
+	}
+
+	/** Print " N hidden addresses still appear outside links." when there are any. */
+	private static function leak_count_text() {
+		$n = count( WPNL_BgScan::state()['leaks'] );
+		if ( $n ) {
+			/* translators: %d: addresses */
+			echo ' ' . esc_html( sprintf( _n( '%d address that the rules hide still appears outside links.', '%d addresses that the rules hide still appear outside links.', $n, 'wpnoinlink' ), $n ) );
+		}
+	}
+
+	/** Card with the hidden addresses that the background scan found outside links. */
+	private function render_leaks() {
+		$leaks = WPNL_BgScan::state()['leaks'];
+		if ( ! $leaks ) {
+			return;
+		}
+		$rules = WPNL_Rules::instance();
+		?>
+		<div class="card wpnl-leaks" id="wpnl-leaks">
+			<h2 class="title"><?php esc_html_e( 'Hidden addresses that still appear outside links', 'wpnoinlink' ); ?></h2>
+			<p>
+				<?php
+				/* translators: %d: addresses */
+				echo esc_html( sprintf( _n( 'The background scan found %d address that your rules hide in the HTML of the site, but not as a link.', 'The background scan found %d addresses that your rules hide in the HTML of the site, but not as a link.', count( $leaks ), 'wpnoinlink' ), count( $leaks ) ) );
+				?>
+			</p>
+			<p class="description"><?php esc_html_e( 'WPNoinlink changes links (<a href>). Google can also pick up addresses from other places in the HTML: a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head or structured data (JSON-LD). These addresses still get noindex, so they are not indexed, but Google may spend crawl budget on them.', 'wpnoinlink' ); ?></p>
+			<p class="description"><?php esc_html_e( 'They usually come from the theme or a filter plugin: look for a setting that turns them off, or ask its developer whether the widget can work without full addresses. A feed address in <link rel=alternate> goes away with “Remove feed links from head” in the settings.', 'wpnoinlink' ); ?></p>
+			<table class="wpnl-table">
+				<thead><tr><th><?php esc_html_e( 'Address', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Where', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Found on', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th></tr></thead>
+				<?php foreach ( array_slice( $leaks, 0, 100, true ) as $leak => $info ) : ?>
+					<?php $why = $rules->matched_rule( (string) $leak ); ?>
+					<tr>
+						<td class="wpnl-ltr" style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( (string) $leak ) ); ?></td>
+						<td><code class="wpnl-ltr"><?php echo esc_html( $info['w'] ); ?></code></td>
+						<td class="wpnl-ltr" style="overflow-wrap:anywhere"><a href="<?php echo esc_url( $info['p'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( rawurldecode( WPNL_Rules::relative_path( $info['p'] ) ) ); ?></a></td>
+						<td><code class="wpnl-ltr"><?php echo esc_html( (string) $why ); ?></code></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+			<?php if ( count( $leaks ) > 100 ) : ?>
+				<p class="description"><?php esc_html_e( 'Only the first 100 are shown.', 'wpnoinlink' ); ?></p>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	/**
@@ -1442,6 +1503,7 @@ class WPNL_Admin {
 		</div>
 
 		<?php $this->render_bgscan(); ?>
+		<?php $this->render_leaks(); ?>
 
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( '3) Export and import settings', 'wpnoinlink' ); ?></h2>
@@ -1457,6 +1519,52 @@ class WPNL_Admin {
 				<textarea name="wpnl_json" rows="3" class="large-text code" dir="ltr" placeholder="{ ... }"></textarea>
 				<?php submit_button( __( 'Import', 'wpnoinlink' ), 'secondary', '', false ); ?>
 			</form>
+		</div>
+
+		<?php $this->render_history(); ?>
+		<?php
+	}
+
+	/** Card with the last settings changes and a restore button for each. */
+	private function render_history() {
+		$list = WPNL_History::get();
+		?>
+		<div class="card wpnl-history" id="wpnl-history">
+			<h2 class="title"><?php esc_html_e( '4) Settings history', 'wpnoinlink' ); ?></h2>
+			<p><?php esc_html_e( 'The last 10 changes of the settings. If a change hid the wrong pages, put back the version before it with one click.', 'wpnoinlink' ); ?></p>
+			<?php if ( ! $list ) : ?>
+				<p class="description"><?php esc_html_e( 'No changes recorded yet. Changes made from now on show up here.', 'wpnoinlink' ); ?></p>
+			<?php else : ?>
+				<?php foreach ( $list as $i => $entry ) : ?>
+					<?php
+					$changes = WPNL_History::diff( (array) $entry['old'], (array) $entry['new'] );
+					$user    = $entry['user'] ? get_userdata( (int) $entry['user'] ) : null;
+					?>
+					<div class="wpnl-history-item">
+						<p>
+							<strong><?php echo esc_html( WPNL_History::source_label( $entry['source'] ) ); ?></strong>
+							<span class="description">— <?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['t'] ) ); ?><?php echo $user ? ' — ' . esc_html( $user->display_name ) : ''; ?></span>
+							<?php if ( 0 === $i ) : ?>
+								<span class="wpnl-badge"><?php esc_html_e( 'latest', 'wpnoinlink' ); ?></span>
+							<?php endif; ?>
+						</p>
+						<ul>
+							<?php foreach ( array_slice( $changes, 0, 8 ) as $change ) : ?>
+								<li class="wpnl-change-<?php echo esc_attr( $change[0] ); ?>"><?php echo esc_html( ( 'add' === $change[0] ? '+ ' : ( 'remove' === $change[0] ? '− ' : '• ' ) ) . $change[1] ); ?></li>
+							<?php endforeach; ?>
+							<?php if ( count( $changes ) > 8 ) : ?>
+								<li><?php echo esc_html( sprintf( /* translators: %d: number of further changes */ __( '… and %d more', 'wpnoinlink' ), count( $changes ) - 8 ) ); ?></li>
+							<?php endif; ?>
+						</ul>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm(<?php echo esc_attr( wp_json_encode( 0 === $i ? __( 'Undo this change?', 'wpnoinlink' ) : __( 'Put back the settings as they were before this change? The changes made after it are undone too.', 'wpnoinlink' ) ) ); ?>);">
+							<?php wp_nonce_field( 'wpnl_restore' ); ?>
+							<input type="hidden" name="action" value="wpnl_restore">
+							<input type="hidden" name="t" value="<?php echo (int) $entry['t']; ?>">
+							<?php submit_button( 0 === $i ? __( 'Undo this change', 'wpnoinlink' ) : __( 'Restore the version before this change', 'wpnoinlink' ), 'secondary small', '', false ); ?>
+						</form>
+					</div>
+				<?php endforeach; ?>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

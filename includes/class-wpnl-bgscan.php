@@ -48,6 +48,7 @@ class WPNL_BgScan {
 			'seen'     => 1, // 0 = finished, the result was not looked at yet (admin notice).
 			'prev'     => null, // Links of the previous scan (link => 1), to mark new ones.
 			'auto'     => 0,    // Started by the monthly repeat.
+			'leaks'    => array(), // Hidden addresses found outside links: address => [p => page, w => where].
 		);
 	}
 
@@ -100,6 +101,7 @@ class WPNL_BgScan {
 				'links'    => array(),
 				'prev'     => $prev,
 				'auto'     => $auto ? 1 : 0,
+				'leaks'    => array(),
 			)
 		);
 	}
@@ -292,11 +294,19 @@ class WPNL_BgScan {
 			$url = array_shift( $s['queue'] );
 			++$s['done'];
 			self::save( $s ); // Counted before the request: a page that kills the request is not tried again.
-			$links = WPNL_Analyzer::scan_page( $url, 10 );
-			if ( is_wp_error( $links ) ) {
+			$page = WPNL_Analyzer::scan_page_full( $url, 10 );
+			if ( is_wp_error( $page ) ) {
 				++$s['failed'];
 			} else {
-				foreach ( $links as $link ) {
+				foreach ( $page['leaks'] as $leak => $where ) {
+					if ( ! isset( $s['leaks'][ $leak ] ) && count( $s['leaks'] ) < 500 ) {
+						$s['leaks'][ $leak ] = array(
+							'p' => $url,
+							'w' => $where,
+						);
+					}
+				}
+				foreach ( $page['links'] as $link ) {
 					if ( count( $s['links'] ) >= 3000 ) {
 						break;
 					}

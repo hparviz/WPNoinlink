@@ -91,6 +91,7 @@ if ( ! function_exists( 'is_rtl' ) ) { function is_rtl() { return false; } }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $f = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">'; if ( $echo ) { echo $f; } return $f; }
 
 require WPNL_DIR . 'includes/class-wpnl-settings.php';
+require WPNL_DIR . 'includes/class-wpnl-history.php';
 require WPNL_DIR . 'includes/class-wpnl-i18n.php';
 require WPNL_DIR . 'includes/class-wpnl-seo.php';
 require WPNL_DIR . 'includes/class-wpnl-rules.php';

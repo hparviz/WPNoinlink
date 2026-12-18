@@ -360,6 +360,9 @@ class WPNL_CLI {
 		if ( $s['nomap'] ) {
 			WP_CLI::error( 'No XML sitemap found (wp-sitemap.xml or sitemap_index.xml).' );
 		}
+		if ( $s['leaks'] ) {
+			WP_CLI::warning( sprintf( '%d addresses that the rules hide still appear outside links (attributes or JSON-LD). See the Tools tab of WPNoinlink.', count( $s['leaks'] ) ) );
+		}
 		$result = WPNL_BgScan::suggestions();
 		if ( ! $result || ! $result['items'] ) {
 			WP_CLI::success( sprintf( 'Scanned %d pages: nothing to add.', $s['done'] ) );
@@ -397,7 +400,9 @@ class WPNL_CLI {
 	private function set( array $changes ) {
 		$clean = WPNL_Admin::instance()->sanitize( array_merge( WPNL_Settings::get(), $changes ) );
 		remove_all_filters( 'sanitize_option_' . WPNL_OPTION );
+		WPNL_History::$source = 'cli';
 		update_option( WPNL_OPTION, $clean );
+		WPNL_History::$source = 'settings';
 		WPNL_Settings::flush();
 		WPNL_Rules::reset();
 	}
