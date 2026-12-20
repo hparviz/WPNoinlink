@@ -1709,6 +1709,8 @@ class WPNL_Admin {
 			<p class="description"><?php esc_html_e( 'Only Googlebot verified by DNS is logged. Pages served straight from a full-page cache (server cache or CDN) never reach PHP and are not in this report.', 'wpnoinlink' ); ?></p>
 		</div>
 
+		<?php $this->render_crawl_suggestions(); ?>
+
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( 'Most frequent rules', 'wpnoinlink' ); ?></h2>
 			<?php if ( ! $rules ) : ?>
@@ -1743,6 +1745,51 @@ class WPNL_Admin {
 				<input type="hidden" name="action" value="wpnl_clear_log">
 				<?php submit_button( __( 'Clear log', 'wpnoinlink' ), 'delete', '', false ); ?>
 			</form>
+		</div>
+		<?php
+	}
+
+	/** Googlebot report: rules suggested by what Googlebot crawled and no rule hides yet. */
+	private function render_crawl_suggestions() {
+		$items = WPNL_Crawl_Log::suggestions( 20 );
+		?>
+		<div class="card" id="wpnl-crawl-suggestions">
+			<h2 class="title"><?php esc_html_e( 'Rule suggestions from Googlebot’s crawl', 'wpnoinlink' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Addresses that verified Googlebot requested in the last 30 days and that no rule hides yet: filter, sorting and action parameters and action pages, grouped by the rule that would hide them. Most requested first.', 'wpnoinlink' ); ?></p>
+			<?php if ( ! $items ) : ?>
+				<p><span class="wpnl-badge ok"><?php esc_html_e( 'Nothing to add', 'wpnoinlink' ); ?></span>
+					<?php esc_html_e( 'Googlebot has not crawled filter, sorting or action addresses that are still visible. New requests are counted as Googlebot visits the site.', 'wpnoinlink' ); ?></p>
+			<?php else : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<?php wp_nonce_field( 'wpnl_add_rules' ); ?>
+					<input type="hidden" name="action" value="wpnl_add_rules">
+					<table class="wpnl-table">
+						<thead><tr><th></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Googlebot requests', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Last request', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Example', 'wpnoinlink' ); ?></th></tr></thead>
+						<tbody>
+						<?php foreach ( $items as $item ) : ?>
+							<?php
+							$fields                 = WPNL_Settings::get();
+							$fields['custom_rules'] = rtrim( (string) $fields['custom_rules'] ) . "\n" . $item['rule'];
+							$risky                  = class_exists( 'WPNL_Guard' ) ? WPNL_Guard::risky( $fields ) : array();
+							?>
+							<tr>
+								<td><input type="checkbox" name="rules[]" value="<?php echo esc_attr( $item['rule'] ); ?>" <?php checked( ! $risky ); ?>></td>
+								<td><code class="wpnl-ltr"><?php echo esc_html( $item['rule'] ); ?></code>
+									<?php if ( $risky ) : ?>
+										<br><span class="wpnl-badge warn"><?php esc_html_e( 'Would hide important pages', 'wpnoinlink' ); ?></span>
+									<?php endif; ?>
+								</td>
+								<td><?php echo (int) $item['count']; ?></td>
+								<td style="white-space:nowrap"><?php echo esc_html( $item['last'] ); ?></td>
+								<td class="wpnl-ltr" style="max-width:420px;overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $item['sample'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p class="description"><?php esc_html_e( 'Before adding a rule, make sure it does not hide pages you want in Google. Rules that would hide the home page, shop, categories, products, posts or pages are not selected.', 'wpnoinlink' ); ?></p>
+					<?php submit_button( __( 'Add selected rules', 'wpnoinlink' ), 'primary', 'submit', false ); ?>
+				</form>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

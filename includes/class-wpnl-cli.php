@@ -248,12 +248,31 @@ class WPNL_CLI {
 	/**
 	 * Show the Googlebot crawl summary (first week compared with the last week).
 	 *
+	 * ## OPTIONS
+	 *
+	 * [--suggest]
+	 * : Also list the rules suggested by what Googlebot crawled in the last 30 days and no rule hides yet.
+	 *
+	 * [--format=<format>]
+	 * : Format of the suggestions: table, csv or json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function log( $args, $assoc_args ) {
 		$log = WPNL_Crawl_Log::get();
 		$cmp = WPNL_Stats::compare( $log['days'] );
+		if ( ! empty( $assoc_args['suggest'] ) ) {
+			$items = WPNL_Crawl_Log::suggestions( 100 );
+			if ( ! $items ) {
+				WP_CLI::line( 'No suggestions: Googlebot has not crawled filter, sorting or action addresses that are still visible.' );
+			} else {
+				WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $items, array( 'rule', 'count', 'last', 'sample' ) );
+			}
+		}
 		if ( ! $cmp ) {
 			WP_CLI::line( 'Not enough crawl data yet.' );
 			return;
