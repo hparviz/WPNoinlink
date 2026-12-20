@@ -16,6 +16,12 @@ class WPNL_Crawl_Log {
 	const KEEP     = 90;  // Days.
 	const RECENT   = 100; // Last hits kept.
 
+	/** Days of Googlebot requests that rule suggestions are based on. */
+	const SUGGEST_DAYS = 30;
+
+	/** Most candidate rules kept. */
+	const SUGGEST_MAX = 200;
+
 	/**
 	 * Is the user agent a Google crawler?
 	 *
@@ -178,6 +184,8 @@ class WPNL_Crawl_Log {
 		if ( null !== $rule ) {
 			++$log['days'][ $day ]['matched'];
 			$log['days'][ $day ]['rules'][ $rule ] = ( $log['days'][ $day ]['rules'][ $rule ] ?? 0 ) + 1;
+		} else {
+			$log['uncovered'] = self::track_uncovered( isset( $log['uncovered'] ) && is_array( $log['uncovered'] ) ? $log['uncovered'] : array(), $url, $day );
 		}
 
 		array_unshift(
@@ -200,6 +208,109 @@ class WPNL_Crawl_Log {
 		ksort( $log['days'] );
 
 		update_option( self::OPTION, $log, false );
+	}
+
+	/**
+	 * Count a crawled URL that no rule hides under the rules that would hide it
+	 * (parameters such as ?add_to_wishlist, groups such as ?filter_*, action paths).
+	 *
+	 * @param array  $uncovered Rule => array( t => type, s => example URL, d => day => count ).
+	 * @param string $url       Crawled URL.
+	 * @param string $day       Y-m-d.
+	 * @return array
+	 */
+	public static function track_uncovered( array $uncovered, $url, $day ) {
+		if ( ! class_exists( 'WPNL_Analyzer' ) ) {
+			require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
+		}
+		$res = WPNL_Analyzer::suggest( array( (string) $url ), true );
+		foreach ( $res['items'] as $item ) {
+			// A whole section (/product/*) is never suggested from crawling: too broad.
+			if ( 'section' === $item['type'] || $item['covered'] >= $item['count'] || ! WPNL_Analyzer::valid_rule( $item['rule'] ) ) {
+				continue;
+			}
+			$r = $item['rule'];
+			if ( ! isset( $uncovered[ $r ] ) ) {
+				$uncovered[ $r ] = array(
+					't' => $item['type'],
+					'd' => array(),
+				);
+			}
+			$uncovered[ $r ]['s']         = substr( (string) $url, 0, 500 );
+			$uncovered[ $r ]['d'][ $day ] = ( $uncovered[ $r ]['d'][ $day ] ?? 0 ) + 1;
+		}
+
+		$min = gmdate( 'Y-m-d', time() - self::SUGGEST_DAYS * DAY_IN_SECONDS );
+		foreach ( $uncovered as $r => $entry ) {
+			foreach ( array_keys( (array) $entry['d'] ) as $d ) {
+				if ( $d < $min ) {
+					unset( $uncovered[ $r ]['d'][ $d ] );
+				}
+			}
+			if ( empty( $uncovered[ $r ]['d'] ) ) {
+				unset( $uncovered[ $r ] );
+			}
+		}
+		if ( count( $uncovered ) > self::SUGGEST_MAX ) {
+			uasort(
+				$uncovered,
+				static function ( $a, $b ) {
+					return array_sum( $b['d'] ) <=> array_sum( $a['d'] );
+				}
+			);
+			$uncovered = array_slice( $uncovered, 0, self::SUGGEST_MAX, true );
+		}
+		return $uncovered;
+	}
+
+	/**
+	 * Rules suggested by what verified Googlebot crawled in the last 30 days and no rule hides
+	 * yet, most requested first. WordPress query variables (?p, ?page_id, ?paged, ?lang …) are
+	 * left out: they open real pages.
+	 *
+	 * @param int $limit Most suggestions returned.
+	 * @return array[] Each: rule, type, count, last (Y-m-d), sample.
+	 */
+	public static function suggestions( $limit = 20 ) {
+		$log   = self::get();
+		$min   = gmdate( 'Y-m-d', time() - self::SUGGEST_DAYS * DAY_IN_SECONDS );
+		$qvars = isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->public_query_vars ) ? (array) $GLOBALS['wp']->public_query_vars : array();
+		$qvars = array_merge( $qvars, array( 'p', 'page_id', 'paged', 'page', 'cat', 'tag', 'author', 'lang', 'preview' ) );
+		$rules = WPNL_Rules::instance();
+		$out   = array();
+		foreach ( (array) ( $log['uncovered'] ?? array() ) as $rule => $entry ) {
+			$days = array_filter(
+				(array) ( $entry['d'] ?? array() ),
+				static function ( $d ) use ( $min ) {
+					return $d >= $min;
+				},
+				ARRAY_FILTER_USE_KEY
+			);
+			if ( ! $days || empty( $entry['s'] ) ) {
+				continue;
+			}
+			if ( 'param' === ( $entry['t'] ?? '' ) && in_array( substr( (string) $rule, 1 ), $qvars, true ) ) {
+				continue;
+			}
+			// Covered in the meantime (a rule was added later).
+			if ( $rules->matches( $entry['s'] ) ) {
+				continue;
+			}
+			$out[] = array(
+				'rule'   => (string) $rule,
+				'type'   => (string) ( $entry['t'] ?? '' ),
+				'count'  => (int) array_sum( $days ),
+				'last'   => (string) max( array_keys( $days ) ),
+				'sample' => (string) $entry['s'],
+			);
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return $b['count'] <=> $a['count'];
+			}
+		);
+		return array_slice( $out, 0, $limit );
 	}
 
 	/**

@@ -60,6 +60,26 @@ function wpnl_it_run( $group ) {
 		$html = ob_get_clean();
 		$ok( 'dashboard widget renders', false !== strpos( $html, 'page=wpnoinlink&amp;tab=crawl' ) || false !== strpos( $html, 'page=wpnoinlink&#038;tab=crawl' ), substr( wp_strip_all_tags( $html ), 0, 120 ) );
 
+		// Rule suggestions from Googlebot's crawl, with the real WordPress / WooCommerce query variables.
+		$day = gmdate( 'Y-m-d' );
+		$unc = array();
+		foreach ( array( '/shop/?brandx=nike', '/shop/?brandx=puma', '/?product=test-product', '/?page_id=2', '/shop/?orderby=price' ) as $path ) {
+			$unc = WPNL_Crawl_Log::track_uncovered( $unc, home_url( $path ), $day );
+		}
+		update_option( WPNL_Crawl_Log::OPTION, array( 'days' => array(), 'recent' => array(), 'uncovered' => $unc ), false );
+		$sug = array_column( WPNL_Crawl_Log::suggestions(), 'count', 'rule' );
+		$ok( 'crawl suggestions count uncovered parameter', isset( $sug['?brandx'] ) && 2 === $sug['?brandx'], wp_json_encode( $sug ) );
+		$ok( 'crawl suggestions skip query variables', ! isset( $sug['?product'] ) && ! isset( $sug['?page_id'] ) && ! isset( $sug['?orderby'] ), wp_json_encode( $sug ) );
+		$render = new ReflectionMethod( 'WPNL_Admin', 'render_crawl_suggestions' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$render->setAccessible( true );
+		}
+		ob_start();
+		$render->invoke( WPNL_Admin::instance() );
+		$card = ob_get_clean();
+		$ok( 'crawl suggestions card lists the rule', false !== strpos( $card, 'value="?brandx"' ) && false !== strpos( $card, 'wpnl_add_rules' ), substr( wp_strip_all_tags( $card ), 0, 160 ) );
+		delete_option( WPNL_Crawl_Log::OPTION );
+
 		// Settings history: real option updates are recorded and can be undone.
 		$ok( 'history records real changes', count( WPNL_History::get() ) >= 2 && 1 === (int) WPNL_History::get()[0]['user'], (string) count( WPNL_History::get() ) );
 		$before = WPNL_Settings::get()['custom_rules'];

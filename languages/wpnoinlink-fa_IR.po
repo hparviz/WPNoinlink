@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.9.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.10.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1468,3 +1468,31 @@ msgstr "اتصال به GitHub برقرار نشد: ارتباط سرور شما
 #: includes/class-wpnl-updater.php
 msgid "The update could not be downloaded from GitHub: the connection from your server to GitHub is slow or blocked. Please try again in a few minutes."
 msgstr "به‌روزرسانی از GitHub دریافت نشد: ارتباط سرور شما با GitHub کند است یا مسدود شده. لطفاً چند دقیقه دیگر دوباره امتحان کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Rule suggestions from Googlebot’s crawl"
+msgstr "پیشنهاد قانون از روی خزش Googlebot"
+
+#: includes/class-wpnl-admin.php
+msgid "Addresses that verified Googlebot requested in the last 30 days and that no rule hides yet: filter, sorting and action parameters and action pages, grouped by the rule that would hide them. Most requested first."
+msgstr "آدرس‌هایی که Googlebot تأییدشده در ۳۰ روز گذشته درخواست کرده و هنوز هیچ قانونی پنهانشان نمی‌کند: پارامترهای فیلتر، مرتب‌سازی و عملیات و صفحه‌های عملیاتی، دسته‌بندی‌شده بر اساس قانونی که پنهانشان می‌کند. پرتکرارترین‌ها اول."
+
+#: includes/class-wpnl-admin.php
+msgid "Googlebot has not crawled filter, sorting or action addresses that are still visible. New requests are counted as Googlebot visits the site."
+msgstr "Googlebot آدرس فیلتر، مرتب‌سازی یا عملیاتی که هنوز دیده می‌شود نخزیده است. درخواست‌های جدید با هر بار آمدن Googlebot شمرده می‌شوند."
+
+#: includes/class-wpnl-admin.php
+msgid "Googlebot requests"
+msgstr "درخواست‌های Googlebot"
+
+#: includes/class-wpnl-admin.php
+msgid "Last request"
+msgstr "آخرین درخواست"
+
+#: includes/class-wpnl-admin.php
+msgid "Would hide important pages"
+msgstr "صفحه‌های مهم را پنهان می‌کند"
+
+#: includes/class-wpnl-admin.php
+msgid "Before adding a rule, make sure it does not hide pages you want in Google. Rules that would hide the home page, shop, categories, products, posts or pages are not selected."
+msgstr "قبل از افزودن قانون مطمئن شوید صفحه‌هایی را که می‌خواهید در گوگل باشند پنهان نمی‌کند. قانون‌هایی که صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها یا برگه‌ها را پنهان کنند انتخاب نشده‌اند."

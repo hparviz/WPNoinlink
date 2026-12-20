@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Dry run: counts what would be hidden without changing anything.
 * Live preview of unsaved rule changes on a real page.
 * Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
-* Search Console CSV analyzer and site scanner that suggest rules.
+* Search Console CSV analyzer and site scanner that suggest rules, and rule suggestions from what verified Googlebot actually crawls.
 * Background scan of the whole site from the XML sitemap. It also lists hidden addresses that still appear outside links (data attributes, `<link rel>` tags, JSON-LD).
 * Removes next / previous page links (`<link rel="next">`, `<link rel="prev">`) to hidden URLs from the head.
 * Verified-Googlebot crawl report (reverse and forward DNS) with a before / after comparison and a 90-day chart.
@@ -92,6 +92,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_presets`, `wpnl_seo_rules`, `
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.10.0 =
+* Googlebot report: rule suggestions from what verified Googlebot actually crawls. Filter, sorting and action addresses that Googlebot requested in the last 30 days and that no rule hides yet are counted under the rule that would hide them, most requested first, and can be added with one click. Rules that would hide the home page, shop, categories, products, posts or pages are not selected, and WordPress query variables (?p, ?page_id, ?paged …) are never suggested.
+* WP-CLI: wp wpnl log --suggest lists the same suggestions.
 
 = 1.9.0 =
 * New option, on by default: remove next / previous page links (<link rel="next">, <link rel="prev">) to hidden URLs from the head. Themes and SEO plugins print them on paginated filter pages, and Google discovers URLs from them like from links.
