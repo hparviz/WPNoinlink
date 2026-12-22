@@ -153,9 +153,15 @@ async function run() {
 	await shot( 'guide/automation.webp', [ '.wpnl-automation' ] );
 
 	await open( page );
-	await js( `(() => { const t = document.querySelector( '#wpnl_custom' ); t.value += '\\n/shop*'; t.dispatchEvent( new Event( 'input', { bubbles: true } ) ); document.querySelector( '#wpnl-preview-run' ).click(); })()` );
-	await until( 'live preview', () => js( "! document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) && document.querySelector( '#wpnl-preview-out' ).innerText.includes( '/shop*' )" ), 60 );
-	await sleep( 1500 );
+	await js( "(() => { const t = document.querySelector( '#wpnl_custom' ); t.value += '\\n/shop*'; t.dispatchEvent( new Event( 'input', { bubbles: true } ) ); })()" );
+	await sleep( 1000 );
+	// On a slow machine the shop page can take longer than the preview waits: ask again.
+	await until( 'live preview', () => js( `(() => {
+		if ( document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) ) return false;
+		if ( document.querySelector( '#wpnl-preview-out' ).innerText.includes( '/shop*' ) ) return true;
+		document.querySelector( '#wpnl-preview-run' ).click();
+		return false;
+	})()` ), 150 );
 	await shot( 'guide/preview.webp', [ '#wpnl-preview' ] );
 
 	for ( const [ name, path ] of [ [ 'test-yes', '/shop/?orderby=price' ], [ 'test-no', '/product/test-product/' ] ] ) {
