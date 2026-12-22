@@ -20,6 +20,9 @@ class WPNL_Cleanup {
 	/** Days until the sitemap ends. */
 	const DAYS = 90;
 
+	/** Days after which a sitemap that Google has not read needs a look. */
+	const UNREAD_DAYS = 14;
+
 	/** Hooks. */
 	public static function init() {
 		// Before WordPress looks for a page: the sitemap needs no rewrite rule.
@@ -139,17 +142,79 @@ class WPNL_Cleanup {
 	}
 
 	/**
+	 * Where the clean-up stands, for the dashboard, the weekly report and Site Health.
+	 *
+	 * @return array|null state (empty | finished | ended | disabled | dry_run | noindex | unread | running),
+	 *                    seen, total; null without a clean-up.
+	 */
+	public static function status() {
+		$c = self::get();
+		if ( ! $c ) {
+			return null;
+		}
+		$out     = array(
+			'state' => 'running',
+			'seen'  => count( array_intersect_key( self::seen(), $c['urls'] ) ),
+			'total' => count( $c['urls'] ),
+		);
+		$blocker = self::blocker();
+		if ( ! $c['urls'] ) {
+			$out['state'] = 'empty';
+		} elseif ( ! self::pending( $c, 1 ) ) {
+			$out['state'] = 'finished';
+		} elseif ( time() >= $c['until'] ) {
+			$out['state'] = 'ended';
+		} elseif ( '' !== $blocker ) {
+			$out['state'] = $blocker;
+		} elseif ( ! $c['read'] && time() - $c['t'] >= self::UNREAD_DAYS * DAY_IN_SECONDS ) {
+			$out['state'] = 'unread';
+		}
+		return $out;
+	}
+
+	/**
+	 * What to do in a state.
+	 *
+	 * @param string $state State of status().
+	 * @return string '' when there is nothing to do.
+	 */
+	public static function message( $state ) {
+		switch ( $state ) {
+			case 'empty':
+				return __( 'No URL of the list is hidden by your rules, so there is nothing to clean up.', 'wpnoinlink' );
+			case 'finished':
+				return __( 'The sitemap has ended. Remove it from Search Console and delete the clean-up in the Tools tab.', 'wpnoinlink' );
+			case 'ended':
+				return __( 'The 90 days are over and the sitemap has ended. Upload a new export to go on with the rest.', 'wpnoinlink' );
+			case 'disabled':
+				return __( 'The sitemap is paused: link conversion is off, so these URLs get no noindex.', 'wpnoinlink' );
+			case 'dry_run':
+				return __( 'The sitemap is paused: in dry run these URLs get no noindex.', 'wpnoinlink' );
+			case 'noindex':
+				return __( 'The sitemap is paused: “noindex on matching URLs” is off in the settings.', 'wpnoinlink' );
+			case 'unread':
+				/* translators: %d: days */
+				return sprintf( __( 'Google has not read the sitemap in %d days. Check in Search Console → Sitemaps that its address was submitted without a mistake.', 'wpnoinlink' ), self::UNREAD_DAYS );
+		}
+		return '';
+	}
+
+	/**
 	 * URLs Google still has to crawl again and that the rules hide now.
 	 *
-	 * @param array $c Clean-up.
+	 * @param array $c   Clean-up.
+	 * @param int   $max Stop after this many; 0 = all.
 	 * @return array Key => URL.
 	 */
-	public static function pending( array $c ) {
+	public static function pending( array $c, $max = 0 ) {
 		$rules = WPNL_Rules::instance();
 		$out   = array();
 		foreach ( array_diff_key( $c['urls'], self::seen() ) as $key => $url ) {
 			if ( $rules->matches( $url ) ) {
 				$out[ $key ] = $url;
+				if ( $max && count( $out ) >= $max ) {
+					break;
+				}
 			}
 		}
 		return $out;

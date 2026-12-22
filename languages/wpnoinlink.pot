@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.12.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.13.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -987,7 +987,7 @@ msgid "WPNoinlink"
 msgstr ""
 
 #: wpnoinlink.php (header)
-msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript."
+msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching links become elements without an href that still work with JavaScript."
 msgstr ""
 
 #: includes/class-wpnl-admin.php
@@ -1589,7 +1589,7 @@ msgid "Finished"
 msgstr ""
 
 #: includes/class-wpnl-admin.php
-msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up here."
+msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up in the Tools tab."
 msgstr ""
 
 #: includes/class-wpnl-admin.php
@@ -1742,3 +1742,77 @@ msgid "robots.txt blocks %d of these URLs, so Google cannot see its noindex."
 msgid_plural "robots.txt blocks %d of these URLs, so Google cannot see their noindex."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/class-wpnl-admin.php
+msgid "Compare Search Console exports"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Every Excel or zip export you upload on this page is remembered. Upload a newer export of the same reason after a few weeks to see which URLs left the report and which are new. (A single CSV file has neither the name of the reason nor the chart.)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s to %2$s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "This is the first export of this reason. The comparison starts with the next one."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Since the export of %1$s: %2$s URLs left the report, %3$s are new."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Search Console exports at most 1,000 URLs, and one of the two lists is full. These two numbers are therefore not exact; trust the chart."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "New ones that your rules already hide: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "New ones without a rule: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "URLs that left the report: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "A URL that left was either indexed or moved to another reason, for example “Excluded by noindex”, which is the goal for hidden URLs."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Delete these numbers"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The numbers of this reason were deleted."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+#, php-format
+msgid "Google has not read the sitemap in %d days. Check in Search Console → Sitemaps that its address was submitted without a mistake."
+msgstr ""
+
+#: includes/class-wpnl-dashboard.php
+msgid "Clean-up: old URLs Googlebot visited again"
+msgstr ""
+
+#: includes/class-wpnl-dashboard.php
+msgid "Open"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink clean-up of old URLs needs your attention"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink clean-up of old URLs is running"
+msgstr ""

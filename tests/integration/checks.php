@@ -94,6 +94,25 @@ function wpnl_it_run( $group ) {
 	if ( 'admin' === $group ) {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		wp_set_current_user( 1 );
+		$info = get_plugins()['wpnoinlink/wpnoinlink.php'] ?? array( 'Description' => '<' );
+		$ok( 'plugin description is plain text', false === strpos( $info['Description'], '<' ), $info['Description'] );
+
+		// Search Console exports: two reports of one reason, and the card in Tools.
+		$rep = static function ( $path, $date, $n ) {
+			return array( 'issue' => 'Crawled <b>x</b>', 'scope' => 'All', 'chart' => array( '2026-11-01' => 9, $date => $n ), 'urls' => array( home_url( $path ) ) );
+		};
+		$key = WPNL_Exports::record( $rep( '/shop/?orderby=price', '2026-11-10', 7 ) );
+		WPNL_Exports::record( $rep( '/shop/?orderby=date', '2026-11-20', 4 ) );
+		$card = new ReflectionMethod( 'WPNL_Admin', 'render_exports' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$card->setAccessible( true );
+		}
+		ob_start();
+		$card->invoke( WPNL_Admin::instance() );
+		$html = ob_get_clean();
+		$ok( 'exports: card compares two exports', false !== strpos( $html, '<polyline' ) && false !== strpos( $html, '?orderby × 1' ) && false === strpos( $html, '<b>x' ), substr( wp_strip_all_tags( $html ), 0, 300 ) );
+		WPNL_Exports::forget( $key );
+		$ok( 'exports: deleted', array() === WPNL_Exports::all() );
 		$ok( 'plugin active', defined( 'WPNL_VERSION' ) && class_exists( 'WPNL_Health' ) && class_exists( 'WPNL_Dashboard' ), defined( 'WPNL_VERSION' ) ? WPNL_VERSION : '' );
 		$ok( 'woocommerce active', class_exists( 'WooCommerce' ) );
 		$ok( 'shop rule hides sorting', WPNL_Rules::instance()->matches( home_url( '/shop/?orderby=price' ) ) );

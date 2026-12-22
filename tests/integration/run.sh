@@ -48,9 +48,9 @@ check() { # name, condition result (0 = pass), detail
 	if [ "$2" -eq 0 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; FAIL=1; fi
 }
 
-# The WP-CLI commands (status, test, bgscan, cleanup, access-log) run as blueprint steps: a failing step stops
+# The WP-CLI commands (status, test, bgscan, cleanup, exports, access-log) run as blueprint steps: a failing step stops
 # Playground before the server starts, so reaching this line means they passed.
-echo "ok   wp wpnl status, test, bgscan, cleanup and access-log"
+echo "ok   wp wpnl status, test, bgscan, cleanup, exports and access-log"
 
 # Front end: sorting and cart links are hidden, normal links stay, hidden URLs get noindex.
 PAGE="$(curl -sfL "$URL/links/")"

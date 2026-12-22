@@ -54,6 +54,130 @@ class WPNL_Import {
 	}
 
 	/**
+	 * A Search Console report with its chart and the name of the reason (Excel or zip export).
+	 * The sheets are told apart by their content, because their names depend on the language.
+	 *
+	 * @param string $path File.
+	 * @return array|null issue, scope, chart (date => pages), urls; null for any other file.
+	 */
+	public static function report( $path ) {
+		if ( "PK\x03\x04" !== (string) file_get_contents( $path, false, null, 0, 4 ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions -- local file.
+			return null;
+		}
+		$out    = array(
+			'issue' => '',
+			'scope' => '',
+			'chart' => array(),
+			'urls'  => array(),
+		);
+		$files  = (array) self::unzip( $path );
+		$shared = isset( $files['xl/sharedStrings.xml'] ) ? self::shared( $files['xl/sharedStrings.xml'] ) : array();
+		unset( $files['xl/sharedStrings.xml'] );
+		foreach ( $files as $name => $body ) {
+			if ( strlen( $body ) > 5242880 ) {
+				continue; // A report has at most 1000 URLs.
+			}
+			$rows = '.xml' === substr( $name, -4 ) ? self::rows( $body, $shared ) : self::csv( WPNL_Settings::clean_text( $body ) );
+			$head = count( $rows ? array_shift( $rows ) : array() );
+			$meta = array();
+			foreach ( $rows as $row ) {
+				$a = (string) ( $row[0] ?? '' );
+				$b = (string) ( $row[1] ?? '' );
+				if ( preg_match( '~^https?://\S+$~i', $a ) ) {
+					$out['urls'][] = $a;
+				} elseif ( preg_match( '~^\d{4}-\d\d-\d\d$~', self::date( $a ) ) ) {
+					// Two columns: the performance report has more.
+					if ( 2 === $head && is_numeric( $b ) ) {
+						$out['chart'][ self::date( $a ) ] = (int) $b;
+					}
+				} elseif ( '' !== $a && '' !== $b ) {
+					$meta[] = sanitize_text_field( $b );
+				}
+			}
+			// Property, value: the sitemap filter, then the reason.
+			if ( 2 === $head && count( $meta ) === count( $rows ) && count( $meta ) >= 2 ) {
+				$out['scope'] = $meta[0];
+				$out['issue'] = (string) end( $meta );
+			}
+		}
+		$out['urls'] = array_values( array_unique( $out['urls'] ) );
+		return $out['urls'] && $out['chart'] && '' !== $out['issue'] ? $out : null;
+	}
+
+	/**
+	 * Date of a cell; Excel may store it as a number of days.
+	 *
+	 * @param string $value Cell.
+	 * @return string
+	 */
+	private static function date( $value ) {
+		return is_numeric( $value ) && $value > 40000 && $value < 80000 ? gmdate( 'Y-m-d', (int) ( ( $value - 25569 ) * DAY_IN_SECONDS ) ) : $value;
+	}
+
+	/**
+	 * Rows of a CSV text.
+	 *
+	 * @param string $text CSV.
+	 * @return array
+	 */
+	private static function csv( $text ) {
+		$out = array();
+		foreach ( preg_split( '/\r\n|\r|\n/', trim( $text ) ) as $line ) {
+			$out[] = array_map( 'trim', str_getcsv( $line, ',', '"', '' ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * Text of an XML fragment: its <t> elements.
+	 *
+	 * @param string $xml XML.
+	 * @return string
+	 */
+	private static function inner( $xml ) {
+		preg_match_all( '~<(?:\w+:)?t(?:\s[^>]*)?>([^<]*)</(?:\w+:)?t>~', $xml, $m );
+		return html_entity_decode( implode( '', $m[1] ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
+	}
+
+	/**
+	 * Shared strings of an Excel file, in their order.
+	 *
+	 * @param string $xml XML.
+	 * @return string[]
+	 */
+	private static function shared( $xml ) {
+		preg_match_all( '~<(?:\w+:)?si(?:\s[^>]*)?>(.*?)</(?:\w+:)?si>~s', $xml, $m );
+		return array_map( array( __CLASS__, 'inner' ), $m[1] );
+	}
+
+	/**
+	 * Rows of an Excel sheet. Empty cells are left out: the reports have none.
+	 *
+	 * @param string   $xml    XML.
+	 * @param string[] $shared Shared strings.
+	 * @return array
+	 */
+	private static function rows( $xml, array $shared ) {
+		$out = array();
+		preg_match_all( '~<(?:\w+:)?row(?:\s[^>]*)?>(.*?)</(?:\w+:)?row>~s', $xml, $rows );
+		foreach ( $rows[1] as $row ) {
+			$cells = array();
+			preg_match_all( '~<(?:\w+:)?c(\s[^>]*[^/>]|)>(.*?)</(?:\w+:)?c>~s', $row, $m, PREG_SET_ORDER );
+			foreach ( $m as $c ) {
+				$v = preg_match( '~<(?:\w+:)?v>([^<]*)</~', $c[2], $x ) ? $x[1] : '';
+				if ( false !== strpos( $c[1], 't="s"' ) ) {
+					$v = $shared[ (int) $v ] ?? '';
+				} elseif ( '' === $v ) {
+					$v = self::inner( $c[2] );
+				}
+				$cells[] = trim( $v );
+			}
+			$out[] = $cells;
+		}
+		return $out;
+	}
+
+	/**
 	 * Is this file inside an archive needed?
 	 *
 	 * @param string $name Name.

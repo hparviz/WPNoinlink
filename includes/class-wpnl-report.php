@@ -67,6 +67,7 @@ class WPNL_Report {
 			'rules'   => array_slice( $rules, 0, 8, true ),
 			'compare' => WPNL_Stats::compare( $days ),
 			'dry'     => WPNL_Settings::value( 'dry_run' ) ? WPNL_Stats::dry() : null,
+			'cleanup' => WPNL_Cleanup::status(),
 		);
 	}
 
@@ -96,14 +97,22 @@ class WPNL_Report {
 		if ( $d['dry'] ) {
 			$rows[ __( 'Dry run: links that would have been hidden', 'wpnoinlink' ) ] = number_format_i18n( $d['dry']['links'] );
 		}
+		if ( $d['cleanup'] ) {
+			/* translators: 1: URLs visited again, 2: all URLs */
+			$rows[ __( 'Clean-up: old URLs Googlebot visited again', 'wpnoinlink' ) ] = sprintf( __( '%1$s of %2$s', 'wpnoinlink' ), number_format_i18n( $d['cleanup']['seen'] ), number_format_i18n( $d['cleanup']['total'] ) );
+		}
 
 		$html  = '<div dir="' . $dir . '" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#1d2327;max-width:560px">';
 		$html .= '<h2 style="margin:0 0 4px">WPNoinlink</h2><p style="margin:0 0 16px;color:#646970">' . esc_html( get_bloginfo( 'name' ) ) . ' — ' . esc_html( home_url( '/' ) ) . '</p>';
 		$html .= '<table cellpadding="8" style="border-collapse:collapse;width:100%">';
 		foreach ( $rows as $label => $value ) {
-			$html .= '<tr style="border-bottom:1px solid #eee"><td>' . esc_html( $label ) . '</td><td style="font-weight:bold" dir="ltr">' . esc_html( $value ) . '</td></tr>';
+			$html .= '<tr style="border-bottom:1px solid #eee"><td>' . esc_html( $label ) . '</td><td style="font-weight:bold" dir="' . ( preg_match( '~^[+-]~', $value ) ? 'ltr' : 'auto' ) . '">' . esc_html( $value ) . '</td></tr>';
 		}
 		$html .= '</table>';
+		$todo  = $d['cleanup'] ? WPNL_Cleanup::message( $d['cleanup']['state'] ) : '';
+		if ( '' !== $todo ) {
+			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html__( 'Clean up old URLs in Google', 'wpnoinlink' ) . ': ' . esc_html( $todo ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-cleanup' ) ) . '">' . esc_html__( 'Open', 'wpnoinlink' ) . '</a></p>';
+		}
 		if ( $d['rules'] ) {
 			$html .= '<h3>' . esc_html__( 'Most frequent rules', 'wpnoinlink' ) . '</h3><ul dir="ltr">';
 			foreach ( $d['rules'] as $r => $n ) {

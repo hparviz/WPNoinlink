@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.12.1
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,7 +55,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Block-editor format "Hide from crawlers" and the Elementor attribute `data-wpnl-hide|1`.
 * WPML and Polylang language prefixes, multisite, JSON import / export.
 * English and Persian interface.
-* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | access-log | bgscan | log | purge | robots | risky | report`
+* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | exports | access-log | bgscan | log | purge | robots | risky | report`
 
 == Installation ==
 
@@ -95,6 +95,12 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.13.0 =
+* New in Tools: "Compare Search Console exports". Every Excel or zip export you upload is remembered; a newer export of the same reason shows the chart of the report, how many addresses left it, how many are new and which rules already hide the new ones.
+* The progress of "Clean up old URLs in Google" is now also in the dashboard widget, the weekly e-mail and Site Health. They tell you when the temporary sitemap has ended, is paused, or was not read by Google within 14 days.
+* WP-CLI: wp wpnl exports.
+* Fix: on the Plugins screen a part of the plugin description was a link to the Plugins screen itself.
 
 = 1.12.1 =
 * Setup guide: own sections with pictures for the clean-up of old URLs and for the server access log (where to find the file in cPanel and DirectAdmin). The Search Console section now also mentions Excel files, and the example chart has the colors of the real report.

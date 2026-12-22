@@ -347,6 +347,7 @@ class WPNL_CLI {
 				WP_CLI::error( 'No URLs of this site were found in the file.' );
 			}
 			WPNL_Cleanup::add( $urls );
+			WPNL_Exports::record( WPNL_Import::report( $args[0] ) );
 		}
 		$c = WPNL_Cleanup::get();
 		if ( ! $c ) {
@@ -358,6 +359,44 @@ class WPNL_CLI {
 		}
 		WP_CLI::line( sprintf( 'Googlebot visited %d of %d old URLs again; %d without a rule, %d action URLs left out.', count( array_intersect_key( WPNL_Cleanup::seen(), $c['urls'] ) ), count( $c['urls'] ), count( $c['skipped'] ), count( $c['actions'] ) ) );
 		WP_CLI::line( 'Sitemap: ' . WPNL_Cleanup::sitemap_url( $c ) . ' (until ' . gmdate( 'Y-m-d', $c['until'] ) . ')' );
+	}
+
+	/**
+	 * Compare Search Console exports: show the reasons, or add an export (.xlsx or .zip).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<file>]
+	 * : Export of a Search Console reason.
+	 *
+	 * [--format=<format>]
+	 * : table, csv or json.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function exports( $args, $assoc_args ) {
+		if ( ! empty( $args[0] ) && ( ! is_readable( $args[0] ) || '' === WPNL_Exports::record( WPNL_Import::report( $args[0] ) ) ) ) {
+			WP_CLI::error( 'This is not the Excel or zip export of a Search Console reason of this site.' );
+		}
+		$rows = array();
+		foreach ( WPNL_Exports::all() as $e ) {
+			$t      = WPNL_Exports::trend( $e );
+			$rows[] = array(
+				'reason' => $e['issue'],
+				'from'   => $t['from'],
+				'to'     => $t['to'],
+				'first'  => $t['first'],
+				'last'   => $t['last'],
+				'left'   => isset( $e['prev'] ) ? count( $e['gone'] ) : '',
+				'new'    => isset( $e['prev'] ) ? count( $e['new'] ) : '',
+			);
+		}
+		if ( ! $rows ) {
+			WP_CLI::line( 'No exports yet. Add one with: wp wpnl exports export.xlsx' );
+			return;
+		}
+		WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $rows, array_keys( $rows[0] ) );
 	}
 
 	/**
