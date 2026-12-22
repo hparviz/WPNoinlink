@@ -11,7 +11,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function wpnl_uninstall_site() {
 	delete_option( 'wpnl_settings' );
 	delete_option( 'wpnl_crawl_log' );
-	foreach ( array( 'wpnl_events', 'wpnl_dry_stats', 'wpnl_installed', 'wpnl_welcome', 'wpnl_bgscan', 'wpnl_history', 'wpnl_cleanup', 'wpnl_cleanup_seen', 'wpnl_exports' ) as $option ) {
+	foreach ( array( 'wpnl_events', 'wpnl_dry_stats', 'wpnl_installed', 'wpnl_welcome', 'wpnl_bgscan', 'wpnl_history', 'wpnl_cleanup', 'wpnl_cleanup_seen', 'wpnl_cleanup_log', 'wpnl_google_seen', 'wpnl_exports' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'wpnl_robots_txt' );

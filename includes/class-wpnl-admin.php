@@ -30,6 +30,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_restore', array( $this, 'handle_restore' ) );
 		add_action( 'admin_post_wpnl_cleanup', array( $this, 'handle_cleanup' ) );
 		add_action( 'admin_post_wpnl_export_forget', array( $this, 'handle_export_forget' ) );
+		add_action( 'admin_post_wpnl_ip', array( $this, 'handle_ip' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
@@ -132,7 +133,7 @@ class WPNL_Admin {
 			WPNL_Rules::reset();
 			WPNL_Stats::event( 'reset' );
 			WPNL_History::$source = 'reset';
-			return $defaults;
+			return self::keep_ip( $defaults, $old );
 		}
 
 		foreach ( $defaults as $key => $default ) {
@@ -162,6 +163,11 @@ class WPNL_Admin {
 
 		$out['ui_language'] = in_array( $in['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $in['ui_language'] : '';
 
+		// Not in the settings form: the form of the Googlebot report tab sets them.
+		$ip                = isset( $in['ip_header'] ) ? $in : $old;
+		$out['ip_header']  = WPNL_Crawl_Log::header_name( $ip['ip_header'] );
+		$out['ip_proxies'] = implode( "\n", WPNL_Crawl_Log::parse_ranges( $ip['ip_proxies'] ?? '' )[0] );
+
 		$email               = sanitize_email( (string) ( $in['report_email'] ?? '' ) );
 		$out['report_email'] = is_email( $email ) ? $email : '';
 
@@ -186,6 +192,18 @@ class WPNL_Admin {
 		delete_site_transient( 'update_plugins' );
 		delete_transient( 'wpnl_gh_release' );
 		return $out;
+	}
+
+	/**
+	 * Settings with the CDN settings of this site: a reset or the backup of another site
+	 * says nothing about the network this site is in.
+	 *
+	 * @param array $settings New settings.
+	 * @param array $old      Settings of this site.
+	 * @return array
+	 */
+	private static function keep_ip( array $settings, array $old ) {
+		return array_merge( $settings, array_intersect_key( $old, array_flip( array( 'ip_header', 'ip_proxies' ) ) ) );
 	}
 
 	/**
@@ -353,6 +371,23 @@ class WPNL_Admin {
 		$this->back( 'settings', 'rules_added' );
 	}
 
+	/** Where the address of a visitor comes from (Googlebot report tab). */
+	public function handle_ip() {
+		$this->can_manage();
+		check_admin_referer( 'wpnl_ip' );
+		$header = WPNL_Crawl_Log::header_name( isset( $_POST['wpnl_ip_header'] ) ? sanitize_text_field( wp_unslash( $_POST['wpnl_ip_header'] ) ) : '' );
+		$ranges = WPNL_Crawl_Log::parse_ranges( isset( $_POST['wpnl_ip_proxies'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpnl_ip_proxies'] ) ) : '' );
+		if ( '' !== $header && ( ! $ranges[0] || $ranges[1] ) ) {
+			$this->back( 'crawl', 'ip_invalid', '#wpnl-google' );
+		}
+		$s               = WPNL_Settings::get();
+		$s['ip_header']  = $header;
+		$s['ip_proxies'] = '' === $header ? '' : implode( "\n", $ranges[0] );
+		update_option( WPNL_OPTION, $s );
+		delete_option( WPNL_Crawl_Log::SEEN_OPTION );
+		$this->back( 'crawl', 'ip_saved', '#wpnl-google' );
+	}
+
 	/** Download settings as JSON. */
 	public function handle_export() {
 		$this->guard( 'wpnl_export' );
@@ -388,7 +423,7 @@ class WPNL_Admin {
 		unset( $data['_reset'] );
 		// update_option runs sanitize() on the merged array.
 		WPNL_History::$source = 'import';
-		update_option( WPNL_OPTION, array_merge( WPNL_Settings::defaults(), $data ) );
+		update_option( WPNL_OPTION, self::keep_ip( array_merge( WPNL_Settings::defaults(), $data ), WPNL_Settings::get() ) );
 		WPNL_Stats::event( 'import' );
 		$this->back( 'tools', 'imported' );
 	}
@@ -792,6 +827,8 @@ class WPNL_Admin {
 			'cleanup_empty'   => array( 'error', __( 'No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file.', 'wpnoinlink' ) ),
 			/* translators: %s: size, for example 64 MB */
 			'upload_large'    => array( 'error', sprintf( __( 'The file is larger than this server accepts (%s).', 'wpnoinlink' ), size_format( wp_max_upload_size() ) ) ),
+			'ip_saved'      => array( 'success', __( 'Saved. The check starts again from zero; look here again after a few days.', 'wpnoinlink' ) ),
+			'ip_invalid'    => array( 'error', __( 'Not saved. Enter at least one address of your CDN, such as 203.0.113.7 or 203.0.113.0/24, and nothing else.', 'wpnoinlink' ) ),
 			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
 		);
 		$key  = isset( $_GET['wpnl_msg'] ) ? sanitize_key( $_GET['wpnl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1724,6 +1761,122 @@ class WPNL_Admin {
 		<?php
 	}
 
+	/** Last requests for the temporary sitemap. */
+	private function render_requests() {
+		$rows = WPNL_Cleanup::requests();
+		$who  = array(
+			'google' => array( 'ok', __( 'Google', 'wpnoinlink' ) ),
+			'claim'  => array( 'warn', __( 'Calls itself Googlebot, not confirmed', 'wpnoinlink' ) ),
+			'other'  => array( '', __( 'Someone else, for example you', 'wpnoinlink' ) ),
+		);
+		$note = array(
+			404 => __( 'address of an earlier clean-up', 'wpnoinlink' ),
+			410 => __( 'sitemap paused or ended', 'wpnoinlink' ),
+		);
+		?>
+		<details class="wpnl-requests"<?php echo $rows ? ' open' : ''; ?>>
+			<summary><?php esc_html_e( 'Who opened the sitemap?', 'wpnoinlink' ); ?></summary>
+			<?php if ( ! $rows ) : ?>
+				<p><?php esc_html_e( 'No request for the sitemap has reached WordPress yet.', 'wpnoinlink' ); ?></p>
+			<?php else : ?>
+				<table class="widefat striped" style="margin:8px 0">
+					<thead><tr><th><?php esc_html_e( 'Time', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Visitor', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Answer', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'URLs', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Ready after', 'wpnoinlink' ); ?></th></tr></thead>
+					<tbody>
+						<?php foreach ( $rows as $r ) : ?>
+							<tr>
+								<td><span dir="ltr"><?php echo esc_html( wp_date( 'Y-m-d H:i', $r['t'] ) ); ?></span></td>
+								<td><span class="wpnl-badge <?php echo esc_attr( $who[ $r['w'] ][0] ); ?>"><?php echo esc_html( $who[ $r['w'] ][1] ); ?></span></td>
+								<td><code><?php echo esc_html( $r['c'] ); ?></code> <?php echo esc_html( $note[ $r['c'] ] ?? '' ); ?></td>
+								<td><?php echo esc_html( $r['n'] ? number_format_i18n( $r['n'] ) : '—' ); ?></td>
+								<td>
+									<?php
+									/* translators: %s: seconds */
+									echo esc_html( $r['ms'] ? sprintf( __( '%s s', 'wpnoinlink' ), number_format_i18n( $r['ms'] / 1000, 1 ) ) : '—' );
+									?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php endif; ?>
+			<p class="description"><?php esc_html_e( 'If Search Console says “Couldn’t fetch” and there is no row for that time, the request was stopped before WordPress: by the CDN, a firewall or the server.', 'wpnoinlink' ); ?></p>
+		</details>
+		<?php
+	}
+
+	/** Card: can the plugin tell Google from others on this site? */
+	private function render_google() {
+		$r       = WPNL_Crawl_Log::recognition();
+		$remote  = WPNL_Crawl_Log::remote_ip();
+		$used    = WPNL_Crawl_Log::client_ip();
+		$headers = WPNL_Crawl_Log::address_headers();
+		$header  = (string) WPNL_Settings::value( 'ip_header' );
+		$proxies = (string) WPNL_Settings::value( 'ip_proxies' );
+		$behind  = $remote === $used && array_diff( $headers, array( $remote ) );
+		$badges  = array(
+			'ok'     => array( 'ok', __( 'Yes', 'wpnoinlink' ) ),
+			'hidden' => array( 'warn', __( 'No', 'wpnoinlink' ) ),
+		);
+		$badge   = $badges[ $r['state'] ] ?? array( '', __( 'Not known yet', 'wpnoinlink' ) );
+		$options = $headers;
+		if ( '' !== $header && ! in_array( strtolower( $header ), array_map( 'strtolower', array_keys( $headers ) ), true ) ) {
+			$options[ $header ] = '';
+		}
+		$choice = $header;
+		if ( '' === $header && 'hidden' === $r['state'] && isset( $headers[ $r['header'] ] ) ) {
+			// Suggest what the last visits of Googlebot showed, if this request has the same header.
+			$choice  = $r['header'];
+			$proxies = implode( "\n", array_unique( array_merge( array( $remote ), $r['proxies'] ) ) );
+		} elseif ( '' === $header && $behind ) {
+			$proxies = $remote;
+		}
+		?>
+		<div class="card" id="wpnl-google">
+			<h2 class="title"><?php esc_html_e( 'Is Google recognised?', 'wpnoinlink' ); ?> <span class="wpnl-badge <?php echo esc_attr( $badge[0] ); ?>"><?php echo esc_html( $badge[1] ); ?></span></h2>
+			<p><?php echo esc_html( WPNL_Crawl_Log::recognition_text( $r ) ); ?></p>
+			<?php if ( 'hidden' !== $r['state'] ) : ?>
+				<p class="description"><?php esc_html_e( 'To test it now: open a page of your site that is not cached with URL inspection in Search Console, choose “Test live URL”, and reload this page.', 'wpnoinlink' ); ?></p>
+			<?php endif; ?>
+			<details<?php echo 'hidden' === $r['state'] || $behind || '' !== $header ? ' open' : ''; ?>>
+				<summary><?php esc_html_e( 'The site is behind a CDN or proxy', 'wpnoinlink' ); ?></summary>
+				<p>
+					<?php
+					/* translators: %s: IP address */
+					echo esc_html( sprintf( __( 'Address the plugin sees for you now: %s', 'wpnoinlink' ), "\u{2066}" . ( '' !== $used ? $used : '?' ) . "\u{2069}" ) );
+					?>
+					<br>
+					<?php
+					if ( $behind ) {
+						esc_html_e( 'A header of this request holds another address. Search the web for “what is my IP”: if your address is the one in the header, choose that header below. If it is the one above, nothing needs to be set.', 'wpnoinlink' );
+					} elseif ( ! $headers ) {
+						esc_html_e( 'This request has no header with an address, so either there is no CDN in front of the site, or it does not pass the address on. In that case ask the CDN’s support to send it.', 'wpnoinlink' );
+					} else {
+						esc_html_e( 'If this is your own address (search the web for “what is my IP”), nothing needs to be changed.', 'wpnoinlink' );
+					}
+					?>
+				</p>
+				<?php if ( $options ) : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'wpnl_ip' ); ?>
+						<input type="hidden" name="action" value="wpnl_ip">
+						<p><label for="wpnl-ip-header"><?php esc_html_e( 'Header with the visitor’s address', 'wpnoinlink' ); ?></label><br>
+							<select id="wpnl-ip-header" name="wpnl_ip_header">
+								<option value=""><?php esc_html_e( 'None (no CDN, or Cloudflare)', 'wpnoinlink' ); ?></option>
+								<?php foreach ( $options as $name => $ip ) : ?>
+									<option value="<?php echo esc_attr( $name ); ?>"<?php selected( strtolower( $name ), strtolower( $choice ) ); ?>><?php echo esc_html( "\u{2066}" . $name . ( '' !== $ip ? ': ' . $ip : '' ) . "\u{2069}" ); ?></option>
+								<?php endforeach; ?>
+							</select></p>
+						<p><label for="wpnl-ip-proxies"><?php esc_html_e( 'Addresses of the CDN, one per line', 'wpnoinlink' ); ?></label><br>
+							<textarea id="wpnl-ip-proxies" name="wpnl_ip_proxies" rows="4" class="large-text code" dir="ltr" placeholder="203.0.113.0/24"><?php echo esc_textarea( $proxies ); ?></textarea></p>
+						<p class="description"><?php esc_html_e( 'The header is believed only when a visit comes from one of these addresses, because anyone can send such a header. A CDN has many addresses: get the complete list from its website or support.', 'wpnoinlink' ); ?></p>
+						<?php submit_button( __( 'Save', 'wpnoinlink' ), 'secondary', 'wpnl_ip_save', false ); ?>
+					</form>
+				<?php endif; ?>
+			</details>
+		</div>
+		<?php
+	}
+
 	/** Card: clean-up of old URLs that Google already knows. */
 	private function render_cleanup() {
 		$c = WPNL_Cleanup::get();
@@ -1738,13 +1891,18 @@ class WPNL_Admin {
 				$pending = WPNL_Cleanup::pending( $c );
 				$blocker = WPNL_Cleanup::blocker();
 				$ended   = time() >= $c['until'];
-				$unread  = 'unread' === WPNL_Cleanup::status()['state'];
+				$state   = WPNL_Cleanup::status()['state'];
+				$unread  = in_array( $state, array( 'unread', 'unproven' ), true );
+				$google  = WPNL_Crawl_Log::recognition();
 				?>
 				<?php if ( '' !== $blocker || $unread ) : ?>
-					<div class="notice notice-warning inline"><p><?php echo esc_html( WPNL_Cleanup::message( $unread ? 'unread' : $blocker ) ); ?></p></div>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( WPNL_Cleanup::message( $unread ? $state : $blocker ) ); ?></p></div>
 				<?php endif; ?>
 				<?php if ( ! WPNL_Settings::value( 'crawl_log' ) ) : ?>
 					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Visits are not counted: “Log verified Googlebot crawls” is off in the settings.', 'wpnoinlink' ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( 'hidden' === $google['state'] ) : ?>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( WPNL_Crawl_Log::recognition_text( $google ) ); ?> <a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=crawl#wpnl-google' ) ); ?>"><?php esc_html_e( 'Solve this', 'wpnoinlink' ); ?></a></p></div>
 				<?php endif; ?>
 				<?php
 				$blocked = 0;
@@ -1788,6 +1946,7 @@ class WPNL_Admin {
 						?>
 					</p>
 				<?php endif; ?>
+				<?php $this->render_requests(); ?>
 				<p class="description"><?php esc_html_e( 'A sitemap is a hint, Google decides when to crawl. In Search Console the number under “Excluded by noindex” rises first: that is the goal. Visits answered by a page cache are not counted here; a server log (below) adds them.', 'wpnoinlink' ); ?></p>
 				<?php if ( $c['actions'] || $c['over'] ) : ?>
 					<p class="description">
@@ -2036,6 +2195,7 @@ class WPNL_Admin {
 		<?php if ( ! WPNL_Settings::value( 'crawl_log' ) ) : ?>
 			<div class="notice notice-warning inline"><p><?php esc_html_e( 'Crawl logging is disabled in the settings.', 'wpnoinlink' ); ?></p></div>
 		<?php endif; ?>
+		<?php $this->render_google(); ?>
 		<?php $this->render_compare( $cmp ); ?>
 		<div class="card">
 			<h2 class="title"><?php echo esc_html( sprintf( /* translators: %d: days */ __( 'Googlebot requests in the last %d days', 'wpnoinlink' ), $span ) ); ?></h2>

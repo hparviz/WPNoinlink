@@ -41,6 +41,8 @@ class WPNL_Settings {
 			'noindex_header'     => 1,        // noindex (meta + X-Robots-Tag) on matching URLs opened directly.
 			'sitemap_exclude'    => 1,        // drop matching URLs from XML sitemaps.
 			'crawl_log'          => 1,        // log verified Googlebot hits.
+			'ip_header'          => '',       // request header with the visitor's address behind a CDN or proxy.
+			'ip_proxies'         => '',       // addresses of that CDN; the header is only trusted from there.
 			'ajax_convert'       => 1,        // convert HTML inside front-end AJAX responses.
 			'adminbar'           => 1,        // admin-bar counter on the front end.
 			'dry_run'            => 0,        // count matching links only, change nothing.

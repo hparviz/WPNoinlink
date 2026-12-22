@@ -38,6 +38,12 @@ class WPNL_Health {
 			'label' => 'WPNoinlink',
 			'test'  => array( __CLASS__, 'detector_test' ),
 		);
+		if ( WPNL_Settings::value( 'crawl_log' ) ) {
+			$tests['direct']['wpnl_google'] = array(
+				'label' => 'WPNoinlink',
+				'test'  => array( __CLASS__, 'google_test' ),
+			);
+		}
 		if ( WPNL_Cleanup::get() ) {
 			$tests['direct']['wpnl_cleanup'] = array(
 				'label' => 'WPNoinlink',
@@ -131,6 +137,19 @@ class WPNL_Health {
 		}
 		/* translators: 1: URLs visited again, 2: all URLs */
 		return self::result( 'wpnl_cleanup', 'good', __( 'The WPNoinlink clean-up of old URLs is running', 'wpnoinlink' ), sprintf( __( 'Googlebot has visited %1$s of %2$s old URLs again.', 'wpnoinlink' ), number_format_i18n( $s['seen'] ?? 0 ), number_format_i18n( $s['total'] ?? 0 ) ) );
+	}
+
+	/**
+	 * Visits of Googlebot can be told from fake ones.
+	 *
+	 * @return array
+	 */
+	public static function google_test() {
+		$r = WPNL_Crawl_Log::recognition();
+		if ( 'hidden' === $r['state'] ) {
+			return self::result( 'wpnl_google', 'recommended', __( 'WPNoinlink cannot recognise Googlebot on this site', 'wpnoinlink' ), WPNL_Crawl_Log::recognition_text( $r ), 'crawl' );
+		}
+		return self::result( 'wpnl_google', 'good', __( 'WPNoinlink has no problem recognising Googlebot', 'wpnoinlink' ), WPNL_Crawl_Log::recognition_text( $r ) );
 	}
 
 	/**

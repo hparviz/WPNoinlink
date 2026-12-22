@@ -12,6 +12,9 @@ defined( 'ABSPATH' ) || exit;
 class WPNL_Cleanup {
 
 	const OPTION = 'wpnl_cleanup';
+
+	/** Last requests for the sitemap: 10 by Googlebot, real or not, and 5 by others. */
+	const LOG = 'wpnl_cleanup_log';
 	const SEEN   = 'wpnl_cleanup_seen';
 
 	/** Most URLs in one clean-up. */
@@ -122,6 +125,7 @@ class WPNL_Cleanup {
 	/** End the clean-up and delete its data. */
 	public static function clear() {
 		delete_option( self::OPTION );
+		delete_option( self::LOG );
 		delete_option( self::SEEN );
 	}
 
@@ -167,7 +171,7 @@ class WPNL_Cleanup {
 		} elseif ( '' !== $blocker ) {
 			$out['state'] = $blocker;
 		} elseif ( ! $c['read'] && time() - $c['t'] >= self::UNREAD_DAYS * DAY_IN_SECONDS ) {
-			$out['state'] = 'unread';
+			$out['state'] = in_array( 'claim', array_column( self::requests(), 'w' ), true ) ? 'unproven' : 'unread';
 		}
 		return $out;
 	}
@@ -195,8 +199,36 @@ class WPNL_Cleanup {
 			case 'unread':
 				/* translators: %d: days */
 				return sprintf( __( 'Google has not read the sitemap in %d days. Check in Search Console → Sitemaps that its address was submitted without a mistake.', 'wpnoinlink' ), self::UNREAD_DAYS );
+			case 'unproven':
+				return __( 'Someone calling itself Googlebot read the sitemap, but it could not be confirmed as Google. Check “Is Google recognised?” in the Googlebot crawl report tab.', 'wpnoinlink' );
 		}
 		return '';
+	}
+
+	/**
+	 * Last requests for the sitemap, newest first.
+	 *
+	 * @return array[] t (time), w (google | claim | other), c (status code), n (URLs), ms (time until the answer was ready).
+	 */
+	public static function requests() {
+		$log = get_option( self::LOG );
+		return is_array( $log ) ? $log : array();
+	}
+
+	/**
+	 * Remember a request for the sitemap.
+	 *
+	 * @param array $row Row of requests().
+	 */
+	private static function note( array $row ) {
+		$left = array( 10, 5 );
+		$log  = array();
+		foreach ( array_merge( array( $row ), self::requests() ) as $r ) {
+			if ( $left[ 'other' === $r['w'] ? 1 : 0 ]-- > 0 ) {
+				$log[] = $r;
+			}
+		}
+		update_option( self::LOG, $log, false );
 	}
 
 	/**
@@ -281,6 +313,17 @@ class WPNL_Cleanup {
 		}
 		$c = self::get();
 		if ( ! $c || ! hash_equals( $c['token'], $m[1] ) ) {
+			if ( $c ) {
+				// Google still asks for the address of an earlier clean-up.
+				WPNL_Crawl_Log::check_google(
+					static function ( $ok ) {
+						if ( $ok ) {
+							self::note( array( 't' => time(), 'w' => 'google', 'c' => 404, 'n' => 0, 'ms' => 0 ) );
+						}
+					},
+					false
+				);
+			}
 			return; // WordPress answers "not found".
 		}
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -290,23 +333,40 @@ class WPNL_Cleanup {
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex' );
 		$urls = '' === self::blocker() && time() < $c['until'] ? self::pending( $c ) : array();
+		$xml  = $urls ? self::xml( $c, $urls ) : '';
+		$time = isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : microtime( true );
+		$row  = array(
+			't'  => time(),
+			'w'  => 'other',
+			'c'  => $urls ? 200 : 410,
+			'n'  => count( $urls ),
+			'ms' => (int) round( 1000 * ( microtime( true ) - $time ) ),
+		);
+		if ( WPNL_Crawl_Log::is_google_ua() ) {
+			WPNL_Crawl_Log::check_google(
+				static function ( $ok ) use ( $row ) {
+					$c = self::get();
+					if ( ! $c ) {
+						return;
+					}
+					self::note( array_merge( $row, array( 'w' => $ok ? 'google' : 'claim' ) ) );
+					if ( $ok && 200 === $row['c'] ) {
+						$c['read'] = $row['t'];
+						update_option( self::OPTION, $c, false );
+					}
+				}
+			);
+		} else {
+			self::note( $row );
+		}
 		if ( ! $urls ) {
 			// Finished, ended or paused: an empty sitemap is not valid.
 			status_header( 410 );
 			exit;
 		}
-		WPNL_Crawl_Log::when_google(
-			static function () {
-				$c = self::get();
-				if ( $c ) {
-					$c['read'] = time();
-					update_option( self::OPTION, $c, false );
-				}
-			}
-		);
 		status_header( 200 );
 		header( 'Content-Type: application/xml; charset=UTF-8' );
-		echo self::xml( $c, $urls ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML, every URL goes through esc_xml().
+		echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML, every URL goes through esc_xml().
 		exit;
 	}
 }

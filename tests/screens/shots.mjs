@@ -197,6 +197,13 @@ async function run() {
 	await load( () => js( "document.querySelector( '[name=wpnl_access_file]' ).form.requestSubmit(); 1" ) );
 	await shot( 'guide/access-log.webp', [ '#wpnl-access-log' ] );
 
+	// This request comes through a CDN too.
+	await cdp( 'Network.enable' );
+	await cdp( 'Network.setExtraHTTPHeaders', { headers: { 'X-Real-IP': '198.51.100.24' } } );
+	await open( `${ page }&tab=crawl` );
+	await js( "document.querySelectorAll( '#wpnl-google p' ).forEach( ( p ) => { p.innerHTML = p.innerHTML.replaceAll( '127.0.0.1', '203.0.113.7' ); } ); document.querySelector( '#wpnl-ip-proxies' ).value = '203.0.113.7\\n203.0.113.12'" );
+	await shot( 'guide/google-check.webp', [ '#wpnl-google' ], { pins: [ '#wpnl-google h2 + p', '#wpnl-google form p:nth-of-type(1)', '#wpnl-google form p:nth-of-type(2)' ], pad: 16 } );
+
 	await open( `${ page }&tab=crawl` );
 	await shot( 'guide/crawl.webp', [ '.wpnl-compare', '.wpnl-compare ~ .card' ] );
 }
