@@ -1,0 +1,242 @@
+<?php
+/**
+ * Clean-up of old URLs: addresses Google already knows (a Search Console export) that the rules
+ * hide are put in a temporary sitemap, so that Google crawls them again sooner and sees their
+ * noindex. Verified Googlebot visits are ticked off; the sitemap ends by itself.
+ *
+ * @package WPNoinlink
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class WPNL_Cleanup {
+
+	const OPTION = 'wpnl_cleanup';
+	const SEEN   = 'wpnl_cleanup_seen';
+
+	/** Most URLs in one clean-up. */
+	const MAX = 5000;
+
+	/** Days until the sitemap ends. */
+	const DAYS = 90;
+
+	/** Hooks. */
+	public static function init() {
+		// Before WordPress looks for a page: the sitemap needs no rewrite rule.
+		add_action( 'wp_loaded', array( __CLASS__, 'serve' ), 0 );
+	}
+
+	/**
+	 * Current clean-up, or null.
+	 *
+	 * @return array|null t, until, token, urls (key => URL), skipped (key => URL), actions (key => 1), over, read.
+	 */
+	public static function get() {
+		$c = get_option( self::OPTION );
+		return is_array( $c ) && isset( $c['urls'], $c['token'] ) ? $c : null;
+	}
+
+	/**
+	 * URLs Googlebot has crawled again since the start.
+	 *
+	 * @return array Key => time.
+	 */
+	public static function seen() {
+		$s = get_option( self::SEEN, array() );
+		return is_array( $s ) ? $s : array();
+	}
+
+	/**
+	 * Identity of a URL: the same for www / no www, http / https and either way of encoding.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function key( $url ) {
+		$p = wp_parse_url( (string) $url );
+		$p = is_array( $p ) ? $p : array();
+		return substr( md5( preg_replace( '~^www\.~', '', strtolower( $p['host'] ?? '' ) ) . rawurldecode( $p['path'] ?? '/' ) . '?' . urldecode( $p['query'] ?? '' ) ), 0, 16 );
+	}
+
+	/**
+	 * Does opening the URL do something (add to cart, log out …)? Google is not sent there.
+	 *
+	 * @param string $url URL.
+	 * @return bool
+	 */
+	public static function is_action( $url ) {
+		return (bool) preg_match( '~[?&](add-to-cart|added-to-cart|remove_item|undo_item|add_to_wishlist|remove_from_wishlist|add_to_compare|wc-ajax|_wpnonce|action)(=|&|$)~i', (string) $url );
+	}
+
+	/**
+	 * Start a clean-up, or add URLs to the running one.
+	 *
+	 * @param string[] $urls URLs of a Search Console export.
+	 * @return int URLs in the clean-up now.
+	 */
+	public static function add( array $urls ) {
+		$c = self::get();
+		if ( ! $c ) {
+			$c = array(
+				't'       => time(),
+				'token'   => substr( md5( wp_generate_password( 32, true, true ) ), 0, 16 ),
+				'urls'    => array(),
+				'skipped' => array(),
+				'actions' => array(),
+				'over'    => 0,
+				'read'    => 0,
+			);
+		}
+		$c['until'] = time() + self::DAYS * DAY_IN_SECONDS;
+		foreach ( $urls as $url ) {
+			$url = esc_url_raw( $url );
+			if ( strlen( $url ) > 2000 || ! WPNL_Rules::is_internal( $url ) ) {
+				continue;
+			}
+			$key = self::key( $url );
+			unset( $c['skipped'][ $key ] );
+			if ( isset( $c['urls'][ $key ] ) ) {
+				continue;
+			}
+			if ( ! WPNL_Rules::instance()->matches( $url ) ) {
+				if ( count( $c['skipped'] ) < 500 ) {
+					$c['skipped'][ $key ] = $url;
+				}
+			} elseif ( self::is_action( $url ) ) {
+				if ( count( $c['actions'] ) < self::MAX ) {
+					$c['actions'][ $key ] = 1;
+				}
+			} elseif ( count( $c['urls'] ) >= self::MAX ) {
+				++$c['over'];
+			} else {
+				$c['urls'][ $key ] = $url;
+			}
+		}
+		update_option( self::OPTION, $c, false );
+		return count( $c['urls'] );
+	}
+
+	/** End the clean-up and delete its data. */
+	public static function clear() {
+		delete_option( self::OPTION );
+		delete_option( self::SEEN );
+	}
+
+	/**
+	 * Why the sitemap is off although a clean-up runs: without noindex on the URLs it would
+	 * invite Google to index them.
+	 *
+	 * @return string '' when everything is fine, else disabled | dry_run | noindex.
+	 */
+	public static function blocker() {
+		if ( ! WPNL_Settings::value( 'enabled' ) ) {
+			return 'disabled';
+		}
+		if ( WPNL_Settings::value( 'dry_run' ) ) {
+			return 'dry_run';
+		}
+		return WPNL_Settings::value( 'noindex_header' ) ? '' : 'noindex';
+	}
+
+	/**
+	 * URLs Google still has to crawl again and that the rules hide now.
+	 *
+	 * @param array $c Clean-up.
+	 * @return array Key => URL.
+	 */
+	public static function pending( array $c ) {
+		$rules = WPNL_Rules::instance();
+		$out   = array();
+		foreach ( array_diff_key( $c['urls'], self::seen() ) as $key => $url ) {
+			if ( $rules->matches( $url ) ) {
+				$out[ $key ] = $url;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Tick off URLs that Googlebot crawled again.
+	 *
+	 * @param array $hits URL => time of the visit.
+	 * @return int Newly ticked off.
+	 */
+	public static function mark( array $hits ) {
+		$c = self::get();
+		if ( ! $c || '' !== self::blocker() ) {
+			return 0;
+		}
+		$seen = self::seen();
+		$new  = 0;
+		foreach ( $hits as $url => $time ) {
+			$key = self::key( $url );
+			// Visits from before the clean-up do not count: noindex may not have been there yet.
+			if ( isset( $c['urls'][ $key ] ) && ! isset( $seen[ $key ] ) && $time >= $c['t'] ) {
+				$seen[ $key ] = (int) $time;
+				++$new;
+			}
+		}
+		if ( $new ) {
+			update_option( self::SEEN, $seen, false );
+		}
+		return $new;
+	}
+
+	/**
+	 * Address of the sitemap. The token keeps the list of old URLs out of sight.
+	 *
+	 * @param array $c Clean-up.
+	 * @return string
+	 */
+	public static function sitemap_url( array $c ) {
+		return home_url( get_option( 'permalink_structure' ) ? '/noinlink-old-urls-' . $c['token'] . '.xml' : '/?noinlink-old-urls-' . $c['token'] );
+	}
+
+	/**
+	 * Sitemap XML.
+	 *
+	 * @param array $c    Clean-up.
+	 * @param array $urls URLs.
+	 * @return string
+	 */
+	public static function xml( array $c, array $urls ) {
+		$date = gmdate( 'Y-m-d\TH:i:s\Z', (int) $c['t'] );
+		$out  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+		foreach ( $urls as $url ) {
+			$out .= '<url><loc>' . esc_xml( $url ) . '</loc><lastmod>' . $date . "</lastmod></url>\n";
+		}
+		return $out . "</urlset>\n";
+	}
+
+	/** Answer a request for the sitemap; every other request returns at once. */
+	public static function serve() {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		if ( ! preg_match( '~/\??noinlink-old-urls-([a-f0-9]{16})(\.xml)?$~', $uri, $m ) ) {
+			return;
+		}
+		$c = self::get();
+		if ( ! $c || ! hash_equals( $c['token'], $m[1] ) ) {
+			return; // WordPress answers "not found".
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- constant of cache plugins.
+		}
+		do_action( 'litespeed_control_set_nocache', 'noinlink sitemap' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- LiteSpeed Cache.
+		nocache_headers();
+		header( 'X-Robots-Tag: noindex' );
+		$urls = '' === self::blocker() && time() < $c['until'] ? self::pending( $c ) : array();
+		if ( ! $urls ) {
+			// Finished, ended or paused: an empty sitemap is not valid.
+			status_header( 410 );
+			exit;
+		}
+		if ( WPNL_Crawl_Log::is_verified_google() ) {
+			$c['read'] = time();
+			update_option( self::OPTION, $c, false );
+		}
+		status_header( 200 );
+		header( 'Content-Type: application/xml; charset=UTF-8' );
+		echo self::xml( $c, $urls ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML, every URL goes through esc_xml().
+		exit;
+	}
+}

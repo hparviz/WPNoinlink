@@ -20,7 +20,7 @@ function wpnl_it_set( array $changes ) {
 /**
  * Run one group of checks.
  *
- * @param string $group admin | params_on | params_off | bgscan.
+ * @param string $group admin | params_on | params_off | cleanup_on | cleanup_pause | cleanup_off | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -45,6 +45,49 @@ function wpnl_it_run( $group ) {
 			update_option( 'permalink_structure', $structure );
 			WPNL_Rules::reset();
 		}
+		return $out;
+	}
+
+	// Clean-up of old URLs: the sitemap and Googlebot's visit are checked over HTTP by run.sh.
+	if ( 'cleanup_on' === $group ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$file = wp_tempnam( 'wpnl' );
+		wp_delete_file( $file );
+		$zip = new ZipArchive();
+		$zip->open( $file, ZipArchive::CREATE );
+		$zip->addFromString( 'xl/sharedStrings.xml', '<sst><si><t>' . esc_xml( home_url( '/shop/?orderby=price&filter_color=red,blue' ) ) . '</t></si><si><t>' . home_url( '/shop/?orderby=date' ) . '</t></si><si><t>' . home_url( '/sample-page/' ) . '</t></si><si><t>' . home_url( '/shop/?add-to-cart=5' ) . '</t></si></sst>' );
+		$zip->close();
+		$text = WPNL_Import::text( $file );
+		$pcl  = new ReflectionMethod( 'WPNL_Import', 'unzip_pcl' );
+		$std  = new ReflectionMethod( 'WPNL_Import', 'unzip' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$pcl->setAccessible( true );
+			$std->setAccessible( true );
+		}
+		$ok( 'xlsx: the same without the zip extension', $std->invoke( null, $file ) === $pcl->invoke( null, $file ) && 1 === count( $pcl->invoke( null, $file ) ) );
+		wp_delete_file( $file );
+		WPNL_Cleanup::clear();
+		$ok( 'cleanup: two hidden URLs from the xlsx file', 2 === WPNL_Cleanup::add( WPNL_Analyzer::extract_urls( (string) $text ) ), (string) $text );
+		$c          = WPNL_Cleanup::get();
+		$c['token'] = '0123456789abcdef'; // Known to run.sh.
+		update_option( WPNL_Cleanup::OPTION, $c, false );
+		wpnl_it_set( array( 'crawl_log' => 1 ) );
+		set_transient( 'wpnl_gbv_' . md5( WPNL_Crawl_Log::client_ip() ), '1', 600 ); // This client counts as Googlebot.
+		return $out;
+	}
+	if ( 'cleanup_pause' === $group ) {
+		$c = WPNL_Cleanup::get();
+		$ok( 'cleanup: visit of Googlebot is ticked off', array( WPNL_Cleanup::key( home_url( '/shop/?orderby=date' ) ) ) === array_keys( WPNL_Cleanup::seen() ), wp_json_encode( WPNL_Cleanup::seen() ) );
+		$ok( 'cleanup: reading of the sitemap by Googlebot is noted', $c['read'] > 0 );
+		wpnl_it_set( array( 'noindex_header' => 0 ) );
+		return $out;
+	}
+	if ( 'cleanup_off' === $group ) {
+		wpnl_it_set( array( 'noindex_header' => 1 ) );
+		delete_transient( 'wpnl_gbv_' . md5( WPNL_Crawl_Log::client_ip() ) );
+		delete_option( WPNL_Crawl_Log::OPTION );
+		WPNL_Cleanup::clear();
+		$ok( 'cleanup: deleted', null === WPNL_Cleanup::get() );
 		return $out;
 	}
 

@@ -28,6 +28,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_wpnl_restore', array( $this, 'handle_restore' ) );
+		add_action( 'admin_post_wpnl_cleanup', array( $this, 'handle_cleanup' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'admin_post_wpnl_send_report', array( $this, 'handle_send_report' ) );
@@ -283,6 +284,45 @@ class WPNL_Admin {
 	private function back( $tab, $msg, $anchor = '' ) {
 		wp_safe_redirect( add_query_arg( array( 'page' => 'wpnoinlink', 'tab' => $tab, 'wpnl_msg' => $msg ), admin_url( 'options-general.php' ) ) . $anchor );
 		exit;
+	}
+
+	/**
+	 * Path of an uploaded file.
+	 *
+	 * @param string $field Form field.
+	 * @return string '' when nothing usable was uploaded.
+	 */
+	private static function upload( $field ) {
+		$path = isset( $_FILES[ $field ]['tmp_name'] ) ? sanitize_text_field( wp_unslash( $_FILES[ $field ]['tmp_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- callers check the nonce.
+		return '' !== $path && is_uploaded_file( $path ) ? $path : '';
+	}
+
+	/** Did the browser send a file that the server refused (too large)? */
+	private static function upload_refused() {
+		foreach ( $_FILES as $file ) { // phpcs:ignore WordPress.Security.NonceVerification -- only the error code is read.
+			if ( isset( $file['error'] ) && in_array( (int) $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_PARTIAL ), true ) ) {
+				return true;
+			}
+		}
+		// Over post_max_size PHP drops the whole form.
+		return isset( $_SERVER['REQUEST_METHOD'], $_SERVER['CONTENT_LENGTH'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && (int) $_SERVER['CONTENT_LENGTH'] > 0 && ! $_POST; // phpcs:ignore WordPress.Security.NonceVerification -- nothing is read from the form.
+	}
+
+	/** Start, extend or delete the clean-up of old URLs. */
+	public function handle_cleanup() {
+		$this->guard( 'wpnl_cleanup' );
+		if ( isset( $_POST['wpnl_delete'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked in guard().
+			WPNL_Cleanup::clear();
+			$this->back( 'tools', 'cleanup_deleted', '#wpnl-cleanup' );
+		}
+		$path = self::upload( 'wpnl_old' );
+		$text = $path ? WPNL_Import::text( $path ) : null;
+		$urls = null === $text ? array() : array_filter( WPNL_Analyzer::extract_urls( $text ), array( 'WPNL_Rules', 'is_internal' ) );
+		if ( ! $urls ) {
+			$this->back( 'tools', self::upload_refused() ? 'upload_large' : 'cleanup_empty', '#wpnl-cleanup' );
+		}
+		WPNL_Cleanup::add( $urls );
+		$this->back( 'tools', 'cleanup_started', '#wpnl-cleanup' );
 	}
 
 	/** Append suggested rules to the custom rules. */
@@ -737,6 +777,11 @@ class WPNL_Admin {
 			'import_failed' => array( 'error', __( 'The file or JSON text is not valid.', 'wpnoinlink' ) ),
 			'restored'       => array( 'success', __( 'The earlier settings were restored. This restore is in the history too, so it can be undone.', 'wpnoinlink' ) ),
 			'restore_failed' => array( 'error', __( 'That version is no longer in the history.', 'wpnoinlink' ) ),
+			'cleanup_started' => array( 'success', __( 'The list was read. Submit the sitemap address below in Search Console.', 'wpnoinlink' ) ),
+			'cleanup_deleted' => array( 'success', __( 'The clean-up and its sitemap were deleted.', 'wpnoinlink' ) ),
+			'cleanup_empty'   => array( 'error', __( 'No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file.', 'wpnoinlink' ) ),
+			/* translators: %s: size, for example 64 MB */
+			'upload_large'    => array( 'error', sprintf( __( 'The file is larger than this server accepts (%s).', 'wpnoinlink' ), size_format( wp_max_upload_size() ) ) ),
 			'log_cleared'   => array( 'success', __( 'Crawl log cleared.', 'wpnoinlink' ) ),
 		);
 		$key  = isset( $_GET['wpnl_msg'] ) ? sanitize_key( $_GET['wpnl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1429,13 +1474,24 @@ class WPNL_Admin {
 	private function render_tools() {
 		$result = null;
 		$bg     = false;
+		$log    = false; // False: no log sent; null: it could not be read.
+		if ( self::upload_refused() ) {
+			/* translators: %s: size, for example 64 MB */
+			printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( sprintf( __( 'The file is larger than this server accepts (%s).', 'wpnoinlink' ), size_format( wp_max_upload_size() ) ) ) );
+		}
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput
 		if ( isset( $_POST['wpnl_analyze'] ) && check_admin_referer( 'wpnl_analyze' ) ) {
 			$text = isset( $_POST['wpnl_urls'] ) ? WPNL_Settings::clean_text( wp_unslash( $_POST['wpnl_urls'] ) ) : '';
-			if ( ! empty( $_FILES['wpnl_csv']['tmp_name'] ) && is_uploaded_file( $_FILES['wpnl_csv']['tmp_name'] ) ) {
-				$text .= "\n" . WPNL_Settings::clean_text( file_get_contents( $_FILES['wpnl_csv']['tmp_name'], false, null, 0, 10485760 ) ); // phpcs:ignore
+			$path = self::upload( 'wpnl_csv' );
+			if ( $path ) {
+				$text .= "\n" . WPNL_Import::text( $path );
 			}
 			$result = WPNL_Analyzer::suggest( WPNL_Analyzer::extract_urls( $text ), ! empty( $_POST['wpnl_suspicious'] ) );
+		} elseif ( isset( $_POST['wpnl_access'] ) && check_admin_referer( 'wpnl_access' ) ) {
+			$path = self::upload( 'wpnl_access_file' );
+			$log  = $path ? WPNL_Access_Log::analyze( $path ) : null;
+			// Its suggestions use the same table as the Search Console analysis.
+			$result = $log && $log['suggest']['items'] ? $log['suggest'] : null;
 		} elseif ( isset( $_GET['wpnl_bg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$bg     = true;
 			$result = WPNL_BgScan::suggestions();
@@ -1444,12 +1500,12 @@ class WPNL_Admin {
 		?>
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( '1) Build rules from a Search Console export', 'wpnoinlink' ); ?></h2>
-			<p><?php esc_html_e( 'In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs.', 'wpnoinlink' ); ?></p>
+			<p><?php esc_html_e( 'In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → Excel or CSV. Upload the file here or paste the URLs.', 'wpnoinlink' ); ?></p>
 			<form method="post" enctype="multipart/form-data" id="wpnl-analyze-form">
 				<?php wp_nonce_field( 'wpnl_analyze' ); ?>
 				<input type="hidden" name="wpnl_analyze" value="1">
 				<input type="hidden" name="wpnl_suspicious" id="wpnl-suspicious" value="">
-				<p><input type="file" name="wpnl_csv" accept=".csv,.txt,text/csv,text/plain"></p>
+				<p><input type="file" name="wpnl_csv" accept=".xlsx,.csv,.zip,.txt"></p>
 				<textarea name="wpnl_urls" id="wpnl-urls" rows="5" class="large-text code" dir="ltr" placeholder="https://example.com/shop/?filter_color=red&#10;https://example.com/product-tag/sale/"></textarea>
 				<?php submit_button( __( 'Analyze URLs', 'wpnoinlink' ), 'primary', '', false ); ?>
 			</form>
@@ -1542,8 +1598,10 @@ class WPNL_Admin {
 			<span id="wpnl-scan-log" class="wpnl-ltr" style="margin-inline-start:10px"></span>
 		</div>
 
+		<?php $this->render_cleanup(); ?>
 		<?php $this->render_bgscan(); ?>
 		<?php $this->render_leaks(); ?>
+		<?php $this->render_access_log( $log ); ?>
 
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( '3) Export and import settings', 'wpnoinlink' ); ?></h2>
@@ -1562,6 +1620,192 @@ class WPNL_Admin {
 		</div>
 
 		<?php $this->render_history(); ?>
+		<?php
+	}
+
+	/** Card: clean-up of old URLs that Google already knows. */
+	private function render_cleanup() {
+		$c = WPNL_Cleanup::get();
+		?>
+		<div class="card" id="wpnl-cleanup">
+			<h2 class="title"><?php esc_html_e( 'Clean up old URLs in Google', 'wpnoinlink' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Google keeps URLs it already knows until it crawls them again and sees their noindex, which can take months. Upload the export of a Search Console reason (for example Crawled - currently not indexed): the URLs that your rules hide go into a temporary sitemap, and the plugin counts which ones Googlebot has visited again.', 'wpnoinlink' ); ?></p>
+			<?php
+			if ( $c ) {
+				$total    = count( $c['urls'] );
+				$seen     = count( array_intersect_key( WPNL_Cleanup::seen(), $c['urls'] ) );
+				$pending  = WPNL_Cleanup::pending( $c );
+				$blockers = array(
+					'disabled' => __( 'The sitemap is paused: link conversion is off, so these URLs get no noindex.', 'wpnoinlink' ),
+					'dry_run'  => __( 'The sitemap is paused: in dry run these URLs get no noindex.', 'wpnoinlink' ),
+					'noindex'  => __( 'The sitemap is paused: “noindex on matching URLs” is off in the settings.', 'wpnoinlink' ),
+				);
+				$blocker  = WPNL_Cleanup::blocker();
+				$ended    = time() >= $c['until'];
+				?>
+				<?php if ( isset( $blockers[ $blocker ] ) ) : ?>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( $blockers[ $blocker ] ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( ! WPNL_Settings::value( 'crawl_log' ) ) : ?>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Visits are not counted: “Log verified Googlebot crawls” is off in the settings.', 'wpnoinlink' ); ?></p></div>
+				<?php endif; ?>
+				<?php
+				$blocked = 0;
+				$robots  = WPNL_Robots::content();
+				if ( $robots ) {
+					$parsed = WPNL_Robots::parse( $robots );
+					foreach ( $pending as $url ) {
+						$q        = wp_parse_url( $url, PHP_URL_QUERY );
+						$blocked += null === WPNL_Robots::blocked_by( $parsed, wp_parse_url( $url, PHP_URL_PATH ) . ( $q ? '?' . $q : '' ) ) ? 0 : 1;
+					}
+				}
+				if ( $blocked ) :
+					?>
+					<div class="notice notice-warning inline"><p>
+						<?php
+						/* translators: %d: number of URLs */
+						echo esc_html( sprintf( _n( 'robots.txt blocks %d of these URLs, so Google cannot see its noindex.', 'robots.txt blocks %d of these URLs, so Google cannot see their noindex.', $blocked, 'wpnoinlink' ), $blocked ) );
+						?>
+					</p></div>
+				<?php endif; ?>
+				<p><strong>
+					<?php
+					/* translators: 1: URLs visited again, 2: all URLs */
+					echo esc_html( sprintf( __( 'Googlebot has visited %1$s of %2$s old URLs again.', 'wpnoinlink' ), number_format_i18n( $seen ), number_format_i18n( $total ) ) );
+					?>
+				</strong></p>
+				<div class="wpnl-progress"><span style="width:<?php echo esc_attr( $total ? round( 100 * $seen / $total, 1 ) : 0 ); ?>%"></span></div>
+				<?php if ( ! $total ) : ?>
+					<p><?php esc_html_e( 'No URL of the list is hidden by your rules, so there is nothing to clean up.', 'wpnoinlink' ); ?></p>
+				<?php elseif ( ! $pending ) : ?>
+					<p><span class="wpnl-badge ok"><?php esc_html_e( 'Finished', 'wpnoinlink' ); ?></span> <?php esc_html_e( 'The sitemap has ended. Remove it from Search Console and delete the clean-up here.', 'wpnoinlink' ); ?></p>
+				<?php elseif ( $ended ) : ?>
+					<p><span class="wpnl-badge warn"><?php esc_html_e( 'Ended', 'wpnoinlink' ); ?></span> <?php esc_html_e( 'The 90 days are over and the sitemap has ended. Upload a new export to go on with the rest.', 'wpnoinlink' ); ?></p>
+				<?php else : ?>
+					<p><label for="wpnl-old-sitemap"><?php esc_html_e( 'Submit this address once in Search Console → Sitemaps:', 'wpnoinlink' ); ?></label>
+						<input type="text" id="wpnl-old-sitemap" class="large-text code" dir="ltr" readonly onfocus="this.select()" value="<?php echo esc_attr( WPNL_Cleanup::sitemap_url( $c ) ); ?>"></p>
+					<p class="description">
+						<?php
+						echo esc_html( $c['read'] ? sprintf( /* translators: %s: date and time */ __( 'Google last read the sitemap on %s.', 'wpnoinlink' ), wp_date( 'Y-m-d H:i', $c['read'] ) ) : __( 'Google has not read the sitemap yet.', 'wpnoinlink' ) );
+						echo ' ' . esc_html( sprintf( /* translators: %s: date */ __( 'It ends by itself on %s, or when all URLs were visited.', 'wpnoinlink' ), wp_date( 'Y-m-d', $c['until'] ) ) );
+						?>
+					</p>
+				<?php endif; ?>
+				<p class="description"><?php esc_html_e( 'A sitemap is a hint, Google decides when to crawl. In Search Console the number under “Excluded by noindex” rises first: that is the goal. Visits answered by a page cache are not counted here; a server log (below) adds them.', 'wpnoinlink' ); ?></p>
+				<?php if ( $c['actions'] || $c['over'] ) : ?>
+					<p class="description">
+						<?php
+						if ( $c['actions'] ) {
+							/* translators: %s: number of URLs */
+							echo esc_html( sprintf( __( 'Left out: %s add-to-cart and other action URLs, which Google should not open.', 'wpnoinlink' ), number_format_i18n( count( $c['actions'] ) ) ) ) . ' ';
+						}
+						if ( $c['over'] ) {
+							/* translators: 1: number of URLs, 2: limit */
+							echo esc_html( sprintf( __( '%1$s URLs did not fit: one clean-up holds %2$s.', 'wpnoinlink' ), number_format_i18n( $c['over'] ), number_format_i18n( WPNL_Cleanup::MAX ) ) );
+						}
+						?>
+					</p>
+				<?php endif; ?>
+				<?php if ( $c['skipped'] ) : ?>
+					<details>
+						<summary><?php echo esc_html( sprintf( /* translators: %s: number of URLs */ __( 'Not in the sitemap, because no rule hides them: %s', 'wpnoinlink' ), number_format_i18n( count( $c['skipped'] ) ) ) ); ?></summary>
+						<p class="description"><?php esc_html_e( 'Products, categories and posts in this list are real pages: they need better content and internal links, not noindex.', 'wpnoinlink' ); ?></p>
+						<ul class="wpnl-ltr" dir="ltr" style="max-height:220px;overflow:auto">
+							<?php foreach ( array_slice( $c['skipped'], 0, 200 ) as $url ) : ?>
+								<li style="overflow-wrap:anywhere"><?php echo esc_html( rawurldecode( $url ) ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</details>
+				<?php endif; ?>
+				<?php
+			}
+			?>
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:12px">
+				<?php wp_nonce_field( 'wpnl_cleanup' ); ?>
+				<input type="hidden" name="action" value="wpnl_cleanup">
+				<p><input type="file" name="wpnl_old" accept=".xlsx,.csv,.zip,.txt"></p>
+				<?php submit_button( $c ? __( 'Add another export', 'wpnoinlink' ) : __( 'Start the clean-up', 'wpnoinlink' ), $c ? 'secondary' : 'primary', 'wpnl_start', false ); ?>
+				<?php
+				if ( $c ) {
+					submit_button( __( 'Delete the clean-up', 'wpnoinlink' ), 'delete', 'wpnl_delete', false );
+				}
+				?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Card: optional analysis of a server access log.
+	 *
+	 * @param array|null|false $log Result, null when unreadable, false when none was sent.
+	 */
+	private function render_access_log( $log ) {
+		?>
+		<div class="card" id="wpnl-access-log">
+			<h2 class="title"><?php esc_html_e( 'Server access log (optional)', 'wpnoinlink' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Useful on sites with a page cache or CDN: pages served from the cache never reach WordPress and are missing from the Googlebot report, but the web server logs them. The file is read once and not kept.', 'wpnoinlink' ); ?></p>
+			<?php if ( null === $log || ( $log && ! $log['parsed'] ) ) : ?>
+				<div class="notice notice-error inline"><p>
+					<?php
+					if ( null === $log ) {
+						esc_html_e( 'The file could not be read.', 'wpnoinlink' );
+					} elseif ( $log['agent'] ) {
+						esc_html_e( 'The file mentions Googlebot, but not in the combined log format of Apache, LiteSpeed and nginx, or for another site.', 'wpnoinlink' );
+					} else {
+						esc_html_e( 'No Googlebot requests in this file.', 'wpnoinlink' );
+					}
+					?>
+				</p></div>
+			<?php elseif ( $log ) : ?>
+				<?php if ( $log['pages'] ) : ?>
+					<p><strong>
+						<?php
+						/* translators: 1: page requests, 2: requests to hidden URLs, 3: percent */
+						echo esc_html( sprintf( __( 'Googlebot requested %1$s pages; %2$s of them (%3$s%%) are URLs that your rules hide.', 'wpnoinlink' ), number_format_i18n( $log['pages'] ), number_format_i18n( $log['hidden'] ), number_format_i18n( 100 * $log['hidden'] / $log['pages'], 1 ) ) );
+						?>
+					</strong></p>
+				<?php endif; ?>
+				<ul style="list-style:disc;padding-inline-start:20px">
+					<?php if ( $log['from'] ) : ?>
+						<li><?php echo esc_html( sprintf( /* translators: 1: first day, 2: last day */ __( 'Period: %1$s to %2$s', 'wpnoinlink' ), wp_date( 'Y-m-d', $log['from'] ), wp_date( 'Y-m-d', $log['to'] ) ) ); ?></li>
+					<?php endif; ?>
+					<?php if ( $log['status'] ) : ?>
+						<li><?php esc_html_e( 'Answers by status code:', 'wpnoinlink' ); ?> <span dir="ltr"><?php echo esc_html( implode( ', ', array_map( static function ( $code, $n ) { return $code . ' × ' . $n; }, array_keys( $log['status'] ), $log['status'] ) ) ); ?></span></li>
+					<?php endif; ?>
+					<?php if ( $log['rules'] ) : ?>
+						<li><?php esc_html_e( 'Most crawled rules:', 'wpnoinlink' ); ?> <span dir="ltr"><?php echo esc_html( implode( ', ', array_map( static function ( $rule, $n ) { return $rule . ' × ' . $n; }, array_keys( array_slice( $log['rules'], 0, 8, true ) ), array_slice( $log['rules'], 0, 8, true ) ) ) ); ?></span></li>
+					<?php endif; ?>
+					<li><?php echo esc_html( sprintf( /* translators: %s: number */ __( 'Images, scripts and styles, not counted: %s', 'wpnoinlink' ), number_format_i18n( $log['assets'] ) ) ); ?></li>
+					<?php if ( WPNL_Cleanup::get() ) : ?>
+						<li><?php echo esc_html( sprintf( /* translators: %s: number */ __( 'Old URLs newly ticked off in the clean-up: %s', 'wpnoinlink' ), number_format_i18n( $log['ticked'] ) ) ); ?></li>
+					<?php endif; ?>
+					<?php if ( $log['unverified'] ) : ?>
+						<li><?php echo esc_html( sprintf( /* translators: %s: number */ __( 'Not counted, because the address could not be confirmed as Google: %s. If this is most of them, the log has the addresses of a CDN such as Cloudflare instead of the visitors.', 'wpnoinlink' ), number_format_i18n( $log['unverified'] ) ) ); ?></li>
+					<?php endif; ?>
+				</ul>
+				<?php if ( ! $log['complete'] ) : ?>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: number of lines */ __( 'The time limit was reached after %s lines; the numbers cover only the first part of the file. For the whole file use WP-CLI: wp wpnl access-log file', 'wpnoinlink' ), number_format_i18n( $log['lines'] ) ) ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( $log['suggest']['items'] ) : ?>
+					<p><a href="#wpnl-suggestions"><?php esc_html_e( 'Show the rules suggested by this log', 'wpnoinlink' ); ?></a></p>
+				<?php endif; ?>
+			<?php endif; ?>
+			<details <?php echo $log || null === $log ? 'open' : ''; ?>>
+				<summary><?php esc_html_e( 'Upload a log file', 'wpnoinlink' ); ?></summary>
+				<ul style="list-style:disc;padding-inline-start:20px">
+					<li><?php esc_html_e( 'cPanel: Metrics → Raw Access → click the domain name.', 'wpnoinlink' ); ?></li>
+					<li><?php esc_html_e( 'DirectAdmin: Site Summary / Statistics / Logs, or the monthly .tar.gz file in the folder domains/your-domain/logs of the File Manager.', 'wpnoinlink' ); ?></li>
+				</ul>
+				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( add_query_arg( array( 'page' => 'wpnoinlink', 'tab' => 'tools' ), admin_url( 'options-general.php' ) ) ); ?>#wpnl-access-log">
+					<?php wp_nonce_field( 'wpnl_access' ); ?>
+					<input type="hidden" name="wpnl_access" value="1">
+					<p><input type="file" name="wpnl_access_file" accept=".log,.txt,.gz,.tgz"></p>
+					<p class="description"><?php echo esc_html( sprintf( /* translators: %s: size, for example 64 MB */ __( 'Plain, .gz or .tar.gz, up to %s on this server.', 'wpnoinlink' ), size_format( wp_max_upload_size() ) ) ); ?></p>
+					<?php submit_button( __( 'Analyze the log', 'wpnoinlink' ), 'secondary', '', false ); ?>
+				</form>
+			</details>
+		</div>
 		<?php
 	}
 
@@ -1661,7 +1905,7 @@ class WPNL_Admin {
 						<small><?php echo esc_html( sprintf( /* translators: %s: number of requests */ __( '≈ %s fewer wasted Googlebot requests per week', 'wpnoinlink' ), number_format_i18n( $cmp['saved'], 0 ) ) ); ?></small>
 					</div>
 				</div>
-				<p class="description"><?php esc_html_e( 'Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days.', 'wpnoinlink' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Googlebot keeps re-crawling URLs it already knows for a while; the purple share should fall over weeks, not days.', 'wpnoinlink' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php

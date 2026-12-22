@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript.
- * Version:           1.11.0
+ * Version:           1.12.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.11.0' );
+define( 'WPNL_VERSION', '1.12.0' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -31,6 +31,7 @@ require_once WPNL_DIR . 'includes/class-wpnl-seo.php';
 require_once WPNL_DIR . 'includes/class-wpnl-rules.php';
 require_once WPNL_DIR . 'includes/class-wpnl-converter.php';
 require_once WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
+require_once WPNL_DIR . 'includes/class-wpnl-cleanup.php';
 require_once WPNL_DIR . 'includes/class-wpnl-stats.php';
 require_once WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require_once WPNL_DIR . 'includes/class-wpnl-editor.php';
@@ -45,6 +46,8 @@ if ( file_exists( WPNL_DIR . 'includes/class-wpnl-updater.php' ) ) {
 
 if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-import.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-access-log.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-detector.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-guard.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-robots.php';
@@ -76,6 +79,7 @@ add_action(
 		WPNL_Editor::init();
 		WPNL_Report::init();
 		WPNL_BgScan::init();
+		WPNL_Cleanup::init();
 		if ( class_exists( 'WPNL_Updater' ) ) {
 			WPNL_Updater::init();
 		}

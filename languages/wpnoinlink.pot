@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.11.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.12.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -599,7 +599,7 @@ msgid "1) Build rules from a Search Console export"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:1015
-msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs."
+msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → Excel or CSV. Upload the file here or paste the URLs."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:1022
@@ -724,7 +724,7 @@ msgid "≈ %s fewer wasted Googlebot requests per week"
 msgstr ""
 
 #: includes/class-wpnl-admin.php:1153
-msgid "Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days."
+msgid "Googlebot keeps re-crawling URLs it already knows for a while; the purple share should fall over weeks, not days."
 msgstr ""
 
 #: includes/class-wpnl-admin.php:1185 includes/class-wpnl-report.php:115
@@ -1533,3 +1533,212 @@ msgstr ""
 #: includes/class-wpnl-history.php
 msgid "Hiding of all other parameters switched off"
 msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The list was read. Submit the sitemap address below in Search Console."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The clean-up and its sitemap were deleted."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The file is larger than this server accepts (%s)."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Clean up old URLs in Google"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Google keeps URLs it already knows until it crawls them again and sees their noindex, which can take months. Upload the export of a Search Console reason (for example Crawled - currently not indexed): the URLs that your rules hide go into a temporary sitemap, and the plugin counts which ones Googlebot has visited again."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: link conversion is off, so these URLs get no noindex."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: in dry run these URLs get no noindex."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: “noindex on matching URLs” is off in the settings."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Visits are not counted: “Log verified Googlebot crawls” is off in the settings."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Googlebot has visited %1$s of %2$s old URLs again."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No URL of the list is hidden by your rules, so there is nothing to clean up."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Finished"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up here."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Ended"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The 90 days are over and the sitemap has ended. Upload a new export to go on with the rest."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Submit this address once in Search Console → Sitemaps:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Google last read the sitemap on %s."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Google has not read the sitemap yet."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "It ends by itself on %s, or when all URLs were visited."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "A sitemap is a hint, Google decides when to crawl. In Search Console the number under “Excluded by noindex” rises first: that is the goal. Visits answered by a page cache are not counted here; a server log (below) adds them."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Left out: %s add-to-cart and other action URLs, which Google should not open."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s URLs did not fit: one clean-up holds %2$s."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Not in the sitemap, because no rule hides them: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Products, categories and posts in this list are real pages: they need better content and internal links, not noindex."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Add another export"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Start the clean-up"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Delete the clean-up"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Server access log (optional)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Useful on sites with a page cache or CDN: pages served from the cache never reach WordPress and are missing from the Googlebot report, but the web server logs them. The file is read once and not kept."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The file could not be read."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The file mentions Googlebot, but not in the combined log format of Apache, LiteSpeed and nginx, or for another site."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No Googlebot requests in this file."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Googlebot requested %1$s pages; %2$s of them (%3$s%%) are URLs that your rules hide."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Period: %1$s to %2$s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Answers by status code:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Most crawled rules:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Images, scripts and styles, not counted: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Old URLs newly ticked off in the clean-up: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Not counted, because the address could not be confirmed as Google: %s. If this is most of them, the log has the addresses of a CDN such as Cloudflare instead of the visitors."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The time limit was reached after %s lines; the numbers cover only the first part of the file. For the whole file use WP-CLI: wp wpnl access-log file"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Show the rules suggested by this log"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Upload a log file"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "cPanel: Metrics → Raw Access → click the domain name."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "DirectAdmin: Site Summary / Statistics / Logs, or the monthly .tar.gz file in the folder domains/your-domain/logs of the File Manager."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Plain, .gz or .tar.gz, up to %s on this server."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Analyze the log"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "robots.txt blocks %d of these URLs, so Google cannot see its noindex."
+msgid_plural "robots.txt blocks %d of these URLs, so Google cannot see their noindex."
+msgstr[0] ""
+msgstr[1] ""

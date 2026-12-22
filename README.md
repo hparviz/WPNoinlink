@@ -353,6 +353,9 @@ regex:/shop/page/\d+/\?
 | حذف لینک صفحه بعد / قبل | تگ‌های <code>&lt;link rel="next"&gt;</code> و <code>&lt;link rel="prev"&gt;</code> که به آدرس‌های پنهان اشاره می‌کنند از head حذف می‌شوند؛ به‌طور پیش‌فرض روشن (نسخه 1.9) |
 | پیشنهاد قانون از خزش Googlebot | آدرس‌های فیلتر، مرتب‌سازی و عملیاتی که Googlebot تأییدشده در ۳۰ روز گذشته خزیده و هنوز پنهان نیستند، با تعداد درخواست؛ افزودن قانون با یک کلیک در تب گزارش Googlebot، و <code>wp wpnl log --suggest</code> (نسخه 1.10) |
 | پنهان کردن همه پارامترهای دیگر | با یک سوئیچ (پیش‌فرض خاموش) هر آدرس سایت که پارامتری خارج از «پارامترهای مجاز» داشته باشد پنهان و noindex می‌شود؛ زبان و صفحه‌بندی از اول در لیست مجازند (نسخه 1.11) |
+| پاک‌سازی آدرس‌های قدیمی | خروجی Search Console را آپلود کنید؛ آدرس‌هایی که قوانین پنهان می‌کنند در یک نقشه سایت موقت با آدرس محرمانه قرار می‌گیرند تا گوگل زودتر دوباره بخزد و noindex را ببیند. نوار پیشرفت نشان می‌دهد Googlebot تأییدشده چند آدرس را دوباره دیده؛ بعد از پایان کار یا ۹۰ روز خودش تمام می‌شود (نسخه 1.12) |
+| خروجی اکسل Search Console | تحلیل‌گر آدرس‌ها علاوه بر CSV، فایل `.xlsx` و فایل zip خروجی را هم می‌خواند (نسخه 1.12) |
+| تحلیل لاگ سرور (اختیاری) | لاگ سی‌پنل یا دایرکت‌ادمین (ساده، `.gz` یا `.tar.gz` ماهانه) را آپلود کنید تا بازدیدهای Googlebot که از کش پاسخ گرفته‌اند هم دیده شود؛ قانون پیشنهاد می‌دهد و پاک‌سازی را تیک می‌زند. فایل ذخیره نمی‌شود (نسخه 1.12) |
 | ابزارک پیشخوان | وضعیت، لینک‌های پنهان صفحه اصلی و بازدیدهای Googlebot در ۷ روز اخیر، در صفحه اول پیشخوان (نسخه 1.5) |
 | خروجی CSV اسکن پس‌زمینه | فهرست لینک‌های پیداشده، صفحه‌ای که هر لینک در آن پیدا شد و قانونی که آن را پنهان می‌کند؛ در اکسل و Google Sheets با آدرس‌های فارسی باز می‌شود. وقتی اسکن تمام شود، در صفحه‌های دیگر پیشخوان اعلانی با تعداد پیشنهادها نمایش داده می‌شود (نسخه 1.6) |
 | WP-CLI | دستورهای `wp wpnl` برای مدیریت از خط فرمان (پایین‌تر) |
@@ -456,6 +459,8 @@ wp wpnl enable | disable
 wp wpnl dry-run on | off
 wp wpnl export settings.json         # import settings.json, reset --yes
 wp wpnl analyze not-indexed.csv --add
+wp wpnl cleanup export.xlsx          # temporary sitemap of old hidden URLs; without a file: progress
+wp wpnl access-log site.log.gz       # Googlebot in a server log, page-cache hits included
 wp wpnl bgscan                       # scan every sitemap page now, print suggestions
 wp wpnl log                          # Googlebot before / after
 wp wpnl purge                        # purge page caches

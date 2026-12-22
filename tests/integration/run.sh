@@ -48,9 +48,9 @@ check() { # name, condition result (0 = pass), detail
 	if [ "$2" -eq 0 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; FAIL=1; fi
 }
 
-# The WP-CLI commands (status, test, bgscan) run as blueprint steps: a failing step stops
+# The WP-CLI commands (status, test, bgscan, cleanup, access-log) run as blueprint steps: a failing step stops
 # Playground before the server starts, so reaching this line means they passed.
-echo "ok   wp wpnl status, test and bgscan"
+echo "ok   wp wpnl status, test, bgscan, cleanup and access-log"
 
 # Front end: sorting and cart links are hidden, normal links stay, hidden URLs get noindex.
 PAGE="$(curl -sfL "$URL/links/")"
@@ -101,6 +101,23 @@ robots "/sample-page/?lang=en"; [ $? -ne 0 ]; check "other parameters: allowed p
 robots "/sample-page/?lang=en&brandx=1"; check "other parameters: mixed parameters noindex" $? ""
 robots "/sample-page/"; [ $? -ne 0 ]; check "other parameters: normal page untouched" $? ""
 group params_off
+
+# Clean-up of old URLs: temporary sitemap, without a rewrite rule, and Googlebot's visits.
+MAP="$URL/noinlink-old-urls-0123456789abcdef.xml"
+BOT="Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+code() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
+[ "$(code "$MAP")" = 404 ]; check "cleanup: no sitemap before the start" $? ""
+group cleanup_on
+SM="$(curl -s "$MAP")"
+[ "$(grep -c '<loc>' <<<"$SM")" = 2 ] && grep -q 'filter_color=red,blue' <<<"$SM"; check "cleanup: sitemap lists the hidden URLs" $? "$SM"
+curl -sI "$MAP" | grep -qi '^content-type: application/xml'; check "cleanup: sitemap content type" $? ""
+[ "$(code "$URL/noinlink-old-urls-0123456789abcdee.xml")" = 404 ]; check "cleanup: wrong address is not found" $? ""
+curl -s -A "$BOT" -o /dev/null "$MAP"
+curl -sL -A "$BOT" -o /dev/null "$URL/shop/?orderby=date"
+[ "$(curl -s "$MAP" | grep -c '<loc>')" = 1 ]; check "cleanup: visited URL leaves the sitemap" $? ""
+group cleanup_pause
+[ "$(code "$MAP")" = 410 ]; check "cleanup: no sitemap while noindex is off" $? "$(code "$MAP")"
+group cleanup_off
 
 group admin
 group bgscan

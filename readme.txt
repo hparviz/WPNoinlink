@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,9 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Dry run: counts what would be hidden without changing anything.
 * Live preview of unsaved rule changes on a real page.
 * Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
-* Search Console CSV analyzer and site scanner that suggest rules, and rule suggestions from what verified Googlebot actually crawls.
+* Search Console analyzer (Excel, CSV or zip export) and site scanner that suggest rules, and rule suggestions from what verified Googlebot actually crawls.
+* Clean-up of old URLs: a temporary sitemap of the hidden addresses Google already knows, so that it sees their noindex sooner, with a progress count from verified Googlebot visits.
+* Optional: analyze a server access log to see Googlebot visits that a page cache answered.
 * Background scan of the whole site from the XML sitemap. It also lists hidden addresses that still appear outside links (data attributes, `<link rel>` tags, JSON-LD).
 * Removes next / previous page links (`<link rel="next">`, `<link rel="prev">`) to hidden URLs from the head.
 * Verified-Googlebot crawl report (reverse and forward DNS) with a before / after comparison and a 90-day chart.
@@ -53,7 +55,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Block-editor format "Hide from crawlers" and the Elementor attribute `data-wpnl-hide|1`.
 * WPML and Polylang language prefixes, multisite, JSON import / export.
 * English and Persian interface.
-* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | bgscan | log | purge | robots | risky | report`
+* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | access-log | bgscan | log | purge | robots | risky | report`
 
 == Installation ==
 
@@ -93,6 +95,13 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.12.0 =
+* New in Tools: "Clean up old URLs in Google". Upload the export of a Search Console report; the addresses your rules hide go into a temporary sitemap with a secret address that you submit once in Search Console, so that Google crawls them again sooner and sees their noindex. A progress bar counts the addresses verified Googlebot has visited again. The sitemap ends when all are visited or after 90 days, and pauses when noindex is off. Real pages and add-to-cart addresses are never put in it.
+* The Search Console analyzer also reads Excel files (.xlsx) and the zip file of the CSV export.
+* New, optional: analyze a server access log (cPanel, DirectAdmin; plain, .gz or .tar.gz). It shows the Googlebot visits that a page cache answered without WordPress, suggests rules and ticks off old URLs in the clean-up. The file is read once and not kept.
+* WP-CLI: wp wpnl cleanup and wp wpnl access-log.
+* Fix: a text in the Googlebot report called the purple part of the chart red.
 
 = 1.11.0 =
 * New option, off by default: "Hide all other parameters too". Every address of the site with a URL parameter that is not in the "Allowed parameters" list is hidden and gets noindex, without a rule for each filter plugin. Language and page-number parameters are in the list from the start, the page parameters of WordPress (p, page_id, paged …) are always allowed, and an address that also has a parameter that is not allowed (?filter_x=1&lang=en) stays hidden.
