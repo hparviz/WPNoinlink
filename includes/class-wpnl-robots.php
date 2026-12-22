@@ -146,7 +146,11 @@ class WPNL_Robots {
 		 * @param string[] $ignore Substrings of Disallow patterns.
 		 */
 		$ignore = (array) apply_filters( 'wpnl_robots_ignore', array( 'add-to-cart', 'add_to_wishlist', '/wp-admin', '/wp-content/' ) );
-		foreach ( WPNL_Rules::instance()->raw_include_rules() as $rule ) {
+		$active = WPNL_Rules::instance()->raw_include_rules();
+		if ( WPNL_Settings::value( 'other_params' ) ) {
+			$active[] = WPNL_Rules::OTHER_PARAMS;
+		}
+		foreach ( $active as $rule ) {
 			$sample = self::sample( $rule );
 			if ( null === $sample ) {
 				continue;

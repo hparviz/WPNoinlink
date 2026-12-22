@@ -51,7 +51,7 @@
 		function formData() {
 			var data = { presets: [] };
 			Array.prototype.forEach.call(form.elements, function (el) {
-				var m = /\[(presets|custom_rules|exclude_rules|classes|external)\]/.exec(el.name || '');
+				var m = /\[(presets|custom_rules|exclude_rules|other_params|allowed_params|classes|external)\]/.exec(el.name || '');
 				if (!m) return;
 				if (m[1] === 'presets') {
 					if (el.checked) data.presets.push(el.value);
@@ -164,8 +164,8 @@
 			timer = setTimeout(run, 700);
 		}
 
-		form.addEventListener('input', function (e) { if (/\[(custom_rules|exclude_rules|classes)\]/.test(e.target.name || '')) later(); });
-		form.addEventListener('change', function (e) { if (/\[(presets|external)\]/.test(e.target.name || '')) later(); });
+		form.addEventListener('input', function (e) { if (/\[(custom_rules|exclude_rules|allowed_params|classes)\]/.test(e.target.name || '')) later(); });
+		form.addEventListener('change', function (e) { if (/\[(presets|other_params|external)\]/.test(e.target.name || '')) later(); });
 		select.addEventListener('change', run);
 		document.getElementById('wpnl-preview-run').addEventListener('click', function () { delete cache[select.value]; run(); });
 		run();

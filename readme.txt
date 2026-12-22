@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 
 * Converts links in the whole page (any theme or page builder) and in front-end AJAX responses (HTML and JSON).
 * Ready-made rule groups for WooCommerce, comments, login and feeds, plus your own rules, exceptions and CSS classes.
+* Optional: hide every URL parameter except a list of allowed ones (language, page numbers).
 * Rule syntax: `?param`, `?param=value`, `?filter_*`, `/path/*`, `*/feed/` and `regex:...`
 * noindex (meta robots and `X-Robots-Tag`) for matching URLs that are opened directly, and removal of matching URLs from the WordPress, Yoast SEO and Rank Math sitemaps.
 * Follows the noindex settings of Yoast SEO and Rank Math.
@@ -87,11 +88,16 @@ Tools > Background scan and the Googlebot report show the effect on your site. I
 
 == Developer hooks ==
 
-Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_presets`, `wpnl_seo_rules`, `wpnl_language_prefixes`, `wpnl_should_convert` ($bool, $url, $attrs), `wpnl_should_process`, `wpnl_convert_ajax` ($bool, $action), `wpnl_scan_targets`, `wpnl_client_ip`, `wpnl_cloudflare_ranges`, `wpnl_bgscan_sitemaps`.
+Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_presets`, `wpnl_seo_rules`, `wpnl_language_prefixes`, `wpnl_should_convert` ($bool, $url, $attrs), `wpnl_should_process`, `wpnl_convert_ajax` ($bool, $action), `wpnl_scan_targets`, `wpnl_client_ip`, `wpnl_cloudflare_ranges`, `wpnl_bgscan_sitemaps`.
 
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.11.0 =
+* New option, off by default: "Hide all other parameters too". Every address of the site with a URL parameter that is not in the "Allowed parameters" list is hidden and gets noindex, without a rule for each filter plugin. Language and page-number parameters are in the list from the start, the page parameters of WordPress (p, page_id, paged …) are always allowed, and an address that also has a parameter that is not allowed (?filter_x=1&lang=en) stays hidden.
+* The live preview, URL tester, robots.txt check, settings history and wp wpnl status know the new option. Developers: filter wpnl_allowed_params.
+* Fix: changing "Remove next / previous page links to hidden URLs" now purges the page cache like the other options.
 
 = 1.10.0 =
 * Googlebot report: rule suggestions from what verified Googlebot actually crawls. Filter, sorting and action addresses that Googlebot requested in the last 30 days and that no rule hides yet are counted under the rule that would hide them, most requested first, and can be added with one click. Rules that would hide the home page, shop, categories, products, posts or pages are not selected, and WordPress query variables (?p, ?page_id, ?paged …) are never suggested.
