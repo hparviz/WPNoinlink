@@ -22,6 +22,13 @@ class WPNL_Crawl_Log {
 	/** User agents of Google's crawlers. */
 	const GOOGLE_UA = '~Googlebot|Google-InspectionTool~i';
 
+	/**
+	 * Address blocks that Google publishes for its crawlers
+	 * (https://developers.google.com/crawling/ipranges/common-crawlers.json). The published blocks
+	 * in Google Cloud are left out, because Cloud customers have neighbouring addresses: DNS decides there.
+	 */
+	const GOOGLE_RANGES = array( '66.249.64.0/19', '192.178.4.0/22', '2001:4860:4801::/48' );
+
 	/** Most candidate rules kept. */
 	const SUGGEST_MAX = 200;
 
@@ -121,20 +128,66 @@ class WPNL_Crawl_Log {
 	}
 
 	/**
+	 * What is known about an IP without asking DNS.
+	 *
+	 * @param string $ip IP.
+	 * @return bool|null Null: only DNS can tell.
+	 */
+	private static function known( $ip ) {
+		if ( '' === $ip ) {
+			return false;
+		}
+		foreach ( self::GOOGLE_RANGES as $range ) {
+			if ( self::ip_in_range( $ip, $range ) ) {
+				return true;
+			}
+		}
+		$cached = get_transient( 'wpnl_gbv_' . md5( $ip ) );
+		return false === $cached ? null : '1' === $cached;
+	}
+
+	/**
+	 * Run something if the current request is from verified Googlebot. A DNS lookup can take many
+	 * seconds, so when one is needed it is made after the visitor has got the whole answer.
+	 *
+	 * @param callable $callback Callback.
+	 */
+	public static function when_google( $callback ) {
+		$known = self::is_google_ua() ? self::known( self::client_ip() ) : false;
+		if ( $known ) {
+			$callback();
+		} elseif ( null === $known ) {
+			add_action(
+				'shutdown',
+				static function () use ( $callback ) {
+					if ( function_exists( 'fastcgi_finish_request' ) ) {
+						fastcgi_finish_request();
+					} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+						litespeed_finish_request();
+					} else {
+						flush();
+					}
+					if ( self::is_verified_google() ) {
+						$callback();
+					}
+				},
+				PHP_INT_MAX
+			);
+		}
+	}
+
+	/**
 	 * Verify that an IP really belongs to Google (cached for a day).
 	 *
 	 * @param string $ip IP.
 	 * @return bool
 	 */
 	private static function is_verified( $ip ) {
-		if ( '' === $ip ) {
-			return false;
+		$known = self::known( $ip );
+		if ( null !== $known ) {
+			return $known;
 		}
-		$key    = 'wpnl_gbv_' . md5( $ip );
-		$cached = get_transient( $key );
-		if ( false !== $cached ) {
-			return '1' === $cached;
-		}
+		$key = 'wpnl_gbv_' . md5( $ip );
 
 		// At most 30 DNS checks per hour, so that requests with a fake Googlebot user agent
 		// from many addresses cannot cause many lookups. Unchecked addresses are not cached.
@@ -191,9 +244,20 @@ class WPNL_Crawl_Log {
 	 * @param string|null $rule Matching rule or null.
 	 */
 	public static function maybe_log( $url, $rule ) {
-		if ( ! self::is_verified_google() ) {
-			return;
-		}
+		self::when_google(
+			static function () use ( $url, $rule ) {
+				self::log( $url, $rule );
+			}
+		);
+	}
+
+	/**
+	 * Record a visit of Googlebot.
+	 *
+	 * @param string      $url  Requested URL.
+	 * @param string|null $rule Matching rule or null.
+	 */
+	private static function log( $url, $rule ) {
 		if ( null !== $rule ) {
 			WPNL_Cleanup::mark( array( $url => time() ) );
 		}

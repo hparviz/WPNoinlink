@@ -1,0 +1,59 @@
+<?php
+/**
+ * Sample data for the pictures in docs/ (see shots.mjs). Runs in WordPress Playground only.
+ */
+
+require_once '/wordpress/wp-load.php';
+require_once WPNL_DIR . 'includes/class-wpnl-exports.php';
+
+$s                 = WPNL_Settings::get();
+$s['ui_language']  = 'fa_IR';
+$s['bg_scan']      = 1;
+$s['custom_rules'] = "# رنگ و سایز\n?color\n?size=*\n# برچسب محصول\n/product-tag/*\nregex:/shop/page/\\d+/\\?";
+$s['exclude_rules'] = "?filter_brand=samsung\n/product-category/*";
+update_option( WPNL_OPTION, $s );
+WPNL_Settings::flush();
+
+// Old URLs, 420 of 1123 seen by Googlebot.
+$urls = array();
+foreach ( array( 'filter_color', 'filter_size', 'orderby', 'min_price' ) as $p ) {
+	for ( $i = 1; $i <= 281; $i++ ) {
+		$urls[] = home_url( "/shop/?$p=$i" );
+	}
+}
+$urls = array_slice( $urls, 0, 1123 );
+WPNL_Cleanup::add( $urls );
+$c          = get_option( WPNL_Cleanup::OPTION );
+$c['token'] = '1a2b3c4d5e6f7a8b';
+$c['read']  = time() - DAY_IN_SECONDS;
+$c['t']     = time() - 12 * DAY_IN_SECONDS;
+update_option( WPNL_Cleanup::OPTION, $c, false );
+WPNL_Cleanup::mark( array_fill_keys( array_slice( $urls, 0, 420 ), time() - 3600 ) );
+
+// Two Search Console exports, five weeks apart.
+$chart = array();
+for ( $d = 90; $d >= 0; $d-- ) {
+	$chart[ gmdate( 'Y-m-d', time() - $d * DAY_IN_SECONDS ) ] = $d > 40 ? 1128 : 657 + (int) round( 471 * pow( $d / 40, 1.4 ) );
+}
+$report = array(
+	'issue' => 'Crawled - currently not indexed',
+	'scope' => 'All known pages',
+);
+WPNL_Exports::record( $report + array( 'chart' => array_slice( $chart, 0, 56, true ), 'urls' => array_slice( $urls, 0, 850 ) ) );
+WPNL_Exports::record( $report + array( 'chart' => $chart, 'urls' => array_merge( array_slice( $urls, 210, 640 ), array( home_url( '/shop/?page_view=grid' ), home_url( '/product/old-phone/' ) ) ) ) );
+
+// Googlebot: fewer and fewer requests to hidden URLs.
+$log = array( 'days' => array(), 'recent' => array() );
+for ( $d = 44; $d >= 0; $d-- ) {
+	$hidden = (int) round( 12 + 110 * pow( $d / 44, 1.5 ) + ( $d * 7 ) % 9 );
+	$other  = 52 + ( $d * 5 ) % 13;
+	$log['days'][ gmdate( 'Y-m-d', time() - $d * DAY_IN_SECONDS ) ] = array(
+		'all'     => $hidden + $other,
+		'matched' => $hidden,
+		'rules'   => array(
+			'?filter_*' => (int) ( $hidden * 0.6 ),
+			'?orderby'  => (int) ( $hidden * 0.4 ),
+		),
+	);
+}
+update_option( WPNL_Crawl_Log::OPTION, $log, false );

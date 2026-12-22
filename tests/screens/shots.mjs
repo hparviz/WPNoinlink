@@ -1,0 +1,210 @@
+// Takes the pictures of docs/ from the plugin as it is now, so that they never show an old version.
+//   node tests/screens/shots.mjs            (Node 22+, Chrome, npm ci in tests/integration)
+// docs/guide/*.webp ship with the plugin (guide.html), docs/images/*.webp are for README.md only.
+// CHROME: path of Chrome; SHOTS_URL: a running Playground with seed.php applied, instead of an own one.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname( fileURLToPath( import.meta.url ) );
+const root = join( here, '../..' );
+const tmp = mkdtempSync( join( tmpdir(), 'wpnl-shots-' ) );
+const port = 9495;
+const base = process.env.SHOTS_URL || `http://127.0.0.1:${ port }`;
+const sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
+const children = [];
+const until = async ( what, fn, seconds ) => {
+	for ( let i = 0; i < seconds * 4; i++ ) {
+		const v = await fn();
+		if ( v ) return v;
+		await sleep( 250 );
+	}
+	throw new Error( `Timed out: ${ what }` );
+};
+
+async function playground() {
+	const bp = JSON.parse( readFileSync( join( root, 'tests/integration/blueprint.json' ), 'utf8' ) );
+	bp.steps = bp.steps.filter( ( s ) => s.step !== 'wp-cli' ).concat( [
+		{ step: 'setSiteLanguage', language: 'fa_IR' },
+		{ step: 'runPHP', code: "<?php require '/wordpress/wp-content/plugins/wpnoinlink/tests/screens/seed.php';" },
+		{ step: 'wp-cli', command: 'wp wpnl bgscan' },
+	] );
+	writeFileSync( join( tmp, 'bp.json' ), JSON.stringify( bp ) );
+	const p = spawn( join( root, 'tests/integration/node_modules/.bin/wp-playground-cli' ), [ 'server', `--port=${ port }`, '--login', `--blueprint=${ tmp }/bp.json`, `--mount=${ root }:/wordpress/wp-content/plugins/wpnoinlink` ] );
+	children.push( p );
+	let out = '';
+	p.stdout.on( 'data', ( d ) => ( out += d ) );
+	p.stderr.on( 'data', ( d ) => ( out += d ) );
+	try {
+		await until( 'Playground', () => {
+			if ( p.exitCode !== null ) throw new Error( 'Playground stopped' );
+			return out.includes( 'Ready!' );
+		}, 300 );
+	} catch ( e ) {
+		console.error( out );
+		throw e;
+	}
+}
+
+async function chrome() {
+	const bin = process.env.CHROME || ( process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome' );
+	const p = spawn( bin, [ '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${ tmp }/chrome`, '--no-first-run', '--hide-scrollbars', '--lang=fa', 'about:blank' ] );
+	children.push( p );
+	let err = '';
+	p.stderr.on( 'data', ( d ) => ( err += d ) );
+	const ws = await until( 'Chrome', () => ( err.match( /ws:\/\/\S+/ ) || [] )[ 0 ], 30 );
+	const list = await ( await fetch( `http://${ new URL( ws ).host }/json` ) ).json();
+	const sock = new WebSocket( list.find( ( t ) => t.type === 'page' ).webSocketDebuggerUrl );
+	await new Promise( ( r ) => ( sock.onopen = r ) );
+	let id = 0;
+	const wait = new Map();
+	sock.onmessage = ( m ) => {
+		const d = JSON.parse( m.data );
+		if ( ! wait.has( d.id ) ) return;
+		const [ ok, bad ] = wait.get( d.id );
+		wait.delete( d.id );
+		d.error ? bad( new Error( d.error.message ) ) : ok( d.result );
+	};
+	return ( method, params = {} ) => new Promise( ( ok, bad ) => {
+		wait.set( ++id, [ ok, bad ] );
+		sock.send( JSON.stringify( { id, method, params } ) );
+	} );
+}
+
+let cdp;
+const js = async ( expression ) => {
+	const r = await cdp( 'Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true } );
+	if ( r.exceptionDetails ) throw new Error( r.exceptionDetails.exception?.description || r.exceptionDetails.text );
+	return r.result.value;
+};
+// Run something that loads a new page, and wait for that page.
+const load = async ( start ) => {
+	await js( 'window.wpnlOld = 1' );
+	await start();
+	await until( 'page', () => js( "!window.wpnlOld && document.readyState === 'complete'" ).catch( () => false ), 90 );
+	await sleep( 400 );
+};
+const open = ( path ) => load( () => cdp( 'Page.navigate', { url: base + path } ) );
+
+// Pins (orange frames with a number) and neutral addresses, then the picture of the elements together.
+async function shot( file, selectors, { pins = [], pad = 12, crop = 0 } = {} ) {
+	const clip = await js( `(() => {
+		const all = ${ JSON.stringify( selectors ) }.map( ( s ) => { const e = document.querySelector( s ); if ( ! e ) throw new Error( 'Not found: ' + s ); return e; } );
+		const st = document.createElement( 'style' );
+		st.textContent = '${ selectors[ 0 ] === 'body' ? '' : '#wpadminbar{display:none!important}' }.wpnl-form .wpnl-actions{position:static!important}.wpnl-update p:has(code),.plugin-install-php .wrap>p,.plugin-install-php #screen-meta-links{display:none!important}.wpnl-ver,.notice:not(.wpnl-keep){display:none!important}*{caret-color:transparent!important;animation:none!important;transition:none!important}'
+			+ '.shot-pin{position:absolute;z-index:99999;border:3px solid #ff9f1a;border-radius:8px;pointer-events:none;box-sizing:border-box}.shot-pin b{position:absolute;top:-15px;left:-15px;width:28px;height:28px;border-radius:50%;background:#ff9f1a;color:#fff;font:800 15px/28px sans-serif;text-align:center}';
+		document.head.append( st );
+		const swap = ( t ) => t.replaceAll( ${ JSON.stringify( base ) }, 'https://example.com' ).replaceAll( ${ JSON.stringify( new URL( base ).host ) }, 'example.com' );
+		const w = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
+		while ( w.nextNode() ) if ( /127\\.0\\.0\\.1/.test( w.currentNode.data ) ) w.currentNode.data = swap( w.currentNode.data );
+		document.querySelectorAll( 'input[type=text],textarea' ).forEach( ( i ) => { i.value = swap( i.value ); i.placeholder = swap( i.placeholder ); } );
+		const box = ( els ) => { const r = els.map( ( e ) => e.getBoundingClientRect() ); const x = Math.min( ...r.map( ( a ) => a.left ) ) + scrollX, y = Math.min( ...r.map( ( a ) => a.top ) ) + scrollY; return { x, y, width: Math.max( ...r.map( ( a ) => a.right ) ) + scrollX - x, height: Math.max( ...r.map( ( a ) => a.bottom ) ) + scrollY - y }; };
+		${ JSON.stringify( pins ) }.forEach( ( s, i ) => {
+			const e = document.querySelector( s ); if ( ! e ) throw new Error( 'Not found: ' + s );
+			const b = box( [ e ] ), p = document.createElement( 'div' );
+			p.className = 'shot-pin'; p.innerHTML = '<b>' + ( i + 1 ) + '</b>';
+			p.style.cssText = 'left:' + ( b.x - 7 ) + 'px;top:' + ( b.y - 7 ) + 'px;width:' + ( b.width + 14 ) + 'px;height:' + ( b.height + 14 ) + 'px';
+			document.documentElement.append( p );
+		} );
+		return box( all );
+	})()` );
+	const x = Math.max( 0, clip.x - pad ), y = Math.max( 0, clip.y - pad );
+	const r = await cdp( 'Page.captureScreenshot', {
+		format: 'webp', quality: 72, captureBeyondViewport: true,
+		clip: { x, y, width: clip.width + 2 * pad, height: crop || clip.height + 2 * pad, scale: 1 },
+	} );
+	const data = Buffer.from( r.data, 'base64' );
+	writeFileSync( join( root, 'docs', file ), data );
+	console.log( `${ file }  ${ Math.round( data.length / 1024 ) } KB` );
+}
+
+const page = '/wp-admin/options-general.php?page=wpnoinlink';
+const has = ( input ) => `.wpnl-main .wpnl-card:has(${ input })`;
+const field = ( name ) => `[name="wpnl_settings[${ name }]"]`;
+const row = ( name ) => `label:has(> ${ field( name ) })`;
+
+async function run() {
+	if ( ! process.env.SHOTS_URL ) await playground();
+	cdp = await chrome();
+	await cdp( 'Emulation.setDeviceMetricsOverride', { width: 1160, height: 860, deviceScaleFactor: 1.5, mobile: false } );
+	mkdirSync( join( root, 'docs/guide' ), { recursive: true } );
+	await open( '/' ); // Logs in.
+
+	await open( '/wp-admin/plugin-install.php' );
+	await js( "document.querySelector( '.upload-view-toggle' ).click()" );
+	await sleep( 500 );
+	await shot( 'guide/install.webp', [ '.wp-heading-inline', '.upload-view-toggle', '.upload-plugin' ], { pins: [ '.upload-view-toggle', '.upload-plugin input[type=file]', '#install-plugin-submit' ], pad: 20 } );
+	await open( '/wp-admin/plugins.php' );
+	await shot( 'images/04-plugins.webp', [ 'tr[data-slug="wpnoinlink"], tr[data-plugin^="wpnoinlink/"]' ] );
+
+	await open( page );
+	await shot( 'images/00-settings.webp', [ 'body' ], { pad: 0, crop: 860 } );
+	await open( page );
+	await shot( 'images/16-updates.webp', [ '.wpnl-side .wpnl-update:last-child' ] );
+	await open( page );
+	await shot( 'guide/presets.webp', [ '.wpnl-status', has( field( 'presets][' ) ) ], { pins: [ row( 'enabled' ), '.wpnl-presets' ] } );
+	await open( page );
+	await shot( 'guide/rules.webp', [ has( field( 'custom_rules' ) ) ] );
+	await open( page );
+	await shot( 'guide/output.webp', [ has( field( 'output_tag' ) ), has( field( 'noindex_header' ) ), has( field( 'remove_shortlink' ) ) ], { pins: [ '#wpnl_tag', row( 'debug_highlight' ), has( field( 'noindex_header' ) ) + ' .wpnl-switches', has( field( 'remove_shortlink' ) ) + ' .wpnl-switches' ] } );
+	await open( page );
+	await shot( 'guide/automation.webp', [ '.wpnl-automation' ] );
+
+	await open( page );
+	await js( "(() => { const t = document.querySelector( '#wpnl_custom' ); t.value += '\\n/shop*'; t.dispatchEvent( new Event( 'input', { bubbles: true } ) ); })()" );
+	await sleep( 1000 );
+	// On a slow machine the shop page can take longer than the preview waits: ask again.
+	await until( 'live preview', () => js( `(() => {
+		if ( document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) ) return false;
+		if ( document.querySelector( '#wpnl-preview-out' ).innerText.includes( '/shop*' ) ) return true;
+		document.querySelector( '#wpnl-preview-run' ).click();
+		return false;
+	})()` ), 150 );
+	await shot( 'guide/preview.webp', [ '#wpnl-preview' ] );
+
+	for ( const [ name, path ] of [ [ 'test-yes', '/shop/?orderby=price' ], [ 'test-no', '/product/test-product/' ] ] ) {
+		await open( `${ page }&wpnl_test=${ encodeURIComponent( base + path ) }` );
+		await shot( `guide/${ name }.webp`, [ '.wpnl-tester' ] );
+	}
+
+	const tools = `${ page }&tab=tools`;
+	await open( tools );
+	const list = [];
+	for ( const [ query, n ] of [ [ 'shop/?mode_view=', 620 ], [ 'shop/?tab_style=', 380 ], [ 'shop/?orderby=', 410 ], [ 'brand/', 133 ] ] ) {
+		for ( let i = 0; i < n; i++ ) list.push( `${ base }/${ query }${ query.endsWith( '/' ) ? `b${ i }/` : i }` );
+	}
+	await load( () => js( `document.querySelector( '#wpnl-urls' ).value = ${ JSON.stringify( list.join( '\n' ) ) }; document.querySelector( '#wpnl-analyze-form' ).requestSubmit(); 1` ) );
+	await shot( 'guide/analyzer.webp', [ '#wpnl-suggestions' ] );
+
+	await open( tools );
+	await shot( 'guide/cleanup.webp', [ '#wpnl-cleanup' ], { pins: [ '#wpnl-cleanup input[type=file]', '#wpnl-old-sitemap', '#wpnl-cleanup .wpnl-progress' ] } );
+	await open( tools );
+	await shot( 'guide/exports.webp', [ '#wpnl-exports' ] );
+	await open( tools );
+	await shot( 'guide/bgscan.webp', [ '#wpnl-bgscan' ] );
+
+	// A server log with 2870 pages crawled by Googlebot.
+	const paths = [ [ '/shop/?filter_color=', 730, 200 ], [ '/shop/?orderby=', 418, 200 ], [ '/product/p', 1642, 200 ], [ '/old-', 62, 301 ], [ '/gone-', 18, 404 ] ];
+	const day = new Date( Date.now() - 864e5 ).toUTCString().split( ' ' );
+	const lines = paths.flatMap( ( [ p, n, code ] ) => Array.from( { length: n }, ( _, i ) => `66.249.66.1 - - [${ day[ 1 ] }/${ day[ 2 ] }/${ day[ 3 ] }:10:00:00 +0000] "GET ${ p }${ i } HTTP/1.1" ${ code } 5 "-" "Mozilla/5.0 (compatible; Googlebot/2.1)"` ) );
+	writeFileSync( join( tmp, 'site.log' ), lines.join( '\n' ) );
+	await open( tools );
+	const { root: doc } = await cdp( 'DOM.getDocument' );
+	const { nodeId } = await cdp( 'DOM.querySelector', { nodeId: doc.nodeId, selector: '[name=wpnl_access_file]' } );
+	await cdp( 'DOM.setFileInputFiles', { nodeId, files: [ join( tmp, 'site.log' ) ] } );
+	await load( () => js( "document.querySelector( '[name=wpnl_access_file]' ).form.requestSubmit(); 1" ) );
+	await shot( 'guide/access-log.webp', [ '#wpnl-access-log' ] );
+
+	await open( `${ page }&tab=crawl` );
+	await shot( 'guide/crawl.webp', [ '.wpnl-compare', '.wpnl-compare ~ .card' ] );
+}
+
+const watchdog = setTimeout( () => { console.error( 'Too slow, giving up.' ); stop( 1 ); }, 10 * 60e3 );
+function stop( code ) {
+	clearTimeout( watchdog );
+	children.forEach( ( c ) => c.kill() );
+	setTimeout( () => { try { rmSync( tmp, { recursive: true, force: true } ); } catch {} process.exit( code ); }, 1000 );
+}
+run().then( () => stop( 0 ), ( e ) => { console.error( e ); stop( 1 ); } );

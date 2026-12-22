@@ -295,10 +295,15 @@ class WPNL_Cleanup {
 			status_header( 410 );
 			exit;
 		}
-		if ( WPNL_Crawl_Log::is_verified_google() ) {
-			$c['read'] = time();
-			update_option( self::OPTION, $c, false );
-		}
+		WPNL_Crawl_Log::when_google(
+			static function () {
+				$c = self::get();
+				if ( $c ) {
+					$c['read'] = time();
+					update_option( self::OPTION, $c, false );
+				}
+			}
+		);
 		status_header( 200 );
 		header( 'Content-Type: application/xml; charset=UTF-8' );
 		echo self::xml( $c, $urls ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML, every URL goes through esc_xml().

@@ -10,7 +10,7 @@
   --bg:#f4f6fb; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#e3e7ef;
   --brand:#2f6df6; --brand-soft:#e9f0ff; --ok:#00a32a; --ok-soft:#e6f6ea;
   --bad:#d63638; --bad-soft:#fcebeb; --warn:#b26a00; --warn-soft:#fff4de;
-  --wp-side:#1d2327; --wp-side-2:#2c3338; --wp-blue:#2271b1;
+  --wp-side:#1e1e1e; --wp-side-2:#0c0c0c; --wp-blue:#3858e9;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.9 Vazirmatn,"IRANSansX","IRANSans",Tahoma,"Segoe UI",sans-serif}
@@ -58,7 +58,7 @@ h2{font-size:24px;margin:0}
 .wp-side{width:170px;background:var(--wp-side);color:#c3c4c7;flex:none;padding:8px 0}
 .wp-side div{padding:7px 14px;display:flex;gap:8px;align-items:center}
 .wp-side .cur{background:var(--wp-blue);color:#fff}
-.wp-side .sub{background:var(--wp-side-2);padding:4px 0}
+.wp-side .sub{display:block;background:var(--wp-side-2);padding:4px 0}
 .wp-side .sub div{padding:4px 22px;font-size:12.5px}
 .wp-side .sub .on{color:#fff;font-weight:700}
 .wp-main{flex:1;padding:16px 20px;color:#1d2327;min-width:0}
@@ -66,17 +66,9 @@ h2{font-size:24px;margin:0}
 .wp-btn{display:inline-block;background:var(--wp-blue);color:#fff;border-radius:3px;padding:3px 12px;font-size:13px}
 .wp-btn.sec{background:#f6f7f7;color:var(--wp-blue);border:1px solid var(--wp-blue)}
 .wp-card{background:#fff;border:1px solid #c3c4c7;padding:12px 14px;margin-bottom:12px}
-.row{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 0;border-top:1px solid #e6e6e6}
-.row:first-child{border-top:0}
-.row>b{font-weight:600}
-.chk{display:flex;gap:7px;align-items:center;margin:3px 0}
-.chk i{width:15px;height:15px;border:1px solid #8c8f94;border-radius:3px;background:#fff;flex:none;position:relative}
-.chk i.on{background:var(--wp-blue);border-color:var(--wp-blue)}
-.chk i.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.chk small{opacity:.6;direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:11px}
-.ta{background:#fff;border:1px solid #8c8f94;border-radius:4px;padding:6px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;direction:ltr;text-align:left;white-space:pre;line-height:1.7;color:#2c3338}
-.sel{display:inline-block;border:1px solid #8c8f94;border-radius:4px;padding:2px 26px 2px 10px;background:#fff;position:relative}
 .input{background:#fff;border:1px solid #8c8f94;border-radius:4px;padding:4px 10px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+.shot{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #d5dae4;box-shadow:0 10px 30px rgba(20,40,90,.10);align-self:start}
 
 /* callouts on mock */
 .hl{position:relative;outline:3px solid #ff9f1a;outline-offset:3px;border-radius:4px}
@@ -131,7 +123,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.13.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.13.1</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.6+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -191,28 +183,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <div class="step-h"><div class="num">۱</div><h2>نصب و فعال‌سازی</h2></div>
     <p class="lead">فایل <code>wpnoinlink.zip</code> را مثل هر افزونه دیگری نصب کنید.</p>
 
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">yoursite.com/wp-admin/plugin-install.php?tab=upload</span></div>
-      <div class="wp">
-        <div class="wp-side">
-          <div>🏠 پیشخوان</div><div>📝 نوشته‌ها</div><div>🎨 نمایش</div>
-          <div class="cur">🔌 افزونه‌ها</div>
-          <div class="sub"><div>افزونه‌های نصب‌شده</div><div class="on">افزودن</div></div>
-          <div>⚙️ تنظیمات</div>
-        </div>
-        <div class="wp-main">
-          <h3>افزودن افزونه <span class="wp-btn sec hl" style="margin-right:8px"><span class="pin">1</span>بارگذاری افزونه</span></h3>
-          <div class="wp-card" style="text-align:center;padding:26px">
-            <p style="margin:0 0 12px">اگر افزونه‌ای با قالب zip دارید، می‌توانید با بارگذاری آن را نصب یا به‌روز کنید.</p>
-            <span class="input hl" style="display:inline-block;min-width:260px;position:relative"><span class="pin">2</span>wpnoinlink.zip</span>
-            &nbsp; <span class="wp-btn hl" style="position:relative"><span class="pin">3</span>هم‌اکنون نصب کن</span>
-          </div>
-          <div class="wp-card" style="display:flex;justify-content:space-between;align-items:center">
-            <span>افزونه با موفقیت نصب شد.</span><span class="wp-btn hl" style="position:relative"><span class="pin">4</span>فعال‌سازی افزونه</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <img class="shot" src="guide/install.webp" alt="بارگذاری فایل zip افزونه در صفحه افزودن افزونه" loading="lazy">
     <ol class="legend">
       <li>از منوی <b>افزونه‌ها ← افزودن</b> روی دکمه «بارگذاری افزونه» بزنید.</li>
       <li>فایل <code>wpnoinlink.zip</code> را انتخاب کنید (فایل را از حالت فشرده خارج نکنید).</li>
@@ -239,7 +210,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.13.0 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.13.1 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -250,30 +221,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
   <section id="presets">
     <div class="step-h"><div class="num">۳</div><h2>انتخاب قوانین آماده</h2></div>
     <p class="lead">افزونه بعد از فعال‌سازی با <b>تنظیمات پیشنهادی ووکامرس</b> شروع به کار می‌کند و برای بیشتر فروشگاه‌ها نیازی به تغییر نیست. هر قانونی را که لازم ندارید خاموش کنید.</p>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">yoursite.com/wp-admin/options-general.php?page=wpnoinlink</span></div>
-      <div class="wp" style="background:#f0f0f1">
-        <div class="wp-main">
-          <h3>WPNoinlink</h3>
-          <div class="wp-card">
-            <div class="row"><b>وضعیت</b><div><div class="chk hl" style="position:relative;display:inline-flex;padding:0 4px"><span class="pin">1</span><i class="on"></i>فعال‌سازی تبدیل لینک‌ها</div></div></div>
-            <div class="row"><b>قوانین آماده</b>
-              <div class="hl" style="position:relative;padding:4px"><span class="pin">2</span>
-                <div class="chk"><i class="on"></i>فیلتر و مرتب‌سازی محصولات <small>?orderby ?filter_* ?min_price …</small></div>
-                <div class="chk"><i class="on"></i>افزودن به سبد / حذف از سبد / علاقه‌مندی / مقایسه / مشاهده سریع <small>?add-to-cart ?remove_item ?quick_view …</small></div>
-                <div class="chk"><i class="on"></i>صفحات سبد خرید، تسویه حساب، حساب کاربری، علاقه‌مندی و مقایسه <small>/cart* /checkout* /my-account* /wishlist*</small></div>
-                <div class="chk"><i class="on"></i>تغییر واحد پول، ردیابی و پارامترهای بازاریابی <small>?currency ?utm_* ?gclid …</small></div>
-                <div class="chk"><i class="on"></i>هماهنگ با noindex افزونه سئو (Yoast / Rank Math) <small>/product-tag/* /author/* …</small></div>
-                <div class="chk"><i class="on"></i>ورود، عضویت، خروج و پیشخوان <small>/wp-login.php* /wp-admin*</small></div>
-                <div class="chk"><i class="on"></i>پاسخ به دیدگاه (replytocom) <small>?replytocom */comment-page-*</small></div>
-                <div class="chk"><i class="on"></i>لینک‌های جستجو <small>?s /search/*</small></div>
-                <div class="chk"><i></i>لینک‌های فید (RSS) <small>*/feed/</small></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <img class="shot" src="guide/presets.webp" alt="کارت فعال‌سازی و قوانین آماده در تب تنظیمات" loading="lazy">
     <ol class="legend">
       <li>تیک «فعال‌سازی» باید روشن باشد؛ برای توقف موقت کافی است آن را بردارید.</li>
       <li>قوانین آماده. مسیر صفحات سبد/تسویه/حساب کاربری به‌صورت خودکار از تنظیمات ووکامرس خوانده می‌شود (حتی اگر نامک فارسی داشته باشند). صفحه علاقه‌مندی و مقایسه افزونه‌های YITH و WPC هم خودکار شناسایی می‌شود.</li>
@@ -295,31 +243,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <div class="step-h"><div class="num">۴</div><h2>قوانین سفارشی، استثناها و کلاس‌ها</h2></div>
     <p class="lead">اول در سرچ کنسول (Pages ← Excluded by ‘noindex’ tag) ببینید چه الگوهایی تکرار شده‌اند، بعد همان‌ها را اینجا وارد کنید.</p>
 
-    <div class="grid2">
-      <div class="win">
-        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">قوانین سفارشی</span></div>
-        <div class="wp-main" style="background:#fff">
-<div class="ta"># رنگ و سایز
-?color
-?size=*
-# برچسب محصول
-/product-tag/*
-# مقایسه
-*/compare/*
-regex:/shop/page/\d+/\?</div>
-        </div>
-      </div>
-      <div class="win">
-        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">استثناها + کلاس‌ها</span></div>
-        <div class="wp-main" style="background:#fff">
-          <div style="margin-bottom:6px">استثناها (هرگز تبدیل نشوند):</div>
-<div class="ta">?filter_brand=samsung
-/product-category/*</div>
-          <div style="margin:12px 0 6px">بر اساس کلاس CSS:</div>
-          <div class="input">add_to_cart_button, share-link</div>
-        </div>
-      </div>
-    </div>
+    <img class="shot" src="guide/rules.webp" alt="کارت قوانین شما: قوانین سفارشی، استثناها، پارامترهای مجاز و کلاس CSS" loading="lazy">
 
     <h3 style="margin-top:26px">سینتکس قوانین</h3>
     <table>
@@ -339,41 +263,14 @@ regex:/shop/page/\d+/\?</div>
   <!-- 5 -->
   <section id="output">
     <div class="step-h"><div class="num">۵</div><h2>خروجی و پاک‌سازی head</h2></div>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">yoursite.com/wp-admin/options-general.php?page=wpnoinlink</span></div>
-      <div class="wp"><div class="wp-main"><div class="wp-card">
-        <div class="row"><b>خروجی</b><div>
-          <span class="sel hl" style="position:relative"><span class="pin">1</span>&lt;a&gt; بدون href (پیشنهادی — استایل قالب حفظ می‌شود) ▾</span>
-          <div style="height:10px"></div>
-          <div class="chk"><i class="on"></i>کدگذاری آدرس (Base64) در data-wpnl</div>
-          <div class="chk"><i></i>اعمال قوانین روی لینک‌های خارجی هم</div>
-          <div class="chk"><i class="on"></i>تبدیل لینک‌های مینی‌کارت ووکامرس (AJAX fragments)</div>
-          <div class="chk"><i class="on"></i>تبدیل لینک‌ها در پاسخ‌های AJAX (فیلترهای ایجکسی، مشاهده سریع و ...)</div>
-          <div class="chk"><i></i>برای کاربران وارد شده تبدیل انجام نشود</div>
-          <div class="chk hl" style="position:relative;display:inline-flex;padding:0 4px"><span class="pin">2</span><i class="on"></i>نمایش کادر قرمز دور لینک‌های تبدیل‌شده (فقط برای مدیر)</div>
-        </div></div>
-        <div class="row"><b>مقصد آدرس‌ها</b><div class="hl" style="position:relative;padding:4px"><span class="pin">5</span>
-          <div class="chk"><i class="on"></i>noindex روی آدرس‌های منطبق (متا robots + هدر X-Robots-Tag)</div>
-          <div class="chk"><i class="on"></i>حذف آدرس‌های منطبق از سایت‌مپ (وردپرس، Yoast، Rank Math)</div>
-          <div class="chk"><i class="on"></i>ثبت گزارش خزش Googlebot تأییدشده</div>
-        </div></div>
-        <div class="row"><b>پاک‌سازی head</b><div class="hl" style="position:relative;padding:4px"><span class="pin">3</span>
-          <div class="chk"><i class="on"></i>حذف shortlink <small>?p=123</small></div>
-          <div class="chk"><i class="on"></i>حذف لینک REST API <small>/wp-json/...</small></div>
-          <div class="chk"><i class="on"></i>حذف لینک‌های oEmbed <small>/wp-json/oembed/1.0/embed?url=...</small></div>
-          <div class="chk"><i class="on"></i>حذف لینک RSD <small>xmlrpc.php?rsd</small></div>
-          <div class="chk"><i></i>حذف لینک‌های فید از head</div>
-        </div></div>
-        <div style="margin-top:8px"><span class="wp-btn">ذخیره تنظیمات</span> &nbsp; <span class="wp-btn sec hl" style="position:relative"><span class="pin">4</span>بازگردانی تنظیمات پیشنهادی ووکامرس</span></div>
-      </div></div></div>
-    </div>
+    <img class="shot" src="guide/output.webp" alt="کارت‌های خروجی و رفتار، مقصد آدرس‌ها و پاک‌سازی head" loading="lazy">
     <ol class="legend">
       <li>حالت پیشنهادی <b>&lt;a&gt; بدون href</b> است. اگر قالب شما ظاهر را به هم ریخت، <code>span</code> یا <code>button</code> را امتحان کنید.</li>
       <li>کادر قرمز را برای بررسی روشن کنید (فقط مدیر سایت می‌بیند) و بعد از تست خاموش کنید.</li>
-      <li>وردپرس این آدرس‌ها را در <code>&lt;head&gt;</code> و هدر HTTP قرار می‌دهد؛ منبع رایج صفحات بی‌ارزش در سرچ کنسول هستند. پیشنهاد: روشن.</li>
-      <li>اگر تنظیمات را به هم ریختید، این دکمه همه چیز را به حالت پیشنهادی ووکامرس (همان حالت اولیه بعد از نصب) برمی‌گرداند.</li>
       <li><b>مقصد آدرس‌ها:</b> آدرس‌هایی که گوگل از قبل می‌شناسد، اگر مستقیم باز شوند noindex می‌گیرند و از سایت‌مپ هم حذف می‌شوند. یعنی مشکل هم در مبدأ حل می‌شود و هم در مقصد.</li>
+      <li>وردپرس این آدرس‌ها را در <code>&lt;head&gt;</code> و هدر HTTP قرار می‌دهد؛ منبع رایج صفحات بی‌ارزش در سرچ کنسول هستند. پیشنهاد: روشن.</li>
     </ol>
+    <p>اگر تنظیمات را به هم ریختید، دکمه «بازگردانی تنظیمات پیشنهادی ووکامرس» کنار دکمه ذخیره همه چیز را به حالت پیشنهادی ووکامرس (همان حالت اولیه بعد از نصب) برمی‌گرداند.</p>
   </section>
 
   <!-- 6 -->
@@ -381,18 +278,8 @@ regex:/shop/page/\d+/\?</div>
     <div class="step-h"><div class="num">۶</div><h2>تست آدرس</h2></div>
     <p class="lead">بالای صفحه تنظیمات، آدرس دلخواه را وارد کنید تا ببینید تبدیل می‌شود یا نه و با کدام قانون.</p>
     <div class="grid2">
-      <div class="win"><div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">تست آدرس</b>
-        <div style="display:flex;gap:8px;margin:8px 0"><span class="input" style="flex:1">https://yoursite.com/shop/?orderby=price</span><span class="wp-btn sec">بررسی</span></div>
-        <p style="color:#d63638;font-weight:700;margin:4px 0">✔ این لینک تبدیل می‌شود (از دید گوگل مخفی می‌شود).</p>
-        <p style="margin:0">با قانون منطبق است: <code>?orderby</code></p>
-      </div></div>
-      <div class="win"><div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">تست آدرس</b>
-        <div style="display:flex;gap:8px;margin:8px 0"><span class="input" style="flex:1">https://yoursite.com/product/iphone-15/</span><span class="wp-btn sec">بررسی</span></div>
-        <p style="color:#00a32a;font-weight:700;margin:4px 0">✘ این لینک تبدیل نمی‌شود (لینک عادی باقی می‌ماند).</p>
-        <p style="margin:0">با هیچ قانونی منطبق نیست؛ لینک دست نخورده باقی می‌ماند.</p>
-      </div></div>
+      <img class="shot" src="guide/test-yes.webp" alt="آدرسی که تبدیل می‌شود" loading="lazy">
+      <img class="shot" src="guide/test-no.webp" alt="آدرسی که تبدیل نمی‌شود" loading="lazy">
     </div>
     <div class="note warn"><b>چک‌لیست تست</b>حتماً آدرس صفحات مهم (محصول، دسته، مقاله، صفحه‌بندی اصلی) را تست کنید و مطمئن شوید <u>تبدیل نمی‌شوند</u>.</div>
   </section>
@@ -464,21 +351,7 @@ regex:/shop/page/\d+/\?</div>
 
     <h3>۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
     <p>در سرچ کنسول به <b>Pages</b> بروید، روی یک دلیل (مثلاً <span class="ltr">Excluded by ‘noindex’ tag</span>) کلیک کنید و <b>Export</b> را بزنید و <b>Excel</b> یا <b>CSV</b> بگیرید (فایل zip را هم لازم نیست باز کنید). فایل را در <b>ابزارها ← تحلیل آدرس‌ها</b> آپلود کنید:</p>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
-      <div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">پیشنهادها</b>
-        <p style="margin:4px 0 10px">۱۵۴۳ آدرس داخلی بررسی شد؛ ۴۱۰ آدرس با قوانین فعلی پوشش داده می‌شود.</p>
-        <table>
-          <tr><th style="width:30px"></th><th>قانون</th><th>تعداد آدرس</th><th>وضعیت</th></tr>
-          <tr><td><div class="chk"><i class="on"></i></div></td><td><code>?filter_color</code></td><td>۶۲۰</td><td><span class="lbl bad" style="margin:0">۰ / ۶۲۰</span></td></tr>
-          <tr><td><div class="chk"><i class="on"></i></div></td><td><code>?shop_layout</code></td><td>۳۸۰</td><td><span class="lbl bad" style="margin:0">۰ / ۳۸۰</span></td></tr>
-          <tr><td><div class="chk"><i></i></div></td><td><code>?orderby</code></td><td>۴۱۰</td><td><span class="lbl ok" style="margin:0">پوشش داده شده</span></td></tr>
-          <tr><td><div class="chk"><i></i></div></td><td><code>/product-tag/*</code></td><td>۱۳۳</td><td><span class="lbl" style="margin:0;background:#fff4de;color:#b26a00">بخش کامل سایت؛ با احتیاط</span></td></tr>
-        </table>
-        <div style="margin-top:10px"><span class="wp-btn">افزودن قوانین انتخاب‌شده</span></div>
-      </div>
-    </div>
+    <img class="shot" src="guide/analyzer.webp" alt="جدول پیشنهادها بعد از تحلیل خروجی سرچ کنسول" loading="lazy">
     <div class="note warn"><b>نکته</b>ردیف‌های «بخش کامل سایت» به‌صورت پیش‌فرض انتخاب نمی‌شوند، چون ممکن است صفحات مهم را شامل شوند. قبل از افزودن بررسی‌شان کنید.</div>
 
     <h3>۹-۲) اسکن سایت</h3>
@@ -488,30 +361,15 @@ regex:/shop/page/\d+/\?</div>
     <p>قانون آماده «هماهنگ با noindex افزونه سئو» خودش تنظیمات افزونه سئو را می‌خواند. مثلاً اگر در Yoast برچسب‌های محصول یا صفحه نویسنده <b>noindex</b> باشد، لینک‌های <code>/product-tag/*</code> و <code>/author/*</code> هم خودکار مخفی می‌شوند.</p>
 
     <h3>۹-۴) گزارش خزش Googlebot</h3>
-    <div class="grid2">
-      <div class="card">
-        <b>درخواست‌های Googlebot در ۳۰ روز اخیر</b>
-        <div style="display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid #ccc;margin-top:10px" aria-hidden="true">
-          <div style="flex:1;height:90%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:70%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:85%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:66%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:80%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:55%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:70%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:42%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:66%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:30%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:60%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:22%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:58%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:14%;background:#4f46e5"></span></div>
-          <div style="flex:1;height:55%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:9%;background:#4f46e5"></span></div>
-        </div>
-        <small style="color:var(--muted)">بنفش کم‌رنگ: همه درخواست‌ها · بنفش پررنگ: آدرس‌های منطبق با قوانین (باید به‌مرور کم شود)</small>
-      </div>
-      <div class="card">
+    <img class="shot" src="guide/crawl.webp" alt="مقایسه قبل و بعد و نمودار ۳۰ روزه درخواست‌های Googlebot" loading="lazy">
+      <div class="card" style="margin-top:14px">
         <b>چطور کار می‌کند؟</b>
         <ul style="margin:6px 0 0;padding-right:18px">
-          <li>فقط Googlebot واقعی (تأییدشده با DNS معکوس و مستقیم) ثبت می‌شود.</li>
+          <li>فقط Googlebot واقعی (آدرس IP اعلام‌شده گوگل، یا تأییدشده با DNS معکوس و مستقیم) ثبت می‌شود.</li>
           <li>پرتکرارترین قوانین و ۵۰ درخواست آخر را هم می‌بینید.</li>
           <li>صفحاتی که از کش سرور یا CDN سرو می‌شوند به وردپرس نمی‌رسند و ثبت نمی‌شوند؛ برای دیدن آن‌ها <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</li>
         </ul>
       </div>
-    </div>
 
     <h3>۹-۵) شمارنده در نوار مدیریت</h3>
     <div class="win">
@@ -565,19 +423,16 @@ regex:/shop/page/\d+/\?</div>
     <p><b>پیشنهاد قانون از خزش Googlebot (نسخه 1.10):</b> در تب گزارش Googlebot، کارت «پیشنهاد قانون از روی خزش Googlebot» آدرس‌های فیلتر، مرتب‌سازی و عملیاتی را نشان می‌دهد که Googlebot تأییدشده در ۳۰ روز گذشته واقعاً خزیده و هنوز هیچ قانونی پنهانشان نمی‌کند؛ پرتکرارترین‌ها اول. قانون‌ها را تیک بزنید و «افزودن قوانین انتخاب‌شده» را بزنید. قانونی که صفحه‌های مهم (صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها و برگه‌ها) را پنهان کند تیک نمی‌خورد، و پارامترهای خود وردپرس مثل <code>?p</code> و <code>?paged</code> هیچ‌وقت پیشنهاد نمی‌شوند. داده‌ها از همین نسخه جمع می‌شوند، پس چند روز تا چند هفته طول می‌کشد تا پیشنهادها کامل شوند.</p>
     <p><b>پنهان کردن همه پارامترهای دیگر (نسخه 1.11):</b> در کارت «قوانین شما»، سوئیچ «همه پارامترهای دیگر را هم پنهان کن» هر آدرس سایت را که پارامتری خارج از لیست «پارامترهای مجاز» داشته باشد پنهان می‌کند و noindex می‌دهد؛ دیگر لازم نیست برای هر افزونه فیلتر قانون بنویسید. زبان (<code>lang</code>) و شماره صفحه از اول در لیست هستند و پارامترهای صفحه خود وردپرس همیشه مجازند. این سوئیچ پیش‌فرض خاموش است: قبل از روشن کردن، پیش‌نمایش زنده را ببینید و اگر صفحه‌ای فقط با یک پارامتر باز می‌شود، آن پارامتر را به لیست اضافه کنید.</p>
 
+    <p>کارت خودکارسازی:</p>
+    <img class="shot" src="guide/automation.webp" alt="کارت خودکارسازی با کلید روشن و خاموش هر ابزار" loading="lazy">
+    <p>هشدار قانون پرخطر در پیش‌نمایش زنده؛ اینجا قانون <code>/shop*</code> هنوز ذخیره نشده و صفحه فروشگاه را هم مخفی می‌کند:</p>
+    <img class="shot" src="guide/preview.webp" alt="هشدار صفحه‌های مهم در پیش‌نمایش زنده" loading="lazy">
+    <p>اسکن پس‌زمینه در تب ابزارها:</p>
+    <img class="shot" src="guide/bgscan.webp" alt="کارت اسکن پس‌زمینه کل سایت" loading="lazy">
+
     <h3 id="cleanup">۹-۱۰) پاک‌سازی آدرس‌های قدیمی در گوگل (نسخه 1.12)</h3>
     <p>گوگل آدرس‌هایی را که قبلاً دیده نگه می‌دارد تا دوباره آن‌ها را بخزد و noindex را ببیند؛ این کار ممکن است چند ماه طول بکشد. این ابزار آدرس‌های قدیمی پنهان را در یک نقشه سایت موقت به گوگل نشان می‌دهد تا زودتر سراغشان برود.</p>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
-      <div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">پاک‌سازی آدرس‌های قدیمی در گوگل</b>
-        <p style="margin:6px 0"><b>Googlebot تا الان ۴۲۰ آدرس از ۱۱۲۳ آدرس قدیمی را دوباره دیده است.</b></p>
-        <div class="hl" style="height:8px;border-radius:8px;background:#eef0f4;max-width:420px;margin:14px 0 20px"><span class="pin">3</span><span style="display:block;height:100%;width:37%;border-radius:8px;background:#4f46e5"></span></div>
-        <div>این آدرس را یک بار در Search Console ← Sitemaps ثبت کنید:</div>
-        <div class="input hl" style="margin:12px 0 18px"><span class="pin">2</span>https://example.com/noinlink-old-urls-1a2b3c4d5e6f7a8b.xml</div>
-        <div><span class="wp-btn sec hl"><span class="pin">1</span>انتخاب فایل</span> &nbsp; <span class="wp-btn">افزودن یک خروجی دیگر</span></div>
-      </div>
-    </div>
+    <img class="shot" src="guide/cleanup.webp" alt="کارت پاک‌سازی آدرس‌های قدیمی با نوار پیشرفت و آدرس نقشه سایت موقت" loading="lazy">
     <ol class="legend">
       <li>در Search Console به <b>Pages</b> بروید، یکی از دلیل‌ها (مثلاً <span class="ltr">Crawled - currently not indexed</span>) را باز کنید و <b>Export</b> بگیرید. فایل اکسل، CSV یا zip را اینجا آپلود کنید؛ چند خروجی را هم می‌توانید پشت سر هم اضافه کنید.</li>
       <li>آدرس نقشه سایت موقت را کپی کنید و فقط یک بار در <b>Search Console ← Sitemaps</b> ثبت کنید. این آدرس مخصوص سایت شماست و در جای دیگری نمایش داده نمی‌شود.</li>
@@ -596,18 +451,7 @@ regex:/shop/page/\d+/\?</div>
       <tr><td><b>دایرکت‌ادمین</b></td><td>بخش Site Summary / Statistics / Logs، یا در File Manager پوشه <code>domains/your-domain/logs</code>؛ فایل ماهانه <code>.tar.gz</code> را دانلود کنید.</td></tr>
     </table>
     <p>فایل را <b>بدون باز کردن</b> در کارت «لاگ دسترسی سرور» تب ابزارها آپلود کنید:</p>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
-      <div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">لاگ دسترسی سرور (اختیاری)</b>
-        <p style="margin:6px 0"><b>Googlebot‏ ۲۸۷۰ صفحه درخواست کرده است؛ ۱۱۴۸ مورد (۴۰٪) آدرس‌هایی هستند که قوانین شما پنهان می‌کنند.</b></p>
-        <ul style="margin:6px 0 0;padding-right:18px">
-          <li>پاسخ‌ها بر اساس کد وضعیت: <span class="ltr">200 × 2790, 301 × 62, 404 × 18</span></li>
-          <li>پرخزش‌ترین قوانین: <span class="ltr">?filter_* × 730, ?orderby × 418</span></li>
-          <li>آدرس‌های قدیمی که تازه در پاک‌سازی تیک خوردند: ۹۶</li>
-        </ul>
-      </div>
-    </div>
+    <img class="shot" src="guide/access-log.webp" alt="نتیجه تحلیل لاگ سرور" loading="lazy">
     <ul>
       <li>عددهای این تصویرها نمونه‌اند.</li>
       <li>فایل یک بار خوانده می‌شود و ذخیره نمی‌شود. فقط درخواست‌هایی شمرده می‌شوند که IP آن‌ها واقعاً مال گوگل باشد.</li>
@@ -617,18 +461,8 @@ regex:/shop/page/\d+/\?</div>
     </ul>
     <h3 id="exports">۹-۱۲) مقایسه خروجی‌های سرچ کنسول (نسخه 1.13)</h3>
     <p>از کجا بفهمید تعداد آدرس‌ها واقعاً کم می‌شود؟ هر خروجی <b>اکسل</b> یا <b>zip</b> که در تب ابزارها (ساخت قانون یا پاک‌سازی) آپلود کنید، به خاطر سپرده می‌شود. چند هفته بعد خروجی تازه <b>همان دلیل</b> را آپلود کنید تا با قبلی مقایسه شود:</p>
-    <div class="win">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
-      <div class="wp-main" style="background:#fff">
-        <b style="font-size:15px">مقایسه خروجی‌های سرچ کنسول</b>
-        <p style="margin:10px 0 4px"><b class="ltr">Crawled - currently not indexed</b></p>
-        <p style="margin:0 0 6px"><b class="ltr">1,128 → 657 (-42%)</b></p>
-        <svg viewBox="0 0 600 110" width="100%" height="110" preserveAspectRatio="none" style="display:block;direction:ltr" aria-hidden="true"><polygon points="0,110 0,12 120,8 230,30 340,34 450,52 600,58 600,110" fill="#e0e7ff"/><polyline points="0,12 120,8 230,30 340,34 450,52 600,58" fill="none" stroke="#4f46e5" stroke-width="2"/></svg>
-        <p style="margin:10px 0 0">از خروجی قبلی تا الان: ۲۱۰ آدرس از گزارش بیرون رفته و ۱۸ آدرس تازه اضافه شده است.</p>
-        <p style="margin:4px 0 0">آدرس‌های تازه‌ای که قوانین شما همین حالا پنهان می‌کنند: ۱۵</p>
-      </div>
-    </div>
-    <p style="font-size:13px;color:#667">عددهای تصویر نمونه‌اند.</p>
+    <img class="shot" src="guide/exports.webp" alt="نمودار و مقایسه دو خروجی سرچ کنسول" loading="lazy">
+    <p style="font-size:13px;color:#667">عددهای تصویرها نمونه‌اند.</p>
     <ul>
       <li>آدرسی که بیرون رفته، یا ایندکس شده یا به دلیل دیگری رفته است؛ مثلاً «Excluded by noindex» که برای آدرس‌های پنهان همان هدف ماست.</li>
       <li>سرچ کنسول در هر خروجی حداکثر ۱۰۰۰ آدرس می‌دهد. اگر لیست پر باشد، افزونه این را می‌گوید و نمودار قابل اعتمادتر است.</li>
@@ -649,7 +483,7 @@ regex:/shop/page/\d+/\?</div>
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.13.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.13.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>
