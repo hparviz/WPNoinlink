@@ -84,6 +84,8 @@ a.wpnl-pill.on{background:#f59e0b}
 /* Rule syntax help */
 .wpnl-syntax{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 16px;margin:12px 0 16px;padding:12px 14px;background:#f9fafb;border-radius:10px;color:#4b5563}
 .wpnl-syntax li{margin:0}
+.wpnl-other-params{margin:0 0 16px;padding:10px 14px 4px;border:1px solid var(--wpnl-line);border-radius:10px}
+.wpnl-other-params .wpnl-label{margin-top:8px}
 .wpnl-syntax code{font-size:11.5px}
 
 /* Tester */

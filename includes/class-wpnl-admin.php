@@ -154,6 +154,8 @@ class WPNL_Admin {
 			$out[ $key ] = $text;
 		}
 
+		$out['allowed_params'] = isset( $in['allowed_params'] ) ? implode( "\n", WPNL_Settings::param_names( sanitize_textarea_field( (string) $in['allowed_params'] ) ) ) : $defaults['allowed_params'];
+
 		$out['classes'] = sanitize_text_field( (string) ( $in['classes'] ?? '' ) );
 
 		$out['ui_language'] = in_array( $in['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $in['ui_language'] : '';
@@ -244,11 +246,13 @@ class WPNL_Admin {
 	 */
 	private static function rule_fields( array $in ) {
 		return array(
-			'presets'       => array_values( array_intersect( array_map( 'strval', (array) ( $in['presets'] ?? array() ) ), array_keys( WPNL_Settings::presets() ) ) ),
-			'custom_rules'  => sanitize_textarea_field( (string) ( $in['custom_rules'] ?? '' ) ),
-			'exclude_rules' => sanitize_textarea_field( (string) ( $in['exclude_rules'] ?? '' ) ),
-			'classes'       => sanitize_text_field( (string) ( $in['classes'] ?? '' ) ),
-			'external'      => empty( $in['external'] ) ? 0 : 1,
+			'other_params'   => empty( $in['other_params'] ) ? 0 : 1,
+			'allowed_params' => sanitize_textarea_field( (string) ( $in['allowed_params'] ?? '' ) ),
+			'presets'        => array_values( array_intersect( array_map( 'strval', (array) ( $in['presets'] ?? array() ) ), array_keys( WPNL_Settings::presets() ) ) ),
+			'custom_rules'   => sanitize_textarea_field( (string) ( $in['custom_rules'] ?? '' ) ),
+			'exclude_rules'  => sanitize_textarea_field( (string) ( $in['exclude_rules'] ?? '' ) ),
+			'classes'        => sanitize_text_field( (string) ( $in['classes'] ?? '' ) ),
+			'external'       => empty( $in['external'] ) ? 0 : 1,
 		);
 	}
 
@@ -855,6 +859,12 @@ class WPNL_Admin {
 						<li><code dir="ltr">/cart*</code> <code dir="ltr">*/feed/</code> <?php esc_html_e( 'URL path relative to the site address (WPML/Polylang language prefixes are removed automatically).', 'wpnoinlink' ); ?></li>
 						<li><code dir="ltr">regex:...</code> <?php esc_html_e( 'Regular expression on the full URL.', 'wpnoinlink' ); ?></li>
 					</ul>
+					<div class="wpnl-other-params">
+						<?php $this->checkbox( 'other_params', __( 'Hide all other parameters too', 'wpnoinlink' ), __( 'Every address of this site with a parameter that is not allowed below is hidden and gets noindex, even when no rule names it. Check the live preview before saving: a page that only opens with a parameter must be in the list.', 'wpnoinlink' ) ); ?>
+						<label class="wpnl-label" for="wpnl_allowed"><?php esc_html_e( 'Allowed parameters', 'wpnoinlink' ); ?></label>
+						<textarea id="wpnl_allowed" name="<?php echo esc_attr( $name ); ?>[allowed_params]" rows="5" class="large-text code" dir="ltr"><?php echo esc_textarea( $s['allowed_params'] ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'One parameter per line, * allowed: language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden.', 'wpnoinlink' ); ?></p>
+					</div>
 					<label class="wpnl-label" for="wpnl_classes"><?php esc_html_e( 'By CSS class', 'wpnoinlink' ); ?></label>
 					<input id="wpnl_classes" type="text" class="regular-text code" dir="ltr" name="<?php echo esc_attr( $name ); ?>[classes]" value="<?php echo esc_attr( $s['classes'] ); ?>" placeholder="share-link, social-icon">
 					<p class="description"><?php esc_html_e( 'Links with these classes are always converted. On any link: class wpnl = always convert, class wpnl-keep = never. In Elementor: add data-wpnl-hide|1 to the link Custom Attributes. In Gutenberg: the “Hide from crawlers” button in the text toolbar.', 'wpnoinlink' ); ?></p>
