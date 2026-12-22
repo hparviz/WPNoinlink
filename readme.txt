@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.12.1 =
+* Setup guide: own sections with pictures for the clean-up of old URLs and for the server access log (where to find the file in cPanel and DirectAdmin). The Search Console section now also mentions Excel files, and the example chart has the colors of the real report.
+* Persian text: the number of pages in the log result is now in the right place.
 
 = 1.12.0 =
 * New in Tools: "Clean up old URLs in Google". Upload the export of a Search Console report; the addresses your rules hide go into a temporary sitemap with a secret address that you submit once in Search Console, so that Google crawls them again sooner and sees their noindex. A progress bar counts the addresses verified Googlebot has visited again. The sitemap ends when all are visited or after 90 days, and pauses when noindex is off. Real pages and add-to-cart addresses are never put in it.
