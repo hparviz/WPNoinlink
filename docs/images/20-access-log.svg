@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-label="لاگ دسترسی سرور (اختیاری)">
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#fff" stroke="#d5dae4"/>
+<text x="730" y="42" font-family="Vazirmatn,Tahoma,Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#1d2327" direction="rtl" text-anchor="start">لاگ دسترسی سرور (اختیاری)</text>
+<text x="730" y="82" font-family="Vazirmatn,Tahoma,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#1d2327" direction="rtl" text-anchor="start">‏Googlebot‏ ۲۸۷۰ صفحه درخواست کرده است؛ ۱۱۴۸ مورد (۴۰٪) را قوانین شما پنهان می‌کنند.</text>
+<text x="730" y="122" font-family="Vazirmatn,Tahoma,Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" fill="#1d2327" direction="rtl" text-anchor="start">• پاسخ‌ها بر اساس کد وضعیت:</text>
+<text x="30" y="122" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="400" fill="#1d2327" direction="ltr" text-anchor="start">200 × 2790, 301 × 62, 404 × 18</text>
+<text x="730" y="156" font-family="Vazirmatn,Tahoma,Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" fill="#1d2327" direction="rtl" text-anchor="start">• پرخزش‌ترین قوانین:</text>
+<text x="30" y="156" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="400" fill="#1d2327" direction="ltr" text-anchor="start">?filter_* × 730, ?orderby × 418</text>
+<text x="730" y="190" font-family="Vazirmatn,Tahoma,Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" fill="#1d2327" direction="rtl" text-anchor="start">• آدرس‌های قدیمی که تازه در پاک‌سازی تیک خوردند: ۹۶</text>
+</svg>

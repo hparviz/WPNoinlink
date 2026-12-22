@@ -131,7 +131,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.12.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.12.1</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.6+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -239,7 +239,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.12.0 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.12.1 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -449,9 +449,9 @@ regex:/shop/page/\d+/\?</div>
         <ul style="margin:6px 0 0;padding-right:18px">
           <li>✅ تگ <code>noindex</code> صفحات مقصد را <b>نگه دارید</b>؛ برای آدرس‌هایی که گوگل از قبل می‌شناسد لازم است.</li>
           <li>❌ این آدرس‌ها را در <code>robots.txt</code> مسدود نکنید؛ وگرنه گوگل noindex را نمی‌بیند.</li>
-          <li>✅ مطمئن شوید این آدرس‌ها در سایت‌مپ نیستند.</li>
+          <li>✅ مطمئن شوید این آدرس‌ها در سایت‌مپ اصلی نیستند (نقشه موقت پاک‌سازی استثناست).</li>
           <li>✅ لینک‌هایی که سایت‌های دیگر به این آدرس‌ها داده‌اند از کنترل افزونه خارج است.</li>
-          <li>⏳ صبور باشید؛ آدرس‌های قدیمی به‌تدریج از گزارش حذف می‌شوند.</li>
+          <li>⏳ صبور باشید؛ آدرس‌های قدیمی به‌تدریج از گزارش حذف می‌شوند. برای سریع‌تر شدن: <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>.</li>
         </ul>
       </div>
     </div>
@@ -463,7 +463,7 @@ regex:/shop/page/\d+/\?</div>
     <p class="lead">صفحه تنظیمات سه تب دارد: <b>تنظیمات</b>، <b>ابزارها</b> و <b>گزارش خزش Googlebot</b>.</p>
 
     <h3>۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
-    <p>در سرچ کنسول به <b>Pages</b> بروید، روی یک دلیل (مثلاً <span class="ltr">Excluded by ‘noindex’ tag</span>) کلیک کنید و <b>Export ← CSV</b> را بزنید. فایل را در <b>ابزارها ← تحلیل آدرس‌ها</b> آپلود کنید:</p>
+    <p>در سرچ کنسول به <b>Pages</b> بروید، روی یک دلیل (مثلاً <span class="ltr">Excluded by ‘noindex’ tag</span>) کلیک کنید و <b>Export</b> را بزنید و <b>Excel</b> یا <b>CSV</b> بگیرید (فایل zip را هم لازم نیست باز کنید). فایل را در <b>ابزارها ← تحلیل آدرس‌ها</b> آپلود کنید:</p>
     <div class="win">
       <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
       <div class="wp-main" style="background:#fff">
@@ -492,23 +492,23 @@ regex:/shop/page/\d+/\?</div>
       <div class="card">
         <b>درخواست‌های Googlebot در ۳۰ روز اخیر</b>
         <div style="display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid #ccc;margin-top:10px" aria-hidden="true">
-          <div style="flex:1;height:90%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:70%;background:#d63638"></span></div>
-          <div style="flex:1;height:85%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:66%;background:#d63638"></span></div>
-          <div style="flex:1;height:80%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:55%;background:#d63638"></span></div>
-          <div style="flex:1;height:70%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:42%;background:#d63638"></span></div>
-          <div style="flex:1;height:66%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:30%;background:#d63638"></span></div>
-          <div style="flex:1;height:60%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:22%;background:#d63638"></span></div>
-          <div style="flex:1;height:58%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:14%;background:#d63638"></span></div>
-          <div style="flex:1;height:55%;background:#c3c4c7;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:9%;background:#d63638"></span></div>
+          <div style="flex:1;height:90%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:70%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:85%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:66%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:80%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:55%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:70%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:42%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:66%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:30%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:60%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:22%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:58%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:14%;background:#4f46e5"></span></div>
+          <div style="flex:1;height:55%;background:#e0e7ff;position:relative"><span style="position:absolute;bottom:0;left:0;right:0;height:9%;background:#4f46e5"></span></div>
         </div>
-        <small style="color:var(--muted)">خاکستری: همه درخواست‌ها · قرمز: آدرس‌های منطبق با قوانین (باید به‌مرور کم شود)</small>
+        <small style="color:var(--muted)">بنفش کم‌رنگ: همه درخواست‌ها · بنفش پررنگ: آدرس‌های منطبق با قوانین (باید به‌مرور کم شود)</small>
       </div>
       <div class="card">
         <b>چطور کار می‌کند؟</b>
         <ul style="margin:6px 0 0;padding-right:18px">
           <li>فقط Googlebot واقعی (تأییدشده با DNS معکوس و مستقیم) ثبت می‌شود.</li>
           <li>پرتکرارترین قوانین و ۵۰ درخواست آخر را هم می‌بینید.</li>
-          <li>صفحاتی که از کش سرور یا CDN سرو می‌شوند به وردپرس نمی‌رسند و ثبت نمی‌شوند.</li>
+          <li>صفحاتی که از کش سرور یا CDN سرو می‌شوند به وردپرس نمی‌رسند و ثبت نمی‌شوند؛ برای دیدن آن‌ها <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</li>
         </ul>
       </div>
     </div>
@@ -564,8 +564,57 @@ regex:/shop/page/\d+/\?</div>
     <p><b>لینک صفحه بعد و قبل (نسخه 1.9):</b> قالب یا افزونه سئو در صفحه‌های چندصفحه‌ای فیلتر، تگ <code>&lt;link rel="next"&gt;</code> را با آدرس فیلتر در head می‌گذارد و گوگل از آن هم آدرس پیدا می‌کند. گزینه «حذف لینک صفحه بعد / قبل به آدرس‌های پنهان» در کارت «پاک‌سازی head وردپرس» این تگ‌ها را فقط وقتی آدرسشان با قوانین منطبق است حذف می‌کند. این گزینه به‌طور پیش‌فرض روشن است.</p>
     <p><b>پیشنهاد قانون از خزش Googlebot (نسخه 1.10):</b> در تب گزارش Googlebot، کارت «پیشنهاد قانون از روی خزش Googlebot» آدرس‌های فیلتر، مرتب‌سازی و عملیاتی را نشان می‌دهد که Googlebot تأییدشده در ۳۰ روز گذشته واقعاً خزیده و هنوز هیچ قانونی پنهانشان نمی‌کند؛ پرتکرارترین‌ها اول. قانون‌ها را تیک بزنید و «افزودن قوانین انتخاب‌شده» را بزنید. قانونی که صفحه‌های مهم (صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها و برگه‌ها) را پنهان کند تیک نمی‌خورد، و پارامترهای خود وردپرس مثل <code>?p</code> و <code>?paged</code> هیچ‌وقت پیشنهاد نمی‌شوند. داده‌ها از همین نسخه جمع می‌شوند، پس چند روز تا چند هفته طول می‌کشد تا پیشنهادها کامل شوند.</p>
     <p><b>پنهان کردن همه پارامترهای دیگر (نسخه 1.11):</b> در کارت «قوانین شما»، سوئیچ «همه پارامترهای دیگر را هم پنهان کن» هر آدرس سایت را که پارامتری خارج از لیست «پارامترهای مجاز» داشته باشد پنهان می‌کند و noindex می‌دهد؛ دیگر لازم نیست برای هر افزونه فیلتر قانون بنویسید. زبان (<code>lang</code>) و شماره صفحه از اول در لیست هستند و پارامترهای صفحه خود وردپرس همیشه مجازند. این سوئیچ پیش‌فرض خاموش است: قبل از روشن کردن، پیش‌نمایش زنده را ببینید و اگر صفحه‌ای فقط با یک پارامتر باز می‌شود، آن پارامتر را به لیست اضافه کنید.</p>
-    <p><b>پاک‌سازی آدرس‌های قدیمی در گوگل (نسخه 1.12):</b> گوگل آدرس‌هایی را که قبلاً دیده نگه می‌دارد تا دوباره بخزد و noindex را ببیند. در Search Console یکی از دلیل‌های گزارش Pages (مثلاً Crawled - currently not indexed) را باز کنید، Export بگیرید و فایل اکسل، CSV یا zip را در کارت «پاک‌سازی آدرس‌های قدیمی در گوگل» تب ابزارها آپلود کنید؛ چند خروجی را هم می‌توانید پشت سر هم اضافه کنید. بعد آدرس نقشه سایت موقت را یک بار در Search Console ← Sitemaps ثبت کنید. نوار پیشرفت نشان می‌دهد Googlebot چند آدرس را دوباره دیده است. اول عدد «Excluded by noindex» بالا می‌رود که نشانه درستی کار است. صفحه‌های واقعی و آدرس‌های افزودن به سبد وارد این نقشه نمی‌شوند.</p>
-    <p><b>تحلیل لاگ سرور، اختیاری (نسخه 1.12):</b> اگر سایت کش صفحه (مثل LiteSpeed Cache) دارد، صفحه‌ای که از کش داده می‌شود به وردپرس نمی‌رسد و در گزارش Googlebot نیست. لاگ سرور همه را دارد: در سی‌پنل از Metrics ← Raw Access و در دایرکت‌ادمین از بخش لاگ‌ها یا فایل ماهانه <code>.tar.gz</code> پوشه <code>domains/your-domain/logs</code>. فایل را بدون باز کردن در کارت «لاگ دسترسی سرور» آپلود کنید؛ یک بار خوانده می‌شود و ذخیره نمی‌شود. ماهی یک بار کافی است.</p>
+
+    <h3 id="cleanup">۹-۱۰) پاک‌سازی آدرس‌های قدیمی در گوگل (نسخه 1.12)</h3>
+    <p>گوگل آدرس‌هایی را که قبلاً دیده نگه می‌دارد تا دوباره آن‌ها را بخزد و noindex را ببیند؛ این کار ممکن است چند ماه طول بکشد. این ابزار آدرس‌های قدیمی پنهان را در یک نقشه سایت موقت به گوگل نشان می‌دهد تا زودتر سراغشان برود.</p>
+    <div class="win">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
+      <div class="wp-main" style="background:#fff">
+        <b style="font-size:15px">پاک‌سازی آدرس‌های قدیمی در گوگل</b>
+        <p style="margin:6px 0"><b>Googlebot تا الان ۴۲۰ آدرس از ۱۱۲۳ آدرس قدیمی را دوباره دیده است.</b></p>
+        <div class="hl" style="height:8px;border-radius:8px;background:#eef0f4;max-width:420px;margin:14px 0 20px"><span class="pin">3</span><span style="display:block;height:100%;width:37%;border-radius:8px;background:#4f46e5"></span></div>
+        <div>این آدرس را یک بار در Search Console ← Sitemaps ثبت کنید:</div>
+        <div class="input hl" style="margin:12px 0 18px"><span class="pin">2</span>https://example.com/noinlink-old-urls-1a2b3c4d5e6f7a8b.xml</div>
+        <div><span class="wp-btn sec hl"><span class="pin">1</span>انتخاب فایل</span> &nbsp; <span class="wp-btn">افزودن یک خروجی دیگر</span></div>
+      </div>
+    </div>
+    <ol class="legend">
+      <li>در Search Console به <b>Pages</b> بروید، یکی از دلیل‌ها (مثلاً <span class="ltr">Crawled - currently not indexed</span>) را باز کنید و <b>Export</b> بگیرید. فایل اکسل، CSV یا zip را اینجا آپلود کنید؛ چند خروجی را هم می‌توانید پشت سر هم اضافه کنید.</li>
+      <li>آدرس نقشه سایت موقت را کپی کنید و فقط یک بار در <b>Search Console ← Sitemaps</b> ثبت کنید. این آدرس مخصوص سایت شماست و در جای دیگری نمایش داده نمی‌شود.</li>
+      <li>نوار پیشرفت نشان می‌دهد Googlebot تأییدشده چند آدرس را دوباره دیده است. هر آدرس دیده‌شده از نقشه حذف می‌شود.</li>
+    </ol>
+    <div class="grid2">
+      <div class="note ok"><b>چه انتظاری داشته باشید؟</b>اول عدد «Excluded by noindex» در سرچ کنسول بالا می‌رود؛ هدف همین است. نقشه سایت فقط یک راهنماست و زمان خزش را گوگل تعیین می‌کند. وقتی همه آدرس‌ها دیده شوند یا ۹۰ روز بگذرد، نقشه خودش تمام می‌شود؛ بعد آن را از سرچ کنسول هم حذف کنید.</div>
+      <div class="note warn"><b>چه آدرس‌هایی وارد نقشه نمی‌شوند؟</b>صفحه‌هایی که هیچ قانونی پنهانشان نمی‌کند (محصول، دسته، نوشته) و آدرس‌های عملیاتی مثل افزودن به سبد. اگر noindex یا تبدیل لینک خاموش باشد یا حالت آزمایشی روشن باشد، نقشه متوقف می‌شود. گزینه «ثبت گزارش خزش Googlebot تأییدشده» هم باید روشن باشد تا بازدیدها شمرده شوند.</div>
+    </div>
+
+    <h3 id="access-log">۹-۱۱) تحلیل لاگ سرور، اختیاری (نسخه 1.12)</h3>
+    <p>اگر سایت کش صفحه (مثل LiteSpeed Cache) دارد، صفحه‌ای که از کش داده می‌شود به وردپرس نمی‌رسد و در گزارش Googlebot نیست؛ ولی سرور آن را در لاگ ثبت می‌کند. ماهی یک بار آپلود لاگ کافی است.</p>
+    <table>
+      <tr><th style="width:150px">پنل هاست</th><th>فایل لاگ کجاست؟</th></tr>
+      <tr><td><b>سی‌پنل</b></td><td>Metrics ← Raw Access ← روی نام دامنه کلیک کنید؛ یک فایل <code>.gz</code> دانلود می‌شود.</td></tr>
+      <tr><td><b>دایرکت‌ادمین</b></td><td>بخش Site Summary / Statistics / Logs، یا در File Manager پوشه <code>domains/your-domain/logs</code>؛ فایل ماهانه <code>.tar.gz</code> را دانلود کنید.</td></tr>
+    </table>
+    <p>فایل را <b>بدون باز کردن</b> در کارت «لاگ دسترسی سرور» تب ابزارها آپلود کنید:</p>
+    <div class="win">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
+      <div class="wp-main" style="background:#fff">
+        <b style="font-size:15px">لاگ دسترسی سرور (اختیاری)</b>
+        <p style="margin:6px 0"><b>Googlebot‏ ۲۸۷۰ صفحه درخواست کرده است؛ ۱۱۴۸ مورد (۴۰٪) آدرس‌هایی هستند که قوانین شما پنهان می‌کنند.</b></p>
+        <ul style="margin:6px 0 0;padding-right:18px">
+          <li>پاسخ‌ها بر اساس کد وضعیت: <span class="ltr">200 × 2790, 301 × 62, 404 × 18</span></li>
+          <li>پرخزش‌ترین قوانین: <span class="ltr">?filter_* × 730, ?orderby × 418</span></li>
+          <li>آدرس‌های قدیمی که تازه در پاک‌سازی تیک خوردند: ۹۶</li>
+        </ul>
+      </div>
+    </div>
+    <ul>
+      <li>عددهای این تصویرها نمونه‌اند.</li>
+      <li>فایل یک بار خوانده می‌شود و ذخیره نمی‌شود. فقط درخواست‌هایی شمرده می‌شوند که IP آن‌ها واقعاً مال گوگل باشد.</li>
+      <li>برای آدرس‌های پارامتری که هنوز پنهان نیستند، قانون پیشنهاد می‌شود؛ همان جدول بخش ۹-۱.</li>
+      <li>اگر بیشتر درخواست‌ها «تأییدنشده» بودند، لاگ به‌جای IP بازدیدکننده، IP یک CDN مثل Cloudflare را ثبت کرده است.</li>
+      <li>برای فایل خیلی بزرگ: <code>wp wpnl access-log site.log.gz</code></li>
+    </ul>
   </section>
 
   <!-- FAQ -->
@@ -579,7 +628,7 @@ regex:/shop/page/\d+/\?</div>
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.12.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.12.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>
