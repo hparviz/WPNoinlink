@@ -114,6 +114,7 @@ require WPNL_DIR . 'includes/class-wpnl-detector.php';
 require WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
 require WPNL_DIR . 'includes/class-wpnl-cleanup.php';
 require WPNL_DIR . 'includes/class-wpnl-import.php';
+require WPNL_DIR . 'includes/class-wpnl-exports.php';
 require WPNL_DIR . 'includes/class-wpnl-access-log.php';
 require WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require WPNL_DIR . 'includes/class-wpnl-cache.php';

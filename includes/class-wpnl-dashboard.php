@@ -49,6 +49,10 @@ class WPNL_Dashboard {
 		if ( ! empty( $data['dry'] ) ) {
 			$rows[ __( 'Dry run: links that would have been hidden', 'wpnoinlink' ) ] = number_format_i18n( $data['dry']['links'] );
 		}
+		if ( ! empty( $data['cleanup'] ) ) {
+			/* translators: 1: URLs visited again, 2: all URLs */
+			$rows[ __( 'Clean-up: old URLs Googlebot visited again', 'wpnoinlink' ) ] = sprintf( __( '%1$s of %2$s', 'wpnoinlink' ), number_format_i18n( $data['cleanup']['seen'] ), number_format_i18n( $data['cleanup']['total'] ) );
+		}
 		return $rows;
 	}
 
@@ -63,7 +67,9 @@ class WPNL_Dashboard {
 			$state = array( 'ok', __( 'Active', 'wpnoinlink' ) );
 		}
 		$count = WPNL_Admin::home_count();
-		$rows  = self::rows( WPNL_Report::data(), $count );
+		$data  = WPNL_Report::data();
+		$rows  = self::rows( $data, $count );
+		$todo  = $data['cleanup'] ? WPNL_Cleanup::message( $data['cleanup']['state'] ) : '';
 		?>
 		<div dir="<?php echo esc_attr( WPNL_Admin::dir() ); ?>">
 		<p><span class="wpnl-badge <?php echo esc_attr( $state[0] ); ?>" style="display:inline-block;padding:2px 8px;border-radius:10px;font-weight:600;background:<?php echo 'ok' === $state[0] ? '#d1fae5;color:#065f46' : '#fef3c7;color:#92400e'; ?>"><?php echo esc_html( $state[1] ); ?></span></p>
@@ -78,6 +84,9 @@ class WPNL_Dashboard {
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+		<?php endif; ?>
+		<?php if ( '' !== $todo ) : ?>
+			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $todo ); ?> <a href="<?php echo esc_url( $base . '&tab=tools#wpnl-cleanup' ); ?>"><?php esc_html_e( 'Open', 'wpnoinlink' ); ?></a></p>
 		<?php endif; ?>
 		<p>
 			<a href="<?php echo esc_url( $base . '&tab=crawl' ); ?>"><?php esc_html_e( 'Open the Googlebot crawl report', 'wpnoinlink' ); ?></a>

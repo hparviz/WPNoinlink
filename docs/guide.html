@@ -131,7 +131,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.12.1</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.13.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.6+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -239,7 +239,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.12.1 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.13.0 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -615,6 +615,27 @@ regex:/shop/page/\d+/\?</div>
       <li>اگر بیشتر درخواست‌ها «تأییدنشده» بودند، لاگ به‌جای IP بازدیدکننده، IP یک CDN مثل Cloudflare را ثبت کرده است.</li>
       <li>برای فایل خیلی بزرگ: <code>wp wpnl access-log site.log.gz</code></li>
     </ul>
+    <h3 id="exports">۹-۱۲) مقایسه خروجی‌های سرچ کنسول (نسخه 1.13)</h3>
+    <p>از کجا بفهمید تعداد آدرس‌ها واقعاً کم می‌شود؟ هر خروجی <b>اکسل</b> یا <b>zip</b> که در تب ابزارها (ساخت قانون یا پاک‌سازی) آپلود کنید، به خاطر سپرده می‌شود. چند هفته بعد خروجی تازه <b>همان دلیل</b> را آپلود کنید تا با قبلی مقایسه شود:</p>
+    <div class="win">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">options-general.php?page=wpnoinlink&amp;tab=tools</span></div>
+      <div class="wp-main" style="background:#fff">
+        <b style="font-size:15px">مقایسه خروجی‌های سرچ کنسول</b>
+        <p style="margin:10px 0 4px"><b class="ltr">Crawled - currently not indexed</b></p>
+        <p style="margin:0 0 6px"><b class="ltr">1,128 → 657 (-42%)</b></p>
+        <svg viewBox="0 0 600 110" width="100%" height="110" preserveAspectRatio="none" style="display:block;direction:ltr" aria-hidden="true"><polygon points="0,110 0,12 120,8 230,30 340,34 450,52 600,58 600,110" fill="#e0e7ff"/><polyline points="0,12 120,8 230,30 340,34 450,52 600,58" fill="none" stroke="#4f46e5" stroke-width="2"/></svg>
+        <p style="margin:10px 0 0">از خروجی قبلی تا الان: ۲۱۰ آدرس از گزارش بیرون رفته و ۱۸ آدرس تازه اضافه شده است.</p>
+        <p style="margin:4px 0 0">آدرس‌های تازه‌ای که قوانین شما همین حالا پنهان می‌کنند: ۱۵</p>
+      </div>
+    </div>
+    <p style="font-size:13px;color:#667">عددهای تصویر نمونه‌اند.</p>
+    <ul>
+      <li>آدرسی که بیرون رفته، یا ایندکس شده یا به دلیل دیگری رفته است؛ مثلاً «Excluded by noindex» که برای آدرس‌های پنهان همان هدف ماست.</li>
+      <li>سرچ کنسول در هر خروجی حداکثر ۱۰۰۰ آدرس می‌دهد. اگر لیست پر باشد، افزونه این را می‌گوید و نمودار قابل اعتمادتر است.</li>
+      <li>فایل CSV تکی نام دلیل و نمودار را ندارد و مقایسه نمی‌شود؛ خروجی اکسل بگیرید.</li>
+    </ul>
+    <p>پیشرفت پاک‌سازی (بخش <a href="#cleanup">۹-۱۰</a>) هم در ابزارک پیشخوان، ایمیل هفتگی و «سلامت سایت» دیده می‌شود. اگر نقشه موقت تمام یا متوقف شود، یا گوگل تا ۱۴ روز آن را نخواند، همان‌جا خبر می‌گیرید.</p>
+
   </section>
 
   <!-- FAQ -->
@@ -628,7 +649,7 @@ regex:/shop/page/\d+/\?</div>
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.12.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.13.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

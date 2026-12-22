@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.12.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.13.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -985,8 +985,8 @@ msgid "WPNoinlink"
 msgstr "WPNoinlink"
 
 #: wpnoinlink.php (header)
-msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching <a href> links become href-less elements that still work with JavaScript."
-msgstr "جلوی «کشف» شدن آدرس‌های بی‌ارزش (فیلتر، مرتب‌سازی، افزودن به سبد، ورود، replytocom و ...) توسط گوگل را می‌گیرد؛ لینک‌های <a href> منطبق با قوانین را به عنصر بدون href تبدیل می‌کند که با جاوااسکریپت کار می‌کند."
+msgid "Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching links become elements without an href that still work with JavaScript."
+msgstr "جلوی «کشف» شدن آدرس‌های بی‌ارزش (فیلتر، مرتب‌سازی، افزودن به سبد، ورود، replytocom و ...) توسط گوگل را می‌گیرد؛ لینک‌های منطبق با قوانین را به عنصر بدون href تبدیل می‌کند که با جاوااسکریپت کار می‌کند."
 
 #: includes/class-wpnl-admin.php
 msgid "Scanning … keep this page open."
@@ -1582,8 +1582,8 @@ msgid "Finished"
 msgstr "تمام شد"
 
 #: includes/class-wpnl-admin.php
-msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up here."
-msgstr "کار نقشه سایت تمام شده است. آن را از Search Console حذف کنید و پاک‌سازی را هم از همین‌جا حذف کنید."
+msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up in the Tools tab."
+msgstr "کار نقشه سایت تمام شده است. آن را از Search Console حذف کنید و پاک‌سازی را هم از تب ابزارها حذف کنید."
 
 #: includes/class-wpnl-admin.php
 msgid "Ended"
@@ -1734,3 +1734,77 @@ msgstr "تحلیل لاگ"
 msgid "robots.txt blocks %d of these URLs, so Google cannot see its noindex."
 msgid_plural "robots.txt blocks %d of these URLs, so Google cannot see their noindex."
 msgstr[0] "‏robots.txt مانع %d آدرس از این‌هاست و گوگل noindex آن‌ها را نمی‌بیند."
+
+#: includes/class-wpnl-admin.php
+msgid "Compare Search Console exports"
+msgstr "مقایسه خروجی‌های سرچ کنسول"
+
+#: includes/class-wpnl-admin.php
+msgid "Every Excel or zip export you upload on this page is remembered. Upload a newer export of the same reason after a few weeks to see which URLs left the report and which are new. (A single CSV file has neither the name of the reason nor the chart.)"
+msgstr "هر خروجی اکسل یا zip که در این صفحه آپلود کنید، به خاطر سپرده می‌شود. چند هفته بعد خروجی تازه همان دلیل را آپلود کنید تا ببینید کدام آدرس‌ها از گزارش بیرون رفته‌اند و کدام‌ها تازه‌اند. (فایل CSV تکی نام دلیل و نمودار را ندارد.)"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s to %2$s"
+msgstr "%1$s تا %2$s"
+
+#: includes/class-wpnl-admin.php
+msgid "This is the first export of this reason. The comparison starts with the next one."
+msgstr "این اولین خروجی این دلیل است. مقایسه از خروجی بعدی شروع می‌شود."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Since the export of %1$s: %2$s URLs left the report, %3$s are new."
+msgstr "از خروجی %1$s تا الان: %2$s آدرس از گزارش بیرون رفته و %3$s آدرس تازه اضافه شده است."
+
+#: includes/class-wpnl-admin.php
+msgid "Search Console exports at most 1,000 URLs, and one of the two lists is full. These two numbers are therefore not exact; trust the chart."
+msgstr "سرچ کنسول در هر خروجی حداکثر ۱۰۰۰ آدرس می‌دهد و یکی از این دو لیست پر است؛ پس این دو عدد دقیق نیستند و نمودار قابل اعتمادتر است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "New ones that your rules already hide: %s"
+msgstr "آدرس‌های تازه‌ای که قوانین شما همین حالا پنهان می‌کنند: %s"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "New ones without a rule: %s"
+msgstr "آدرس‌های تازه بدون قانون: %s"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "URLs that left the report: %s"
+msgstr "آدرس‌هایی که از گزارش بیرون رفته‌اند: %s"
+
+#: includes/class-wpnl-admin.php
+msgid "A URL that left was either indexed or moved to another reason, for example “Excluded by noindex”, which is the goal for hidden URLs."
+msgstr "آدرسی که بیرون رفته، یا ایندکس شده یا به دلیل دیگری منتقل شده است؛ مثلاً «Excluded by noindex» که برای آدرس‌های پنهان همان هدف ماست."
+
+#: includes/class-wpnl-admin.php
+msgid "Delete these numbers"
+msgstr "حذف این عددها"
+
+#: includes/class-wpnl-admin.php
+msgid "The numbers of this reason were deleted."
+msgstr "عددهای این دلیل حذف شد."
+
+#: includes/class-wpnl-cleanup.php
+#, php-format
+msgid "Google has not read the sitemap in %d days. Check in Search Console → Sitemaps that its address was submitted without a mistake."
+msgstr "گوگل در %d روز گذشته نقشه سایت را نخوانده است. در Search Console ← Sitemaps بررسی کنید که آدرس آن درست ثبت شده باشد."
+
+#: includes/class-wpnl-dashboard.php
+msgid "Clean-up: old URLs Googlebot visited again"
+msgstr "پاک‌سازی: آدرس‌های قدیمی که Googlebot دوباره دیده"
+
+#: includes/class-wpnl-dashboard.php
+msgid "Open"
+msgstr "باز کردن"
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink clean-up of old URLs needs your attention"
+msgstr "پاک‌سازی آدرس‌های قدیمی WPNoinlink به بررسی شما نیاز دارد"
+
+#: includes/class-wpnl-health.php
+msgid "The WPNoinlink clean-up of old URLs is running"
+msgstr "پاک‌سازی آدرس‌های قدیمی WPNoinlink در حال انجام است"

@@ -38,6 +38,12 @@ class WPNL_Health {
 			'label' => 'WPNoinlink',
 			'test'  => array( __CLASS__, 'detector_test' ),
 		);
+		if ( WPNL_Cleanup::get() ) {
+			$tests['direct']['wpnl_cleanup'] = array(
+				'label' => 'WPNoinlink',
+				'test'  => array( __CLASS__, 'cleanup_test' ),
+			);
+		}
 		if ( WPNL_Settings::value( 'enabled' ) && WPNL_Settings::value( 'robots_check' ) ) {
 			$tests['async']['wpnl_robots'] = array(
 				'label'             => 'WPNoinlink',
@@ -110,6 +116,21 @@ class WPNL_Health {
 			}
 		}
 		return self::result( 'wpnl_status', 'good', __( 'WPNoinlink is hiding filter and action links', 'wpnoinlink' ), __( 'Link conversion is on.', 'wpnoinlink' ) );
+	}
+
+	/**
+	 * The temporary sitemap of the clean-up works, or can go.
+	 *
+	 * @return array
+	 */
+	public static function cleanup_test() {
+		$s    = WPNL_Cleanup::status();
+		$todo = $s ? WPNL_Cleanup::message( $s['state'] ) : '';
+		if ( '' !== $todo ) {
+			return self::result( 'wpnl_cleanup', 'recommended', __( 'The WPNoinlink clean-up of old URLs needs your attention', 'wpnoinlink' ), $todo, 'tools' );
+		}
+		/* translators: 1: URLs visited again, 2: all URLs */
+		return self::result( 'wpnl_cleanup', 'good', __( 'The WPNoinlink clean-up of old URLs is running', 'wpnoinlink' ), sprintf( __( 'Googlebot has visited %1$s of %2$s old URLs again.', 'wpnoinlink' ), number_format_i18n( $s['seen'] ?? 0 ), number_format_i18n( $s['total'] ?? 0 ) ) );
 	}
 
 	/**

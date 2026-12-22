@@ -11,6 +11,7 @@
 		{ "step": "wp-cli", "command": "wp wpnl bgscan --format=json" },
 		{ "step": "runPHP", "code": "<?php file_put_contents( '/tmp/a.log', '66.249.66.1 - - [01/Dec/2026:10:00:00 +0000] \"GET /shop/?orderby=price HTTP/1.1\" 200 5 \"-\" \"Googlebot/2.1\"' );" },
 		{ "step": "wp-cli", "command": "wp wpnl cleanup" },
+		{ "step": "wp-cli", "command": "wp wpnl exports" },
 		{ "step": "wp-cli", "command": "wp wpnl access-log /tmp/a.log" }
 	]
 }
