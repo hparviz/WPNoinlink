@@ -11,9 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 class WPNL_Access_Log {
 
-	/** Google's own networks for Googlebot; other addresses are checked by DNS. */
-	const GOOGLE = array( '66.249.64.0/19', '2001:4860:4801::/48' );
-
 	/** Most different addresses checked by DNS for one file. */
 	const DNS_MAX = 20;
 
@@ -79,7 +76,7 @@ class WPNL_Access_Log {
 			$ip = $m[1][0];
 			if ( ! isset( $ips[ $ip ] ) ) {
 				$ips[ $ip ] = false;
-				foreach ( self::GOOGLE as $range ) {
+				foreach ( WPNL_Crawl_Log::GOOGLE_RANGES as $range ) {
 					$ips[ $ip ] = $ips[ $ip ] || WPNL_Crawl_Log::ip_in_range( $ip, $range );
 				}
 				if ( ! $ips[ $ip ] && $dns < self::DNS_MAX ) {

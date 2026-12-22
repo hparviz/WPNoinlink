@@ -38,9 +38,9 @@ if ( PHP_VERSION_ID < 80100 ) {
 	$verify->setAccessible( true );
 }
 $GLOBALS['transients'] = array( 'wpnl_dns_' . gmdate( 'YmdH' ) => 30 );
-check( 'dns budget used up', false === $verify->invoke( null, '66.249.66.1' ) && ! isset( $GLOBALS['transients'][ 'wpnl_gbv_' . md5( '66.249.66.1' ) ] ) );
-$GLOBALS['transients'][ 'wpnl_gbv_' . md5( '66.249.66.2' ) ] = '1';
-check( 'dns cache still used', true === $verify->invoke( null, '66.249.66.2' ) );
+check( 'dns budget used up', false === $verify->invoke( null, '203.0.113.1' ) && ! isset( $GLOBALS['transients'][ 'wpnl_gbv_' . md5( '203.0.113.1' ) ] ) );
+$GLOBALS['transients'][ 'wpnl_gbv_' . md5( '203.0.113.2' ) ] = '1';
+check( 'dns cache still used', true === $verify->invoke( null, '203.0.113.2' ) );
 $GLOBALS['transients'] = array();
 
 // AJAX buffer: opened, converted and closed by the plugin itself.

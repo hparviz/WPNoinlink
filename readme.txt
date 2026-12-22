@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.13.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.13.1 =
+* Fix: a visit from Googlebot could wait for a DNS lookup before it got the page or the temporary sitemap. On hosts with slow DNS that took ten seconds or more, and Search Console could show "Couldn't fetch". Addresses that Google publishes now need no lookup, and every other lookup runs after the answer was sent.
+* The setup guide shows real pictures of the current version.
 
 = 1.13.0 =
 * New in Tools: "Compare Search Console exports". Every Excel or zip export you upload is remembered; a newer export of the same reason shows the chart of the report, how many addresses left it, how many are new and which rules already hide the new ones.
