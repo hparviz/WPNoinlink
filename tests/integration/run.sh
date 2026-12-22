@@ -115,6 +115,12 @@ curl -sI "$MAP" | grep -qi '^content-type: application/xml'; check "cleanup: sit
 curl -s -A "$BOT" -o /dev/null "$MAP"
 curl -sL -A "$BOT" -o /dev/null "$URL/shop/?orderby=date"
 [ "$(curl -s "$MAP" | grep -c '<loc>')" = 1 ]; check "cleanup: visited URL leaves the sitemap" $? ""
+# Behind a CDN: the visitor's address comes in a header, believed only from the addresses in the settings.
+group ip_on
+curl -s -A "$BOT" -H "X-Real-IP: 66.249.66.1" -o /dev/null "$MAP"
+curl -s -A "$BOT" -o /dev/null "$MAP"
+curl -s -A "$BOT" -H "X-Real-IP: 66.249.66.1" -o /dev/null "$URL/noinlink-old-urls-0123456789abcdee.xml"
+group ip_off
 group cleanup_pause
 [ "$(code "$MAP")" = 410 ]; check "cleanup: no sitemap while noindex is off" $? "$(code "$MAP")"
 group cleanup_off

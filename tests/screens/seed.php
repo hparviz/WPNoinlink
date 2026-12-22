@@ -30,6 +30,14 @@ $c['t']     = time() - 12 * DAY_IN_SECONDS;
 update_option( WPNL_Cleanup::OPTION, $c, false );
 WPNL_Cleanup::mark( array_fill_keys( array_slice( $urls, 0, 420 ), time() - 3600 ) );
 
+// Requests for the sitemap, and visits of Googlebot that a CDN hides.
+$rows = array();
+foreach ( array( array( 1, 'google', 200, 703, 1240 ), array( 26, 'other', 200, 741, 980 ), array( 49, 'google', 200, 790, 1130 ), array( 97, 'claim', 200, 854, 1310 ), array( 290, 'google', 404, 0, 0 ) ) as $r ) {
+	$rows[] = array( 't' => time() - $r[0] * HOUR_IN_SECONDS, 'w' => $r[1], 'c' => $r[2], 'n' => $r[3], 'ms' => $r[4] );
+}
+update_option( WPNL_Cleanup::LOG, $rows, false );
+update_option( WPNL_Crawl_Log::SEEN_OPTION, array( 'days' => array( gmdate( 'Y-m-d' ) => array( 0, 38 ) ), 'header' => 'X-Real-Ip', 'proxies' => array( '203.0.113.7' => 1, '203.0.113.12' => 2 ) ), false );
+
 // Two Search Console exports, five weeks apart.
 $chart = array();
 for ( $d = 90; $d >= 0; $d-- ) {

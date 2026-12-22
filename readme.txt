@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.13.1
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.14.0 =
+* New in the Googlebot tab: "Is Google recognised?". It shows how many visits that called themselves Googlebot could be confirmed. When a CDN other than Cloudflare hides the visitors' addresses, choose the header that holds them and enter the addresses of the CDN; the header is only believed from there. Site Health warns when no visit can be confirmed.
+* New in "Clean up old URLs in Google": the last requests for the temporary sitemap, with the time, the visitor (Google, not confirmed, or someone else), the status code and the time the answer took. That shows whether a "Couldn't fetch" in Search Console ever reached WordPress.
 
 = 1.13.1 =
 * Fix: a visit from Googlebot could wait for a DNS lookup before it got the page or the temporary sitemap. On hosts with slow DNS that took ten seconds or more, and Search Console could show "Couldn't fetch". Addresses that Google publishes now need no lookup, and every other lookup runs after the answer was sent.

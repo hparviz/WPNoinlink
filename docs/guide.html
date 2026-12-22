@@ -123,7 +123,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.13.1</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.14.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.6+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -210,7 +210,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.13.1 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.14.0 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -371,6 +371,15 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
         </ul>
       </div>
 
+    <h4 id="google-check" style="margin:22px 0 8px;font-size:16px">گوگل شناخته می‌شود؟ (نسخه 1.14)</h4>
+    <p>خیلی از ربات‌ها خودشان را Googlebot معرفی می‌کنند؛ افزونه از روی آدرس IP می‌فهمد کدام واقعی است. اگر سایت پشت <b>CDN</b> باشد، ممکن است وردپرس به‌جای آدرس گوگل آدرس CDN را ببیند. آن وقت هیچ بازدیدی تأیید نمی‌شود و گزارش و نوار پاک‌سازی خالی می‌مانند. این کارت مشکل را نشان می‌دهد و همان‌جا حل می‌شود (Cloudflare خودکار شناخته می‌شود و تنظیم نمی‌خواهد).</p>
+    <img class="shot" src="guide/google-check.webp" alt="کارت «گوگل شناخته می‌شود؟» با انتخاب هدر و آدرس‌های CDN" loading="lazy">
+    <ol class="legend">
+      <li>نتیجه ۱۴ روز گذشته: «بله» یعنی کاری لازم نیست. «خیر» یعنی حتی یک بازدید هم تأیید نشده است.</li>
+      <li>هدری را انتخاب کنید که آدرس خود شما در آن است (آدرس خود را با جستجوی <span class="ltr">what is my IP</span> پیدا کنید). بدون VPN امتحان کنید.</li>
+      <li>آدرس‌های CDN را وارد کنید. لیست کامل را از سایت یا پشتیبانی CDN بگیرید؛ هدر فقط از این آدرس‌ها پذیرفته می‌شود تا کسی نتواند خود را گوگل جا بزند.</li>
+    </ol>
+
     <h3>۹-۵) شمارنده در نوار مدیریت</h3>
     <div class="win">
       <div style="background:#1d2327;color:#f0f0f1;font-size:13px;display:flex;gap:18px;padding:6px 14px;direction:rtl">
@@ -443,6 +452,13 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <div class="note warn"><b>چه آدرس‌هایی وارد نقشه نمی‌شوند؟</b>صفحه‌هایی که هیچ قانونی پنهانشان نمی‌کند (محصول، دسته، نوشته) و آدرس‌های عملیاتی مثل افزودن به سبد. اگر noindex یا تبدیل لینک خاموش باشد یا حالت آزمایشی روشن باشد، نقشه متوقف می‌شود. گزینه «ثبت گزارش خزش Googlebot تأییدشده» هم باید روشن باشد تا بازدیدها شمرده شوند.</div>
     </div>
 
+    <p><b>چه کسی نقشه را باز کرده است؟ (نسخه 1.14)</b> پایین همین کارت آخرین درخواست‌های نقشه سایت با زمان، بازدیدکننده، کد پاسخ و مدت آماده شدن نشان داده می‌شود (حداکثر ۱۰ درخواست Googlebot و ۵ درخواست دیگر):</p>
+    <ul>
+      <li><b>گوگل</b> با کد <span class="ltr">200</span>: گوگل نقشه را گرفته است، حتی اگر سرچ کنسول هنوز «Couldn't fetch» نشان بدهد.</li>
+      <li><b>خود را Googlebot معرفی کرده، تأیید نشد</b>: اگر سایت پشت CDN است، کارت <a href="#google-check">«گوگل شناخته می‌شود؟»</a> را ببینید.</li>
+      <li><b>هیچ ردیفی برای آن زمان نیست</b>: درخواست پیش از وردپرس متوقف شده است؛ از پشتیبانی CDN یا هاست بپرسید.</li>
+    </ul>
+
     <h3 id="access-log">۹-۱۱) تحلیل لاگ سرور، اختیاری (نسخه 1.12)</h3>
     <p>اگر سایت کش صفحه (مثل LiteSpeed Cache) دارد، صفحه‌ای که از کش داده می‌شود به وردپرس نمی‌رسد و در گزارش Googlebot نیست؛ ولی سرور آن را در لاگ ثبت می‌کند. ماهی یک بار آپلود لاگ کافی است.</p>
     <table>
@@ -483,7 +499,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.13.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.14.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.13.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.14.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1815,4 +1815,157 @@ msgstr ""
 
 #: includes/class-wpnl-health.php
 msgid "The WPNoinlink clean-up of old URLs is running"
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that."
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion."
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Visits that called themselves Googlebot in the last 14 days: %s. Not one could be confirmed as Google. A CDN or proxy in front of the site probably hides the address of the visitors, so the Googlebot report and the clean-up count nothing."
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+msgid "No visit of Googlebot has reached WordPress since this check began. Pages answered by a page cache or CDN are not seen here."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "Someone calling itself Googlebot read the sitemap, but it could not be confirmed as Google. Check “Is Google recognised?” in the Googlebot crawl report tab."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink cannot recognise Googlebot on this site"
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink has no problem recognising Googlebot"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Saved. The check starts again from zero; look here again after a few days."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Not saved. Enter at least one address of your CDN, such as 203.0.113.7 or 203.0.113.0/24, and nothing else."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Google"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Calls itself Googlebot, not confirmed"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Someone else, for example you"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "address of an earlier clean-up"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "sitemap paused or ended"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Who opened the sitemap?"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No request for the sitemap has reached WordPress yet."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Visitor"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Answer"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Ready after"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%s s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "If Search Console says “Couldn’t fetch” and there is no row for that time, the request was stopped before WordPress: by the CDN, a firewall or the server."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Yes"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "No"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Not known yet"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Is Google recognised?"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "To test it now: open a page of your site that is not cached with URL inspection in Search Console, choose “Test live URL”, and reload this page."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The site is behind a CDN or proxy"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Address the plugin sees for you now: %s"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "A header of this request holds another address. Search the web for “what is my IP”: if your address is the one in the header, choose that header below. If it is the one above, nothing needs to be set."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "This request has no header with an address, so either there is no CDN in front of the site, or it does not pass the address on. In that case ask the CDN’s support to send it."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "If this is your own address (search the web for “what is my IP”), nothing needs to be changed."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Header with the visitor’s address"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "None (no CDN, or Cloudflare)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Addresses of the CDN, one per line"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The header is believed only when a visit comes from one of these addresses, because anyone can send such a header. A CDN has many addresses: get the complete list from its website or support."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Save"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Solve this"
 msgstr ""

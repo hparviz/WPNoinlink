@@ -18,9 +18,34 @@ function wpnl_it_set( array $changes ) {
 }
 
 /**
+ * Texts that a tab of the settings page does not contain.
+ *
+ * @param string   $tab   Tab.
+ * @param string[] $texts Texts.
+ * @return string[]
+ */
+function wpnl_it_missing( $tab, array $texts ) {
+	require_once ABSPATH . 'wp-admin/includes/admin.php';
+	wp_set_current_user( 1 );
+	$_GET['tab'] = $tab;
+	ob_start();
+	WPNL_Admin::instance()->render();
+	$html = ob_get_clean();
+	unset( $_GET['tab'] );
+	return array_values(
+		array_filter(
+			$texts,
+			static function ( $t ) use ( $html ) {
+				return false === strpos( $html, $t );
+			}
+		)
+	);
+}
+
+/**
  * Run one group of checks.
  *
- * @param string $group admin | params_on | params_off | cleanup_on | cleanup_pause | cleanup_off | bgscan.
+ * @param string $group admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -73,6 +98,37 @@ function wpnl_it_run( $group ) {
 		update_option( WPNL_Cleanup::OPTION, $c, false );
 		wpnl_it_set( array( 'crawl_log' => 1 ) );
 		set_transient( 'wpnl_gbv_' . md5( WPNL_Crawl_Log::client_ip() ), '1', 600 ); // This client counts as Googlebot.
+		return $out;
+	}
+	if ( 'ip_on' === $group ) {
+		$rows = WPNL_Cleanup::requests();
+		$ok( 'requests: visitors and Googlebot are listed', in_array( 'google', array_column( $rows, 'w' ), true ) && in_array( 'other', array_column( $rows, 'w' ), true ) && $rows[0]['ms'] > 0, wp_json_encode( $rows ) );
+		$remote = WPNL_Crawl_Log::remote_ip();
+		set_transient( 'wpnl_gbv_' . md5( $remote ), '0', 600 ); // Now this client is the CDN.
+		wpnl_it_set( array( 'ip_header' => 'X-Real-IP', 'ip_proxies' => $remote ) );
+		$ok( 'ip: settings are cleaned and saved', $remote === WPNL_Settings::value( 'ip_proxies' ) && 'X-Real-IP' === WPNL_Settings::value( 'ip_header' ), WPNL_Settings::value( 'ip_proxies' ) );
+		$form = WPNL_Settings::get();
+		unset( $form['ip_header'], $form['ip_proxies'] );
+		$kept = WPNL_Admin::instance()->sanitize( $form );
+		$ok( 'ip: saving the settings form keeps them', 'X-Real-IP' === $kept['ip_header'] && $remote === $kept['ip_proxies'] );
+		$kept = WPNL_Admin::instance()->sanitize( array( '_reset' => 1 ) );
+		$ok( 'ip: a reset keeps them', 'X-Real-IP' === $kept['ip_header'] );
+		delete_option( WPNL_Crawl_Log::SEEN_OPTION );
+		return $out;
+	}
+	if ( 'ip_off' === $group ) {
+		$rows = array_map(
+			static function ( $r ) {
+				return $r['w'] . $r['c'];
+			},
+			array_slice( WPNL_Cleanup::requests(), 0, 3 )
+		);
+		$ok( 'ip: Google through the CDN, a fake, and an old address', array( 'google404', 'claim200', 'google200' ) === $rows, wp_json_encode( $rows ) );
+		$r = WPNL_Crawl_Log::recognition();
+		$ok( 'recognition: every visit is counted once', array( 'ok', 2, 1 ) === array( $r['state'], $r['ok'], $r['no'] ), wp_json_encode( $r ) );
+		$ok( 'report tab shows the card', array() === wpnl_it_missing( 'crawl', array( 'id="wpnl-google"', 'name="wpnl_ip_proxies"', 'X-Real-IP' ) ), wp_json_encode( wpnl_it_missing( 'crawl', array( 'id="wpnl-google"', 'name="wpnl_ip_proxies"', 'X-Real-IP' ) ) ) );
+		$ok( 'tools tab shows the requests', array() === wpnl_it_missing( 'tools', array( 'wpnl-requests', '<code>404</code>', '<code>200</code>' ) ) );
+		wpnl_it_set( array( 'ip_header' => '', 'ip_proxies' => '' ) );
 		return $out;
 	}
 	if ( 'cleanup_pause' === $group ) {

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.13.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.14.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1808,3 +1808,156 @@ msgstr "پاک‌سازی آدرس‌های قدیمی WPNoinlink به بررس�
 #: includes/class-wpnl-health.php
 msgid "The WPNoinlink clean-up of old URLs is running"
 msgstr "پاک‌سازی آدرس‌های قدیمی WPNoinlink در حال انجام است"
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that."
+msgstr "گوگل شناخته می‌شود: %1$s بازدید Googlebot در ۱۴ روز گذشته تأیید شد. %2$s بازدید دیگر فقط خودش را Googlebot معرفی کرده بود؛ ربات‌های دیگر زیاد این کار را می‌کنند."
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion."
+msgstr "بازدیدهایی که در ۱۴ روز گذشته خود را Googlebot معرفی کرده‌اند: %s. هنوز هیچ‌کدام به‌عنوان گوگل تأیید نشده، ولی این تعداد برای نتیجه‌گیری کم است."
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Visits that called themselves Googlebot in the last 14 days: %s. Not one could be confirmed as Google. A CDN or proxy in front of the site probably hides the address of the visitors, so the Googlebot report and the clean-up count nothing."
+msgstr "بازدیدهایی که در ۱۴ روز گذشته خود را Googlebot معرفی کرده‌اند: %s. هیچ‌کدام به‌عنوان گوگل تأیید نشد. احتمالاً CDN یا پروکسی جلوی سایت آدرس بازدیدکننده‌ها را پنهان می‌کند؛ برای همین گزارش Googlebot و پاک‌سازی چیزی نمی‌شمارند."
+
+#: includes/class-wpnl-crawl-log.php
+msgid "No visit of Googlebot has reached WordPress since this check began. Pages answered by a page cache or CDN are not seen here."
+msgstr "از زمان شروع این بررسی هیچ بازدیدی از Googlebot به وردپرس نرسیده است. صفحه‌هایی که از کش یا CDN داده می‌شوند اینجا دیده نمی‌شوند."
+
+#: includes/class-wpnl-cleanup.php
+msgid "Someone calling itself Googlebot read the sitemap, but it could not be confirmed as Google. Check “Is Google recognised?” in the Googlebot crawl report tab."
+msgstr "بازدیدکننده‌ای که خود را Googlebot معرفی کرده نقشه سایت را خوانده، ولی به‌عنوان گوگل تأیید نشد. کارت «گوگل شناخته می‌شود؟» را در تب گزارش خزش Googlebot ببینید."
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink cannot recognise Googlebot on this site"
+msgstr "WPNoinlink نمی‌تواند Googlebot را در این سایت بشناسد"
+
+#: includes/class-wpnl-health.php
+msgid "WPNoinlink has no problem recognising Googlebot"
+msgstr "WPNoinlink در شناختن Googlebot مشکلی ندارد"
+
+#: includes/class-wpnl-admin.php
+msgid "Saved. The check starts again from zero; look here again after a few days."
+msgstr "ذخیره شد. شمارش از صفر شروع می‌شود؛ چند روز دیگر دوباره اینجا را ببینید."
+
+#: includes/class-wpnl-admin.php
+msgid "Not saved. Enter at least one address of your CDN, such as 203.0.113.7 or 203.0.113.0/24, and nothing else."
+msgstr "ذخیره نشد. دست‌کم یک آدرس از CDN خود را وارد کنید (مثل 203.0.113.7 یا 203.0.113.0/24) و چیز دیگری ننویسید."
+
+#: includes/class-wpnl-admin.php
+msgid "Google"
+msgstr "گوگل"
+
+#: includes/class-wpnl-admin.php
+msgid "Calls itself Googlebot, not confirmed"
+msgstr "خود را Googlebot معرفی کرده، تأیید نشد"
+
+#: includes/class-wpnl-admin.php
+msgid "Someone else, for example you"
+msgstr "فرد دیگر، مثلاً خود شما"
+
+#: includes/class-wpnl-admin.php
+msgid "address of an earlier clean-up"
+msgstr "آدرس پاک‌سازی قبلی"
+
+#: includes/class-wpnl-admin.php
+msgid "sitemap paused or ended"
+msgstr "نقشه متوقف یا تمام شده"
+
+#: includes/class-wpnl-admin.php
+msgid "Who opened the sitemap?"
+msgstr "چه کسی نقشه سایت را باز کرده است؟"
+
+#: includes/class-wpnl-admin.php
+msgid "No request for the sitemap has reached WordPress yet."
+msgstr "هنوز هیچ درخواستی برای نقشه سایت به وردپرس نرسیده است."
+
+#: includes/class-wpnl-admin.php
+msgid "Visitor"
+msgstr "بازدیدکننده"
+
+#: includes/class-wpnl-admin.php
+msgid "Answer"
+msgstr "پاسخ"
+
+#: includes/class-wpnl-admin.php
+msgid "Ready after"
+msgstr "زمان آماده شدن"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%s s"
+msgstr "%s ثانیه"
+
+#: includes/class-wpnl-admin.php
+msgid "If Search Console says “Couldn’t fetch” and there is no row for that time, the request was stopped before WordPress: by the CDN, a firewall or the server."
+msgstr "اگر سرچ کنسول «Couldn’t fetch» نشان می‌دهد و برای آن زمان ردیفی اینجا نیست، درخواست پیش از رسیدن به وردپرس متوقف شده است: توسط CDN، فایروال یا سرور."
+
+#: includes/class-wpnl-admin.php
+msgid "Yes"
+msgstr "بله"
+
+#: includes/class-wpnl-admin.php
+msgid "No"
+msgstr "خیر"
+
+#: includes/class-wpnl-admin.php
+msgid "Not known yet"
+msgstr "هنوز معلوم نیست"
+
+#: includes/class-wpnl-admin.php
+msgid "Is Google recognised?"
+msgstr "گوگل شناخته می‌شود؟"
+
+#: includes/class-wpnl-admin.php
+msgid "To test it now: open a page of your site that is not cached with URL inspection in Search Console, choose “Test live URL”, and reload this page."
+msgstr "برای آزمایش همین حالا: در سرچ کنسول آدرس یکی از صفحه‌های سایت را که کش نشده در URL inspection وارد کنید، «Test live URL» را بزنید و بعد این صفحه را دوباره باز کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "The site is behind a CDN or proxy"
+msgstr "سایت پشت CDN یا پروکسی است"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Address the plugin sees for you now: %s"
+msgstr "آدرسی که افزونه الان برای شما می‌بیند: %s"
+
+#: includes/class-wpnl-admin.php
+msgid "A header of this request holds another address. Search the web for “what is my IP”: if your address is the one in the header, choose that header below. If it is the one above, nothing needs to be set."
+msgstr "یکی از هدرهای این درخواست آدرس دیگری دارد. در اینترنت «what is my IP» را جستجو کنید: اگر آدرس شما همان آدرس داخل هدر است، آن هدر را در پایین انتخاب کنید. اگر همان آدرس بالاست، لازم نیست چیزی تنظیم شود."
+
+#: includes/class-wpnl-admin.php
+msgid "This request has no header with an address, so either there is no CDN in front of the site, or it does not pass the address on. In that case ask the CDN’s support to send it."
+msgstr "این درخواست هیچ هدری با آدرس ندارد؛ یا سایت پشت CDN نیست، یا CDN آدرس بازدیدکننده را نمی‌فرستد. در حالت دوم از پشتیبانی CDN بخواهید آن را بفرستد."
+
+#: includes/class-wpnl-admin.php
+msgid "If this is your own address (search the web for “what is my IP”), nothing needs to be changed."
+msgstr "اگر این آدرس خود شماست (در اینترنت «what is my IP» را جستجو کنید)، لازم نیست چیزی عوض شود."
+
+#: includes/class-wpnl-admin.php
+msgid "Header with the visitor’s address"
+msgstr "هدری که آدرس بازدیدکننده را دارد"
+
+#: includes/class-wpnl-admin.php
+msgid "None (no CDN, or Cloudflare)"
+msgstr "هیچ‌کدام (بدون CDN یا با Cloudflare)"
+
+#: includes/class-wpnl-admin.php
+msgid "Addresses of the CDN, one per line"
+msgstr "آدرس‌های CDN، هر خط یک آدرس"
+
+#: includes/class-wpnl-admin.php
+msgid "The header is believed only when a visit comes from one of these addresses, because anyone can send such a header. A CDN has many addresses: get the complete list from its website or support."
+msgstr "هدر فقط وقتی پذیرفته می‌شود که بازدید از یکی از این آدرس‌ها آمده باشد، چون هر کسی می‌تواند چنین هدری بفرستد. هر CDN آدرس‌های زیادی دارد؛ لیست کامل را از سایت یا پشتیبانی آن بگیرید."
+
+#: includes/class-wpnl-admin.php
+msgid "Save"
+msgstr "ذخیره"
+
+#: includes/class-wpnl-admin.php
+msgid "Solve this"
+msgstr "رفع مشکل"

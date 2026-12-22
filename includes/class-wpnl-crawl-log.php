@@ -29,6 +29,16 @@ class WPNL_Crawl_Log {
 	 */
 	const GOOGLE_RANGES = array( '66.249.64.0/19', '192.178.4.0/22', '2001:4860:4801::/48' );
 
+	/** How many visits called themselves Googlebot, and how many of them could be confirmed. */
+	const SEEN_OPTION = 'wpnl_google_seen';
+	const SEEN_DAYS   = 14;
+
+	/** Unconfirmed visits counted per day, so that fake Googlebots cannot cause endless writes. */
+	const SEEN_MAX = 500;
+
+	/** From this many visits on, "none confirmed" is taken for a problem of the site. */
+	const SEEN_MIN = 5;
+
 	/** Most candidate rules kept. */
 	const SUGGEST_MAX = 200;
 
@@ -103,24 +113,145 @@ class WPNL_Crawl_Log {
 	}
 
 	/**
-	 * Client IP. The Cloudflare header is only trusted when the request really comes from
-	 * a Cloudflare address; anyone can send that header to a site that is not behind it.
+	 * Name of a request header, or '' when it is not one.
+	 *
+	 * @param mixed $name Name.
+	 * @return string
+	 */
+	public static function header_name( $name ) {
+		$name = is_scalar( $name ) ? trim( (string) $name ) : '';
+		return preg_match( '/^[A-Za-z][A-Za-z0-9-]{1,49}$/', $name ) ? $name : '';
+	}
+
+	/**
+	 * Addresses and CIDR ranges from a text field. Ranges wider than /8 (IPv4) or /16 (IPv6)
+	 * are refused: they would trust half the internet.
+	 *
+	 * @param mixed $text One per line, or separated by commas or spaces.
+	 * @return array{0:string[],1:string[]} Valid ones and the rest.
+	 */
+	public static function parse_ranges( $text ) {
+		$ok  = array();
+		$bad = array();
+		foreach ( preg_split( '/[\s,،]+/u', is_scalar( $text ) ? (string) $text : '', -1, PREG_SPLIT_NO_EMPTY ) as $range ) {
+			$parts = explode( '/', $range, 2 );
+			$v6    = (bool) filter_var( $parts[0], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 );
+			$valid = $v6 || filter_var( $parts[0], FILTER_VALIDATE_IP );
+			if ( $valid && isset( $parts[1] ) ) {
+				$valid = ctype_digit( $parts[1] ) && (int) $parts[1] >= ( $v6 ? 16 : 8 ) && (int) $parts[1] <= ( $v6 ? 128 : 32 );
+			}
+			if ( $valid ) {
+				$ok[] = $range;
+			} else {
+				$bad[] = $range;
+			}
+		}
+		return array( array_slice( array_values( array_unique( $ok ) ), 0, 300 ), $bad );
+	}
+
+	/**
+	 * Is an address in one of several ranges?
+	 *
+	 * @param string   $ip     IP.
+	 * @param string[] $ranges Ranges.
+	 * @return bool
+	 */
+	private static function in_ranges( $ip, array $ranges ) {
+		foreach ( $ranges as $range ) {
+			if ( self::ip_in_range( $ip, $range ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Visitor address in a header value. Every proxy adds the address it was called from at the
+	 * end, and a visitor can write anything before that: the last address that is not a known
+	 * proxy is the visitor.
+	 *
+	 * @param string   $value   Header value: one address or a comma-separated list.
+	 * @param string[] $proxies Known proxies.
+	 * @return string '' when the value is not a list of addresses.
+	 */
+	public static function forwarded_ip( $value, array $proxies ) {
+		$found = '';
+		foreach ( array_reverse( explode( ',', substr( (string) $value, -1000 ) ) ) as $part ) {
+			$part = trim( $part );
+			if ( preg_match( '/^(\d+\.\d+\.\d+\.\d+):\d+$/', $part, $m ) || preg_match( '/^\[([0-9a-f:.]+)\](?::\d+)?$/i', $part, $m ) ) {
+				$part = $m[1]; // With a port.
+			}
+			if ( ! filter_var( $part, FILTER_VALIDATE_IP ) ) {
+				return '';
+			}
+			$found = $part;
+			if ( ! self::in_ranges( $part, $proxies ) ) {
+				break;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * Address the connection to the web server came from.
+	 *
+	 * @return string '' when unknown.
+	 */
+	public static function remote_ip() {
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
+	}
+
+	/**
+	 * Headers of this request that hold an address: name => visitor address in it.
+	 *
+	 * @return string[]
+	 */
+	public static function address_headers() {
+		$proxies = self::parse_ranges( WPNL_Settings::value( 'ip_proxies' ) )[0];
+		$remote  = self::remote_ip();
+		if ( '' !== $remote ) {
+			$proxies[] = $remote;
+		}
+		$out = array();
+		foreach ( array_keys( $_SERVER ) as $key ) {
+			if ( ! preg_match( '/^HTTP_(?!.*(HOST|SERVER)$)/', (string) $key ) || ! isset( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) { // Not the address of the site itself.
+				continue;
+			}
+			$name = self::header_name( str_replace( '_', '-', ucwords( strtolower( substr( $key, 5 ) ), '_' ) ) );
+			$ip   = self::forwarded_ip( sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ), $proxies );
+			if ( '' !== $name && '' !== $ip ) {
+				$out[ $name ] = $ip;
+			}
+			if ( count( $out ) >= 10 ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Client IP. A header is only trusted when the request really comes from Cloudflare or from
+	 * the CDN addresses in the settings; anyone can send such a header to a site without a CDN.
 	 *
 	 * @return string
 	 */
 	public static function client_ip() {
-		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$remote = filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
+		$remote = self::remote_ip();
 		$ip     = $remote;
 		if ( '' !== $remote && isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
 			$cf = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
 			if ( filter_var( $cf, FILTER_VALIDATE_IP ) ) {
-				foreach ( self::cloudflare_ranges() as $range ) {
-					if ( self::ip_in_range( $remote, $range ) ) {
-						$ip = $cf;
-						break;
-					}
-				}
+				$ip = self::in_ranges( $remote, self::cloudflare_ranges() ) ? $cf : $ip;
+			}
+		}
+		$header = (string) WPNL_Settings::value( 'ip_header' );
+		$key    = 'HTTP_' . strtoupper( str_replace( '-', '_', $header ) );
+		if ( '' !== $remote && '' !== $header && isset( $_SERVER[ $key ] ) ) {
+			$proxies = self::parse_ranges( WPNL_Settings::value( 'ip_proxies' ) )[0];
+			if ( self::in_ranges( $remote, $proxies ) ) {
+				$found = self::forwarded_ip( sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ), $proxies );
+				$ip    = '' !== $found ? $found : $ip;
 			}
 		}
 		$ip = (string) apply_filters( 'wpnl_client_ip', $ip );
@@ -137,29 +268,52 @@ class WPNL_Crawl_Log {
 		if ( '' === $ip ) {
 			return false;
 		}
-		foreach ( self::GOOGLE_RANGES as $range ) {
-			if ( self::ip_in_range( $ip, $range ) ) {
-				return true;
-			}
+		if ( self::in_ranges( $ip, self::GOOGLE_RANGES ) ) {
+			return true;
 		}
 		$cached = get_transient( 'wpnl_gbv_' . md5( $ip ) );
 		return false === $cached ? null : '1' === $cached;
 	}
 
 	/**
-	 * Run something if the current request is from verified Googlebot. A DNS lookup can take many
-	 * seconds, so when one is needed it is made after the visitor has got the whole answer.
+	 * Run something if the current request is from verified Googlebot.
 	 *
 	 * @param callable $callback Callback.
 	 */
 	public static function when_google( $callback ) {
-		$known = self::is_google_ua() ? self::known( self::client_ip() ) : false;
-		if ( $known ) {
-			$callback();
-		} elseif ( null === $known ) {
+		self::check_google(
+			static function ( $ok ) use ( $callback ) {
+				if ( $ok ) {
+					$callback();
+				}
+			}
+		);
+	}
+
+	/**
+	 * Find out whether a request that calls itself Googlebot is Googlebot. A DNS lookup can take many
+	 * seconds, so when one is needed it is made after the visitor has got the whole answer.
+	 *
+	 * @param callable $callback Gets true or false; not called for other visitors.
+	 * @param bool     $count    Count this visit for recognition().
+	 */
+	public static function check_google( $callback, $count = true ) {
+		if ( ! self::is_google_ua() ) {
+			return;
+		}
+		$known  = self::known( self::client_ip() );
+		$answer = static function ( $ok ) use ( $callback, $count ) {
+			if ( $count ) {
+				self::count_seen( $ok );
+			}
+			$callback( $ok );
+		};
+		if ( null !== $known ) {
+			$answer( $known );
+		} else {
 			add_action(
 				'shutdown',
-				static function () use ( $callback ) {
+				static function () use ( $answer ) {
 					if ( function_exists( 'fastcgi_finish_request' ) ) {
 						fastcgi_finish_request();
 					} elseif ( function_exists( 'litespeed_finish_request' ) ) {
@@ -167,13 +321,100 @@ class WPNL_Crawl_Log {
 					} else {
 						flush();
 					}
-					if ( self::is_verified_google() ) {
-						$callback();
-					}
+					$answer( self::is_verified_google() );
 				},
 				PHP_INT_MAX
 			);
 		}
+	}
+
+	/**
+	 * Count a visit that calls itself Googlebot.
+	 *
+	 * @param bool $ok Confirmed.
+	 */
+	private static function count_seen( $ok ) {
+		$seen = get_option( self::SEEN_OPTION );
+		$seen = ( is_array( $seen ) ? $seen : array() ) + array( 'days' => array(), 'proxies' => array() );
+		$day  = gmdate( 'Y-m-d' );
+		$row  = $seen['days'][ $day ] ?? array( 0, 0 );
+		if ( ! $ok && $row[1] >= self::SEEN_MAX ) {
+			return;
+		}
+		++$row[ $ok ? 0 : 1 ];
+		$seen['days'][ $day ] = $row;
+		$min                  = gmdate( 'Y-m-d', time() - self::SEEN_DAYS * DAY_IN_SECONDS );
+		foreach ( array_keys( $seen['days'] ) as $d ) {
+			if ( $d <= $min ) {
+				unset( $seen['days'][ $d ] );
+			}
+		}
+		if ( ! $ok ) {
+			// A Google address in a header means that a CDN or proxy handed the visit over. Only that
+			// machine's address is kept, never the address of a visitor.
+			foreach ( self::address_headers() as $name => $ip ) {
+				if ( self::in_ranges( $ip, self::GOOGLE_RANGES ) ) {
+					$seen['header'] = $name;
+					unset( $seen['proxies'][ self::remote_ip() ] );
+					$seen['proxies'][ self::remote_ip() ] = time();
+					$seen['proxies']                      = array_slice( $seen['proxies'], -20, null, true );
+					break;
+				}
+			}
+		}
+		update_option( self::SEEN_OPTION, $seen, false );
+	}
+
+	/**
+	 * Does the plugin recognise Google on this site? (Last 14 days.)
+	 *
+	 * @return array state (none | few | hidden | ok), ok, no, header (that held Google's address), proxies.
+	 */
+	public static function recognition() {
+		$seen = get_option( self::SEEN_OPTION );
+		$seen = ( is_array( $seen ) ? $seen : array() ) + array( 'days' => array(), 'proxies' => array(), 'header' => '' );
+		$ok   = 0;
+		$no   = 0;
+		$min  = gmdate( 'Y-m-d', time() - self::SEEN_DAYS * DAY_IN_SECONDS );
+		foreach ( $seen['days'] as $d => $row ) {
+			if ( $d > $min ) {
+				$ok += (int) $row[0];
+				$no += (int) $row[1];
+			}
+		}
+		$state = 'ok';
+		if ( ! $ok ) {
+			$state = $no >= self::SEEN_MIN ? 'hidden' : ( $no ? 'few' : 'none' );
+		}
+		return array(
+			'state'   => $state,
+			'ok'      => $ok,
+			'no'      => $no,
+			'header'  => (string) $seen['header'],
+			'proxies' => array_keys( $seen['proxies'] ),
+		);
+	}
+
+	/**
+	 * What recognition() means, in words.
+	 *
+	 * @param array $r Result of recognition().
+	 * @return string
+	 */
+	public static function recognition_text( array $r ) {
+		$no = number_format_i18n( $r['no'] );
+		switch ( $r['state'] ) {
+			case 'ok':
+				/* translators: 1: confirmed visits, 2: visits that could not be confirmed */
+				return sprintf( __( 'Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that.', 'wpnoinlink' ), number_format_i18n( $r['ok'] ), $no );
+			case 'few':
+				/* translators: %s: number of visits */
+				return sprintf( __( 'Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion.', 'wpnoinlink' ), $no );
+			case 'hidden':
+				/* translators: %s: number of visits */
+				return sprintf( __( 'Visits that called themselves Googlebot in the last 14 days: %s. Not one could be confirmed as Google. A CDN or proxy in front of the site probably hides the address of the visitors, so the Googlebot report and the clean-up count nothing.', 'wpnoinlink' ), $no );
+		}
+		return __( 'No visit of Googlebot has reached WordPress since this check began. Pages answered by a page cache or CDN are not seen here.', 'wpnoinlink' );
 	}
 
 	/**
