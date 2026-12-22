@@ -96,6 +96,8 @@ function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $ech
 function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); }
 function esc_url_raw( $u ) { return preg_replace( '|[^a-z0-9-~+_.?#=!&;,/:%@$\|*\'()\[\]\x80-\xff]|i', '', (string) $u ); }
 function wp_check_invalid_utf8( $s, $strip = false ) { return mb_check_encoding( (string) $s, 'UTF-8' ) ? (string) $s : ( $strip ? mb_convert_encoding( (string) $s, 'UTF-8', 'UTF-8' ) : '' ); }
+function esc_xml( $s ) { return htmlspecialchars( (string) $s, ENT_XML1 | ENT_QUOTES, 'UTF-8' ); }
+function wp_generate_password( $n = 12, $a = true, $b = false ) { return bin2hex( random_bytes( $n ) ); }
 function map_deep( $v, $cb ) { if ( is_array( $v ) ) { foreach ( $v as $k => $x ) { $v[ $k ] = map_deep( $x, $cb ); } return $v; } return call_user_func( $cb, $v ); }
 function get_sitemap_url( $name ) { return 'index' === $name ? home_url( '/wp-sitemap.xml' ) : false; }
 if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $cb, $p = 10, $n = 1 ) { $GLOBALS['actions'][ $t ][] = $cb; return true; } }
@@ -110,6 +112,9 @@ require WPNL_DIR . 'includes/class-wpnl-analyzer.php';
 require WPNL_DIR . 'includes/class-wpnl-stats.php';
 require WPNL_DIR . 'includes/class-wpnl-detector.php';
 require WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
+require WPNL_DIR . 'includes/class-wpnl-cleanup.php';
+require WPNL_DIR . 'includes/class-wpnl-import.php';
+require WPNL_DIR . 'includes/class-wpnl-access-log.php';
 require WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require WPNL_DIR . 'includes/class-wpnl-cache.php';
 require WPNL_DIR . 'includes/class-wpnl-guard.php';

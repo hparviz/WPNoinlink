@@ -283,6 +283,84 @@ class WPNL_CLI {
 	}
 
 	/**
+	 * Analyze a web-server access log: what Googlebot crawled, page-cache hits included.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <file>
+	 * : Log file: plain, .gz or .tar.gz.
+	 *
+	 * [--format=<format>]
+	 * : Format of the rule suggestions: table, csv or json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wpnl access-log ~/logs/example.com-Dec-2026.gz
+	 *
+	 * @subcommand access-log
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function access_log( $args, $assoc_args ) {
+		$r = is_readable( $args[0] ) ? WPNL_Access_Log::analyze( $args[0], PHP_INT_MAX ) : null;
+		if ( ! $r ) {
+			WP_CLI::error( 'The file could not be read.' );
+		}
+		WP_CLI::line( sprintf( '%d lines, %d Googlebot requests, %d not confirmed as Google, %d images, scripts and styles.', $r['lines'], $r['parsed'], $r['unverified'], $r['assets'] ) );
+		WP_CLI::line( sprintf( '%d pages crawled, %d of them hidden URLs (%.1f%%).', $r['pages'], $r['hidden'], $r['pages'] ? 100 * $r['hidden'] / $r['pages'] : 0 ) );
+		if ( $r['ticked'] ) {
+			WP_CLI::line( sprintf( '%d old URLs ticked off in the clean-up.', $r['ticked'] ) );
+		}
+		if ( $r['suggest']['items'] ) {
+			WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $r['suggest']['items'], array( 'rule', 'count', 'sample' ) );
+		}
+	}
+
+	/**
+	 * Clean up old URLs in Google: show the progress, or add a Search Console export.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<file>]
+	 * : Export of a Search Console report: .xlsx, .csv or .zip.
+	 *
+	 * [--delete]
+	 * : Delete the clean-up and its sitemap.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function cleanup( $args, $assoc_args ) {
+		if ( ! empty( $assoc_args['delete'] ) ) {
+			WPNL_Cleanup::clear();
+			WP_CLI::success( 'Clean-up deleted.' );
+			return;
+		}
+		if ( ! empty( $args[0] ) ) {
+			$text = is_readable( $args[0] ) ? WPNL_Import::text( $args[0] ) : null;
+			$urls = null === $text ? array() : array_filter( WPNL_Analyzer::extract_urls( $text ), array( 'WPNL_Rules', 'is_internal' ) );
+			if ( ! $urls ) {
+				WP_CLI::error( 'No URLs of this site were found in the file.' );
+			}
+			WPNL_Cleanup::add( $urls );
+		}
+		$c = WPNL_Cleanup::get();
+		if ( ! $c ) {
+			WP_CLI::line( 'No clean-up. Start one with: wp wpnl cleanup export.xlsx' );
+			return;
+		}
+		if ( WPNL_Cleanup::blocker() ) {
+			WP_CLI::warning( 'The sitemap is paused: ' . WPNL_Cleanup::blocker() );
+		}
+		WP_CLI::line( sprintf( 'Googlebot visited %d of %d old URLs again; %d without a rule, %d action URLs left out.', count( array_intersect_key( WPNL_Cleanup::seen(), $c['urls'] ) ), count( $c['urls'] ), count( $c['skipped'] ), count( $c['actions'] ) ) );
+		WP_CLI::line( 'Sitemap: ' . WPNL_Cleanup::sitemap_url( $c ) . ' (until ' . gmdate( 'Y-m-d', $c['until'] ) . ')' );
+	}
+
+	/**
 	 * Purge the page cache of the supported cache plugins.
 	 *
 	 * @param array $args       Positional arguments.

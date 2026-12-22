@@ -19,6 +19,9 @@ class WPNL_Crawl_Log {
 	/** Days of Googlebot requests that rule suggestions are based on. */
 	const SUGGEST_DAYS = 30;
 
+	/** User agents of Google's crawlers. */
+	const GOOGLE_UA = '~Googlebot|Google-InspectionTool~i';
+
 	/** Most candidate rules kept. */
 	const SUGGEST_MAX = 200;
 
@@ -29,7 +32,7 @@ class WPNL_Crawl_Log {
 	 */
 	public static function is_google_ua() {
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-		return (bool) preg_match( '~Googlebot|Google-InspectionTool~i', $ua );
+		return (bool) preg_match( self::GOOGLE_UA, $ua );
 	}
 
 	/**
@@ -142,6 +145,27 @@ class WPNL_Crawl_Log {
 		}
 		set_transient( $budget_key, $budget + 1, 2 * HOUR_IN_SECONDS );
 
+		$ok = self::dns_check( $ip );
+		set_transient( $key, $ok ? '1' : '0', DAY_IN_SECONDS );
+		return $ok;
+	}
+
+	/**
+	 * Is the current request from verified Googlebot?
+	 *
+	 * @return bool
+	 */
+	public static function is_verified_google() {
+		return self::is_google_ua() && self::is_verified( self::client_ip() );
+	}
+
+	/**
+	 * Reverse and forward DNS check of an address, without cache or budget.
+	 *
+	 * @param string $ip IP.
+	 * @return bool
+	 */
+	public static function dns_check( $ip ) {
 		$ok   = false;
 		$host = gethostbyaddr( $ip );
 		if ( $host && $host !== $ip && preg_match( '~\.(googlebot|google)\.com$~i', $host ) ) {
@@ -157,7 +181,6 @@ class WPNL_Crawl_Log {
 				$ok = in_array( $ip, (array) gethostbynamel( $host ), true );
 			}
 		}
-		set_transient( $key, $ok ? '1' : '0', DAY_IN_SECONDS );
 		return $ok;
 	}
 
@@ -168,8 +191,11 @@ class WPNL_Crawl_Log {
 	 * @param string|null $rule Matching rule or null.
 	 */
 	public static function maybe_log( $url, $rule ) {
-		if ( ! self::is_google_ua() || ! self::is_verified( self::client_ip() ) ) {
+		if ( ! self::is_verified_google() ) {
 			return;
+		}
+		if ( null !== $rule ) {
+			WPNL_Cleanup::mark( array( $url => time() ) );
 		}
 
 		$log = get_option( self::OPTION, array() );

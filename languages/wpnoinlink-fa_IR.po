@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.11.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.12.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -599,8 +599,8 @@ msgid "1) Build rules from a Search Console export"
 msgstr "۱) ساخت قانون از خروجی سرچ کنسول"
 
 #: includes/class-wpnl-admin.php:1015
-msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → CSV. Upload the file here or paste the URLs."
-msgstr "در سرچ کنسول: Pages ← روی یکی از دلایل (مثلاً Excluded by noindex tag یا Crawled - currently not indexed) کلیک کنید ← Export ← CSV. فایل را اینجا آپلود کنید یا آدرس‌ها را بچسبانید."
+msgid "In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → Excel or CSV. Upload the file here or paste the URLs."
+msgstr "در سرچ کنسول: Pages ← روی یکی از دلایل (مثلاً Excluded by noindex tag یا Crawled - currently not indexed) کلیک کنید ← Export ← Excel یا CSV. فایل را اینجا آپلود کنید یا آدرس‌ها را بچسبانید."
 
 #: includes/class-wpnl-admin.php:1022
 msgid "Analyze URLs"
@@ -724,8 +724,8 @@ msgid "≈ %s fewer wasted Googlebot requests per week"
 msgstr "≈ %s درخواست هدررفته کمتر Googlebot در هفته"
 
 #: includes/class-wpnl-admin.php:1153
-msgid "Googlebot keeps re-crawling URLs it already knows for a while; the red share should fall over weeks, not days."
-msgstr "Googlebot تا مدتی آدرس‌هایی را که از قبل می‌شناسد دوباره می‌خزد؛ سهم قرمز در طول چند هفته کم می‌شود، نه چند روز."
+msgid "Googlebot keeps re-crawling URLs it already knows for a while; the purple share should fall over weeks, not days."
+msgstr "Googlebot تا مدتی آدرس‌هایی را که از قبل می‌شناسد دوباره می‌خزد؛ سهم بنفش در طول چند هفته کم می‌شود، نه چند روز."
 
 #: includes/class-wpnl-admin.php:1185 includes/class-wpnl-report.php:115
 msgid "Crawl logging is disabled in the settings."
@@ -1526,3 +1526,211 @@ msgstr "پنهان کردن همه پارامترهای دیگر روشن شد"
 #: includes/class-wpnl-history.php
 msgid "Hiding of all other parameters switched off"
 msgstr "پنهان کردن همه پارامترهای دیگر خاموش شد"
+
+#: includes/class-wpnl-admin.php
+msgid "The list was read. Submit the sitemap address below in Search Console."
+msgstr "لیست خوانده شد. آدرس نقشه سایت پایین را در Search Console ثبت کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "The clean-up and its sitemap were deleted."
+msgstr "پاک‌سازی و نقشه سایت آن حذف شد."
+
+#: includes/class-wpnl-admin.php
+msgid "No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file."
+msgstr "هیچ آدرسی از این سایت در فایل پیدا نشد. از خروجی یکی از گزارش‌های Search Console استفاده کنید: اکسل، CSV یا فایل zip."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The file is larger than this server accepts (%s)."
+msgstr "فایل از حداکثر حجم مجاز این سرور (⁦%s⁩) بزرگ‌تر است."
+
+#: includes/class-wpnl-admin.php
+msgid "Clean up old URLs in Google"
+msgstr "پاک‌سازی آدرس‌های قدیمی در گوگل"
+
+#: includes/class-wpnl-admin.php
+msgid "Google keeps URLs it already knows until it crawls them again and sees their noindex, which can take months. Upload the export of a Search Console reason (for example Crawled - currently not indexed): the URLs that your rules hide go into a temporary sitemap, and the plugin counts which ones Googlebot has visited again."
+msgstr "گوگل آدرس‌هایی را که از قبل می‌شناسد نگه می‌دارد تا دوباره آن‌ها را بخزد و noindex را ببیند؛ این کار ممکن است چند ماه طول بکشد. خروجی یکی از دلیل‌های Search Console (مثلاً Crawled - currently not indexed) را آپلود کنید: آدرس‌هایی که قوانین شما پنهان می‌کنند در یک نقشه سایت موقت قرار می‌گیرند و افزونه می‌شمارد Googlebot کدام‌ها را دوباره دیده است."
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: link conversion is off, so these URLs get no noindex."
+msgstr "نقشه سایت متوقف است: تبدیل لینک خاموش است و این آدرس‌ها noindex نمی‌گیرند."
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: in dry run these URLs get no noindex."
+msgstr "نقشه سایت متوقف است: در حالت آزمایشی این آدرس‌ها noindex نمی‌گیرند."
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap is paused: “noindex on matching URLs” is off in the settings."
+msgstr "نقشه سایت متوقف است: گزینه «noindex روی آدرس‌های منطبق» در تنظیمات خاموش است."
+
+#: includes/class-wpnl-admin.php
+msgid "Visits are not counted: “Log verified Googlebot crawls” is off in the settings."
+msgstr "بازدیدها شمرده نمی‌شوند: گزینه «ثبت گزارش خزش Googlebot تأییدشده» در تنظیمات خاموش است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Googlebot has visited %1$s of %2$s old URLs again."
+msgstr "‏Googlebot تا الان %1$s آدرس از %2$s آدرس قدیمی را دوباره دیده است."
+
+#: includes/class-wpnl-admin.php
+msgid "No URL of the list is hidden by your rules, so there is nothing to clean up."
+msgstr "قوانین شما هیچ آدرسی از این لیست را پنهان نمی‌کنند؛ چیزی برای پاک‌سازی نیست."
+
+#: includes/class-wpnl-admin.php
+msgid "Finished"
+msgstr "تمام شد"
+
+#: includes/class-wpnl-admin.php
+msgid "The sitemap has ended. Remove it from Search Console and delete the clean-up here."
+msgstr "کار نقشه سایت تمام شده است. آن را از Search Console حذف کنید و پاک‌سازی را هم از همین‌جا حذف کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Ended"
+msgstr "پایان مهلت"
+
+#: includes/class-wpnl-admin.php
+msgid "The 90 days are over and the sitemap has ended. Upload a new export to go on with the rest."
+msgstr "مهلت ۹۰ روزه تمام شد و نقشه سایت دیگر فعال نیست. برای ادامه با بقیه آدرس‌ها، خروجی تازه‌ای آپلود کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Submit this address once in Search Console → Sitemaps:"
+msgstr "این آدرس را یک بار در Search Console ← Sitemaps ثبت کنید:"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Google last read the sitemap on %s."
+msgstr "گوگل آخرین بار در ⁦%s⁩ نقشه سایت را خوانده است."
+
+#: includes/class-wpnl-admin.php
+msgid "Google has not read the sitemap yet."
+msgstr "گوگل هنوز نقشه سایت را نخوانده است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "It ends by itself on %s, or when all URLs were visited."
+msgstr "در تاریخ ⁦%s⁩ یا وقتی همه آدرس‌ها دیده شوند، خودش تمام می‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "A sitemap is a hint, Google decides when to crawl. In Search Console the number under “Excluded by noindex” rises first: that is the goal. Visits answered by a page cache are not counted here; a server log (below) adds them."
+msgstr "نقشه سایت فقط یک راهنماست و گوگل خودش زمان خزش را تعیین می‌کند. در Search Console اول عدد «Excluded by noindex» بالا می‌رود؛ هدف همین است. بازدیدهایی که کش صفحه پاسخ می‌دهد اینجا شمرده نمی‌شوند؛ لاگ سرور (پایین‌تر) آن‌ها را اضافه می‌کند."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Left out: %s add-to-cart and other action URLs, which Google should not open."
+msgstr "کنار گذاشته شد: %s آدرس افزودن به سبد و عملیات مشابه که گوگل نباید بازشان کند."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s URLs did not fit: one clean-up holds %2$s."
+msgstr "%1$s آدرس جا نشد: هر پاک‌سازی تا %2$s آدرس می‌پذیرد."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Not in the sitemap, because no rule hides them: %s"
+msgstr "در نقشه سایت نیستند، چون هیچ قانونی پنهانشان نمی‌کند: %s"
+
+#: includes/class-wpnl-admin.php
+msgid "Products, categories and posts in this list are real pages: they need better content and internal links, not noindex."
+msgstr "محصول‌ها، دسته‌ها و نوشته‌های این لیست صفحه واقعی‌اند: به محتوای بهتر و لینک داخلی نیاز دارند، نه noindex."
+
+#: includes/class-wpnl-admin.php
+msgid "Add another export"
+msgstr "افزودن یک خروجی دیگر"
+
+#: includes/class-wpnl-admin.php
+msgid "Start the clean-up"
+msgstr "شروع پاک‌سازی"
+
+#: includes/class-wpnl-admin.php
+msgid "Delete the clean-up"
+msgstr "حذف پاک‌سازی"
+
+#: includes/class-wpnl-admin.php
+msgid "Server access log (optional)"
+msgstr "لاگ دسترسی سرور (اختیاری)"
+
+#: includes/class-wpnl-admin.php
+msgid "Useful on sites with a page cache or CDN: pages served from the cache never reach WordPress and are missing from the Googlebot report, but the web server logs them. The file is read once and not kept."
+msgstr "برای سایت‌هایی که کش صفحه دارند مفید است: صفحه‌ای که از کش داده می‌شود به وردپرس نمی‌رسد و در گزارش Googlebot نیست، ولی وب‌سرور آن را ثبت می‌کند. فایل یک بار خوانده می‌شود و ذخیره نمی‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "The file could not be read."
+msgstr "فایل خوانده نشد."
+
+#: includes/class-wpnl-admin.php
+msgid "The file mentions Googlebot, but not in the combined log format of Apache, LiteSpeed and nginx, or for another site."
+msgstr "در فایل نام Googlebot هست، ولی قالب آن combined log (آپاچی، لایت‌اسپید و nginx) نیست یا مربوط به سایت دیگری است."
+
+#: includes/class-wpnl-admin.php
+msgid "No Googlebot requests in this file."
+msgstr "در این فایل درخواستی از Googlebot نیست."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Googlebot requested %1$s pages; %2$s of them (%3$s%%) are URLs that your rules hide."
+msgstr "‏Googlebot %1$s صفحه درخواست کرده است؛ %2$s مورد (%3$s%%) آدرس‌هایی هستند که قوانین شما پنهان می‌کنند."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Period: %1$s to %2$s"
+msgstr "بازه: ⁦%1$s⁩ تا ⁦%2$s⁩"
+
+#: includes/class-wpnl-admin.php
+msgid "Answers by status code:"
+msgstr "پاسخ‌ها بر اساس کد وضعیت:"
+
+#: includes/class-wpnl-admin.php
+msgid "Most crawled rules:"
+msgstr "پرخزش‌ترین قوانین:"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Images, scripts and styles, not counted: %s"
+msgstr "تصویر، اسکریپت و استایل که شمرده نشده‌اند: %s"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Old URLs newly ticked off in the clean-up: %s"
+msgstr "آدرس‌های قدیمی که تازه در پاک‌سازی تیک خوردند: %s"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Not counted, because the address could not be confirmed as Google: %s. If this is most of them, the log has the addresses of a CDN such as Cloudflare instead of the visitors."
+msgstr "شمرده نشد، چون تأیید نشد IP متعلق به گوگل باشد: %s. اگر بیشتر درخواست‌ها این‌طورند، لاگ به‌جای IP بازدیدکننده، IP یک CDN مثل Cloudflare را ثبت کرده است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The time limit was reached after %s lines; the numbers cover only the first part of the file. For the whole file use WP-CLI: wp wpnl access-log file"
+msgstr "بعد از %s خط، مهلت زمانی تمام شد؛ عددها فقط بخش اول فایل را نشان می‌دهند. برای کل فایل از WP-CLI استفاده کنید: wp wpnl access-log file"
+
+#: includes/class-wpnl-admin.php
+msgid "Show the rules suggested by this log"
+msgstr "نمایش قوانین پیشنهادی این لاگ"
+
+#: includes/class-wpnl-admin.php
+msgid "Upload a log file"
+msgstr "آپلود فایل لاگ"
+
+#: includes/class-wpnl-admin.php
+msgid "cPanel: Metrics → Raw Access → click the domain name."
+msgstr "سی‌پنل: Metrics ← Raw Access ← روی نام دامنه کلیک کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "DirectAdmin: Site Summary / Statistics / Logs, or the monthly .tar.gz file in the folder domains/your-domain/logs of the File Manager."
+msgstr "دایرکت‌ادمین: بخش Site Summary / Statistics / Logs، یا فایل ماهانه ⁦.tar.gz⁩ در پوشه domains/your-domain/logs در File Manager."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Plain, .gz or .tar.gz, up to %s on this server."
+msgstr "فایل ساده، ⁦.gz⁩ یا ⁦.tar.gz⁩، روی این سرور تا ⁦%s⁩."
+
+#: includes/class-wpnl-admin.php
+msgid "Analyze the log"
+msgstr "تحلیل لاگ"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "robots.txt blocks %d of these URLs, so Google cannot see its noindex."
+msgid_plural "robots.txt blocks %d of these URLs, so Google cannot see their noindex."
+msgstr[0] "‏robots.txt مانع %d آدرس از این‌هاست و گوگل noindex آن‌ها را نمی‌بیند."
