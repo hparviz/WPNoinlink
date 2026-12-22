@@ -215,7 +215,7 @@ class WPNL_Crawl_Log {
 		}
 		$out = array();
 		foreach ( array_keys( $_SERVER ) as $key ) {
-			if ( ! preg_match( '/^HTTP_(?!.*(HOST|SERVER)$)/', (string) $key ) || ! is_string( $_SERVER[ $key ] ) ) { // Not the address of the site itself.
+			if ( ! preg_match( '/^HTTP_(?!.*(HOST|SERVER)$)/', (string) $key ) || ! isset( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) { // Not the address of the site itself.
 				continue;
 			}
 			$name = self::header_name( str_replace( '_', '-', ucwords( strtolower( substr( $key, 5 ) ), '_' ) ) );
