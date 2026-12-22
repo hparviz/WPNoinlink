@@ -77,7 +77,7 @@ class WPNL_Cache {
 	 * @return string[]
 	 */
 	public static function html_keys() {
-		return array( 'enabled', 'dry_run', 'presets', 'custom_rules', 'exclude_rules', 'classes', 'output_tag', 'encode', 'external', 'skip_logged_in', 'noindex_header', 'remove_shortlink', 'remove_rest_link', 'remove_oembed', 'remove_rsd', 'remove_feed_links' );
+		return array( 'enabled', 'dry_run', 'presets', 'custom_rules', 'exclude_rules', 'other_params', 'allowed_params', 'classes', 'output_tag', 'encode', 'external', 'skip_logged_in', 'noindex_header', 'remove_shortlink', 'remove_rest_link', 'remove_oembed', 'remove_rsd', 'remove_feed_links', 'remove_rel_hidden' );
 	}
 
 	/**

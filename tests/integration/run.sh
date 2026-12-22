@@ -83,14 +83,27 @@ grep -q '/cart/' <<<"$SM"; [ $? -ne 0 ]; check "sitemap drops cart page" $? ""
 curl -sfL "$URL/wp-sitemap.xml" | grep -q 'wp-sitemap-posts-page-1.xml'; check "sitemap index" $? ""
 
 # Checks inside WordPress.
-for GROUP in admin bgscan; do
-	JSON="$(curl -sf -m 170 "$URL/wp-admin/admin-post.php?wpnl_it=$GROUP")"
-	if [ -z "$JSON" ]; then check "$GROUP checks answered" 1 ""; continue; fi
+group() { # group name
+	JSON="$(curl -sf -m 170 "$URL/wp-admin/admin-post.php?wpnl_it=$1")"
+	if [ -z "$JSON" ]; then check "$1 checks answered" 1 ""; return; fi
 	R="$(echo "$JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let f=0;for(const [n,ok,d] of JSON.parse(s)){console.log((ok?"ok   ":"FAIL ")+n+(ok||!d?"":" ("+d+")"));if(!ok)f=1}process.exit(f)})')"
 	RC=$?
 	echo "$R"
 	[ $RC -eq 0 ] || FAIL=1
-done
+}
+robots() { curl -sfIL "$URL$1" | grep -qi '^x-robots-tag: noindex'; }
+
+# "Hide all other parameters too": any parameter that is not allowed gets noindex, over HTTP.
+robots "/sample-page/?brandx=1"; [ $? -ne 0 ]; check "other parameters: off, unknown parameter untouched" $? ""
+group params_on
+robots "/sample-page/?brandx=1"; check "other parameters: unknown parameter noindex" $? ""
+robots "/sample-page/?lang=en"; [ $? -ne 0 ]; check "other parameters: allowed parameter untouched" $? ""
+robots "/sample-page/?lang=en&brandx=1"; check "other parameters: mixed parameters noindex" $? ""
+robots "/sample-page/"; [ $? -ne 0 ]; check "other parameters: normal page untouched" $? ""
+group params_off
+
+group admin
+group bgscan
 
 [ $FAIL -eq 0 ] || { echo "--- Playground log (tail) ---"; tail -40 "$LOG"; }
 [ $FAIL -eq 0 ] && echo "All integration checks passed." || echo "Integration checks failed."

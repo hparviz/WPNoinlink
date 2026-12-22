@@ -18,6 +18,9 @@ defined( 'ABSPATH' ) || exit;
 
 class WPNL_Rules {
 
+	/** Name of the "hide all other parameters" rule in reports and in the URL tester. */
+	const OTHER_PARAMS = '?*';
+
 	/** @var array|null List of [raw, compiled] include rules. */
 	private $include = null;
 
@@ -85,12 +88,41 @@ class WPNL_Rules {
 				$this->include[] = array( $raw, $c );
 			}
 		}
+		// Last, so that a more specific rule is the one shown in reports.
+		if ( WPNL_Settings::value( 'other_params' ) ) {
+			$this->include[] = array( self::OTHER_PARAMS, array( 'other', array_map( array( __CLASS__, 'wildcard' ), self::allowed_params() ) ) );
+		}
 		foreach ( $this->raw_exclude_rules() as $raw ) {
 			$c = self::compile_rule( $raw );
 			if ( $c ) {
 				$this->exclude[] = array( $raw, $c );
 			}
 		}
+	}
+
+	/**
+	 * Parameters that "hide all other parameters" leaves alone: the ones that open real WordPress
+	 * pages (always), and the list from the settings.
+	 *
+	 * @return string[] Names, * allowed.
+	 */
+	public static function allowed_params() {
+		$names = array( 'p', 'page_id', 'attachment_id', 'post_type', 'name', 'pagename', 'cat', 'category_name', 'tag', 'taxonomy', 'term', 'author', 'author_name', 'year', 'monthnum', 'day', 'm', 'w', 'paged', 'page' );
+		// Plain permalinks: products, categories and other content types open through their own parameter.
+		if ( ! get_option( 'permalink_structure' ) ) {
+			foreach ( array_merge( get_post_types( array( 'public' => true ), 'objects' ), get_taxonomies( array( 'public' => true ), 'objects' ) ) as $type ) {
+				if ( ! empty( $type->query_var ) && is_string( $type->query_var ) ) {
+					$names[] = $type->query_var;
+				}
+			}
+		}
+		$names = array_merge( $names, WPNL_Settings::param_names( WPNL_Settings::value( 'allowed_params' ) ) );
+		/**
+		 * Parameters that "hide all other parameters" leaves alone.
+		 *
+		 * @param string[] $names Parameter names; * is a wildcard.
+		 */
+		return array_values( array_unique( array_filter( array_map( 'strval', (array) apply_filters( 'wpnl_allowed_params', $names ) ) ) ) );
 	}
 
 	/**
@@ -279,6 +311,10 @@ class WPNL_Rules {
 		}
 		foreach ( $this->include as $rule ) {
 			if ( $this->rule_matches( $rule[1], $info ) ) {
+				if ( 'other' === $rule[1][0] ) {
+					/* translators: %s: URL parameter */
+					return array( true, sprintf( __( 'Hidden by “Hide all other parameters too”; this parameter is not in the allowed list: %s', 'wpnoinlink' ), self::other_param( $rule[1][1], $info['params'] ) ) );
+				}
 				return array( true, __( 'Matches the rule:', 'wpnoinlink' ) . ' ' . $rule[0] );
 			}
 		}
@@ -364,6 +400,28 @@ class WPNL_Rules {
 	}
 
 	/**
+	 * First parameter that is not allowed, or null.
+	 *
+	 * @param string[] $allowed Regexes of allowed names.
+	 * @param array[]  $params  List of [name, value].
+	 * @return string|null
+	 */
+	private static function other_param( array $allowed, array $params ) {
+		foreach ( $params as $p ) {
+			if ( '' === $p[0] ) {
+				continue;
+			}
+			foreach ( $allowed as $re ) {
+				if ( preg_match( $re, $p[0] ) ) {
+					continue 2;
+				}
+			}
+			return $p[0];
+		}
+		return null;
+	}
+
+	/**
 	 * Test one compiled rule.
 	 *
 	 * @param array $rule Compiled rule.
@@ -382,6 +440,10 @@ class WPNL_Rules {
 					}
 				}
 				return false;
+
+			case 'other':
+				// Only this site's own URLs: parameters of other sites are none of our business.
+				return $info['internal'] && null !== self::other_param( $rule[1], $info['params'] );
 
 			case 'path':
 				return (bool) preg_match( $rule[1], $rule[2] ? $info['pathq'] : $info['path'] );

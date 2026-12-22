@@ -20,7 +20,7 @@ function wpnl_it_set( array $changes ) {
 /**
  * Run one group of checks.
  *
- * @param string $group admin | bgscan.
+ * @param string $group admin | params_on | params_off | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -28,6 +28,25 @@ function wpnl_it_run( $group ) {
 	$ok  = static function ( $name, $cond, $detail = '' ) use ( &$out ) {
 		$out[] = array( $name, (bool) $cond, $detail );
 	};
+
+	// "Hide all other parameters too": switched on, checked over HTTP by run.sh, switched off.
+	if ( 'params_on' === $group || 'params_off' === $group ) {
+		wpnl_it_set( array( 'other_params' => 'params_on' === $group ? 1 : 0 ) );
+		$hidden = WPNL_Rules::instance()->matches( home_url( '/sample-page/?brandx=1' ) );
+		$ok( $group . ': unknown parameter', ( 'params_on' === $group ) === $hidden );
+		if ( 'params_on' === $group ) {
+			$product = wc_get_products( array( 'limit' => 1 ) )[0];
+			$ok( 'params_on: ?p= of a product stays', ! WPNL_Rules::instance()->matches( home_url( '/?p=' . $product->get_id() ) ) );
+			$structure = get_option( 'permalink_structure' );
+			update_option( 'permalink_structure', '' );
+			WPNL_Rules::reset();
+			$plain = home_url( '/?product=' . $product->get_slug() );
+			$ok( 'params_on: plain permalinks keep products', ! WPNL_Rules::instance()->matches( $plain ), $plain );
+			update_option( 'permalink_structure', $structure );
+			WPNL_Rules::reset();
+		}
+		return $out;
+	}
 
 	if ( 'admin' === $group ) {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';

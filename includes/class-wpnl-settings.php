@@ -23,6 +23,8 @@ class WPNL_Settings {
 			'presets'            => array( 'wc_filters', 'wc_actions', 'wc_pages', 'wc_misc', 'seo_noindex', 'login', 'comments', 'search' ),
 			'custom_rules'       => self::default_custom_rules(),
 			'exclude_rules'      => self::default_exclude_rules(),
+			'other_params'       => 0,        // hide every URL parameter that is not allowed below.
+			'allowed_params'     => "lang\nproduct-page\nquery-*page\ne-page-*",
 			'classes'            => '',
 			'output_tag'         => 'a',      // a | span | button.
 			'encode'             => 1,        // base64-encode the URL in data attribute.
@@ -230,6 +232,24 @@ class WPNL_Settings {
 	 */
 	public static function override( array $settings ) {
 		self::$cache = array_merge( self::get(), $settings );
+	}
+
+	/**
+	 * Parameter names from the "allowed parameters" field: one per line, or separated by commas
+	 * or spaces; a leading ? and a value are ignored. A lone * would allow everything and is dropped.
+	 *
+	 * @param string $text Text.
+	 * @return string[]
+	 */
+	public static function param_names( $text ) {
+		$out = array();
+		foreach ( preg_split( '/[\s,،]+/u', (string) $text ) as $name ) {
+			$name = preg_replace( '/[=&#].*$/', '', ltrim( $name, '?&' ) );
+			if ( '' !== trim( (string) $name, '*' ) ) {
+				$out[] = $name;
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**

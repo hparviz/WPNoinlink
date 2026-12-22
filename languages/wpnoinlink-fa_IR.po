@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.10.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.11.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1496,3 +1496,33 @@ msgstr "صفحه‌های مهم را پنهان می‌کند"
 #: includes/class-wpnl-admin.php
 msgid "Before adding a rule, make sure it does not hide pages you want in Google. Rules that would hide the home page, shop, categories, products, posts or pages are not selected."
 msgstr "قبل از افزودن قانون مطمئن شوید صفحه‌هایی را که می‌خواهید در گوگل باشند پنهان نمی‌کند. قانون‌هایی که صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها یا برگه‌ها را پنهان کنند انتخاب نشده‌اند."
+
+#: includes/class-wpnl-admin.php
+msgid "Hide all other parameters too"
+msgstr "همه پارامترهای دیگر را هم پنهان کن"
+
+#: includes/class-wpnl-admin.php
+msgid "Every address of this site with a parameter that is not allowed below is hidden and gets noindex, even when no rule names it. Check the live preview before saving: a page that only opens with a parameter must be in the list."
+msgstr "هر آدرس این سایت که پارامتری خارج از لیست مجاز زیر داشته باشد پنهان می‌شود و noindex می‌گیرد، حتی اگر هیچ قانونی اسمش را نبرده باشد. قبل از ذخیره پیش‌نمایش زنده را ببینید: اگر صفحه‌ای فقط با یک پارامتر باز می‌شود، آن پارامتر باید در لیست باشد."
+
+#: includes/class-wpnl-admin.php
+msgid "Allowed parameters"
+msgstr "پارامترهای مجاز"
+
+#: includes/class-wpnl-admin.php
+msgid "One parameter per line, * allowed: language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
+msgstr "هر خط یک پارامتر؛ ستاره * هم مجاز است: زبان، شماره صفحه و هر پارامتری که صفحه واقعی باز می‌کند. پارامترهای صفحه خود وردپرس مثل p و page_id و paged همیشه مجازند. اگر آدرس پارامتر غیرمجاز هم داشته باشد، پنهان می‌شود."
+
+#. translators: %s: URL parameter
+#: includes/class-wpnl-rules.php
+#, php-format
+msgid "Hidden by “Hide all other parameters too”; this parameter is not in the allowed list: %s"
+msgstr "با گزینه «همه پارامترهای دیگر را هم پنهان کن» پنهان می‌شود؛ این پارامتر در لیست مجاز نیست: %s"
+
+#: includes/class-wpnl-history.php
+msgid "Hiding of all other parameters switched on"
+msgstr "پنهان کردن همه پارامترهای دیگر روشن شد"
+
+#: includes/class-wpnl-history.php
+msgid "Hiding of all other parameters switched off"
+msgstr "پنهان کردن همه پارامترهای دیگر خاموش شد"

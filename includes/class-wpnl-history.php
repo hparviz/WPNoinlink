@@ -155,6 +155,10 @@ class WPNL_History {
 				$out[] = array( 'change', $value ? __( 'Link conversion switched on', 'wpnoinlink' ) : __( 'Link conversion switched off', 'wpnoinlink' ) );
 				continue;
 			}
+			if ( 'other_params' === $key && (int) $value !== (int) $a[ $key ] ) {
+				$out[] = array( 'change', $value ? __( 'Hiding of all other parameters switched on', 'wpnoinlink' ) : __( 'Hiding of all other parameters switched off', 'wpnoinlink' ) );
+				continue;
+			}
 			if ( 'dry_run' === $key && (int) $value !== (int) $a[ $key ] ) {
 				$out[] = array( 'change', $value ? __( 'Dry run switched on', 'wpnoinlink' ) : __( 'Dry run switched off', 'wpnoinlink' ) );
 				continue;
