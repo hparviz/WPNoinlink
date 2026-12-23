@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.16.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.17.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2137,3 +2137,158 @@ msgstr "دست‌کم یکی از لیست‌ها پر است (۱۰۰۰ آدرس
 #: includes/class-wpnl-admin.php
 msgid "The two exports are more than a week apart. Upload both on the same day for a fair comparison."
 msgstr "بین تاریخ دو خروجی بیش از یک هفته فاصله است. برای مقایسه درست، هر دو را در یک روز بگیرید و آپلود کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "The export was read. The result is below."
+msgstr "فایل خوانده شد. نتیجه را پایین‌تر ببینید."
+
+#: includes/class-wpnl-admin.php
+msgid "The numbers were deleted."
+msgstr "عددها حذف شدند."
+
+#: includes/class-wpnl-admin.php
+msgid "The exceptions were added. These pages stay visible to Google; purge the CDN cache too."
+msgstr "استثناها اضافه شدند. این صفحه‌ها برای گوگل دیده می‌شوند؛ کش CDN را هم پاک کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "No exception was added. Select at least one address."
+msgstr "استثنایی اضافه نشد. دست‌کم یک آدرس را انتخاب کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "No pages of this site with clicks were found in the file. Open Search Console → Performance → Search results and press Export."
+msgstr "در این فایل صفحه‌ای از این سایت با کلیک پیدا نشد. در سرچ کنسول Performance → Search results را باز کنید و دکمه Export را بزنید."
+
+#: includes/class-wpnl-admin.php
+msgid "The check has finished. The result is below."
+msgstr "بررسی تمام شد. نتیجه را پایین‌تر ببینید."
+
+#: includes/class-wpnl-admin.php
+msgid "There is nothing to check yet: upload an export to the clean-up first, and make sure link conversion and noindex are on."
+msgstr "هنوز چیزی برای بررسی نیست: اول یک خروجی در بخش پاک‌سازی آپلود کنید و مطمئن شوید تبدیل لینک‌ها و noindex روشن هستند."
+
+#: includes/class-wpnl-admin.php
+msgid "Weekly noindex check"
+msgstr "بررسی هفتگی noindex"
+
+#: includes/class-wpnl-admin.php
+msgid "Opens 5 hidden URLs once a week and warns in the dashboard and the weekly e-mail when one has no noindex, for example after a change of theme, cache or CDN."
+msgstr "هفته‌ای یک بار ۵ آدرس پنهان را باز می‌کند و اگر یکی noindex نداشت، در پیشخوان و ایمیل هفتگی هشدار می‌دهد؛ مثلاً بعد از عوض شدن قالب، کش یا CDN."
+
+#: includes/class-wpnl-admin.php
+msgid "Hidden pages with clicks from Google"
+msgstr "صفحه‌های پنهان که از گوگل کلیک می‌گیرند"
+
+#: includes/class-wpnl-admin.php
+msgid "Make sure the rules hide no page that brings you visitors. In Search Console open Performance → Search results, press Export → Excel and upload the file here. It changes no settings."
+msgstr "مطمئن شوید قوانین، صفحه‌ای را که برایتان بازدید می‌آورد پنهان نکرده‌اند. در سرچ کنسول Performance → Search results را باز کنید، Export → Excel را بزنید و فایل را اینجا آپلود کنید. این کار هیچ تنظیمی را عوض نمی‌کند."
+
+#: includes/class-wpnl-admin.php
+msgid "Compare with the rules"
+msgstr "مقایسه با قوانین"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s of %2$s clicks went to URLs that are hidden now."
+msgstr "%1$s کلیک از %2$s کلیک به آدرس‌هایی رسیده که الان پنهان هستند."
+
+#: includes/class-wpnl-admin.php
+msgid "The export is full (1,000 URLs); pages with fewer clicks are missing."
+msgstr "فایل پر است (۱۰۰۰ آدرس)؛ صفحه‌های کم‌کلیک‌تر در آن نیستند."
+
+#: includes/class-wpnl-admin.php
+msgid "Good"
+msgstr "خوب"
+
+#: includes/class-wpnl-admin.php
+msgid "Your rules hide no filter, archive or other page with clicks."
+msgstr "قوانین شما هیچ فیلتر، آرشیو یا صفحه دیگری را که کلیک دارد پنهان نکرده‌اند."
+
+#: includes/class-wpnl-admin.php
+msgid "Select only pages that you want in Google, such as the filter page of a well-known brand. An exception is for exactly this address; other filters stay hidden. If your SEO plugin sets noindex itself, change it there too."
+msgstr "فقط صفحه‌هایی را انتخاب کنید که می‌خواهید در گوگل باشند، مثل صفحه فیلتر یک برند معروف. استثنا فقط برای همین آدرس است و فیلترهای دیگر پنهان می‌مانند. اگر افزونه سئو هم خودش noindex گذاشته، آنجا هم تغییرش دهید."
+
+#: includes/class-wpnl-admin.php
+msgid "Keep the selected pages visible"
+msgstr "افزودن انتخاب‌شده‌ها به استثناها"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Cart, account, login and search pages with clicks: %s. These are meant to be hidden."
+msgstr "صفحه‌های سبد خرید، حساب، ورود و جستجو که کلیک دارند: %s. این‌ها باید پنهان باشند."
+
+#: includes/class-wpnl-admin.php
+msgid "Select"
+msgstr "انتخاب"
+
+#: includes/class-wpnl-admin.php
+msgid "Clicks"
+msgstr "کلیک"
+
+#: includes/class-wpnl-admin.php
+msgid "Impressions"
+msgstr "نمایش"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "and %s more with fewer clicks"
+msgstr "و %s آدرس دیگر با کلیک کمتر"
+
+#: includes/class-wpnl-admin.php
+msgid "Opens 5 random hidden URLs from the clean-up and the Search Console exports, as a visitor gets them, and looks for the noindex. A new theme, cache or CDN can remove it without anybody noticing."
+msgstr "۵ آدرس پنهان را تصادفی از پاک‌سازی و خروجی‌های سرچ کنسول، همان‌طور که بازدیدکننده می‌بیند، باز می‌کند و دنبال noindex می‌گردد. قالب، کش یا CDN تازه می‌تواند noindex را بی‌سروصدا حذف کند."
+
+#: includes/class-wpnl-admin.php
+msgid "On, once a week"
+msgstr "روشن، هفته‌ای یک بار"
+
+#: includes/class-wpnl-admin.php
+msgid "Switch in Settings → Automation"
+msgstr "روشن و خاموش کردن در تنظیمات ← خودکارسازی"
+
+#: includes/class-wpnl-admin.php
+msgid "Last check:"
+msgstr "آخرین بررسی:"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$s opened, %2$s without noindex."
+msgstr "%1$s آدرس باز شد، %2$s آدرس بدون noindex."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%s redirected or did not answer the server, so they say nothing about the noindex."
+msgstr "%s آدرس ریدایرکت شد یا به سرور جواب نداد، پس درباره noindex آن‌ها چیزی نمی‌دانیم."
+
+#: includes/class-wpnl-admin.php
+msgid "Purge the page cache and the CDN and check again. If it stays, another plugin or the CDN removes the noindex."
+msgstr "کش صفحه و CDN را پاک کنید و دوباره بررسی کنید. اگر باز هم همین بود، افزونه دیگری یا CDN دارد noindex را حذف می‌کند."
+
+#: includes/class-wpnl-clicks.php
+msgid "Pages with clicks from Google"
+msgstr "صفحه‌های دارای کلیک از گوگل"
+
+#: includes/class-wpnl-clicks.php
+#, php-format
+msgid "%1$s with %2$s clicks from Google"
+msgstr "%1$s با %2$s کلیک از گوگل"
+
+#: includes/class-wpnl-health.php
+msgid "Some URLs hidden by WPNoinlink open without noindex"
+msgstr "بعضی آدرس‌های پنهان WPNoinlink بدون noindex باز می‌شوند"
+
+#: includes/class-wpnl-health.php
+msgid "The weekly noindex check of WPNoinlink found no problem"
+msgstr "بررسی هفتگی noindex در WPNoinlink مشکلی پیدا نکرد"
+
+#: includes/class-wpnl-health.php
+msgid "No URL opened without noindex in the last check."
+msgstr "در آخرین بررسی هیچ آدرسی بدون noindex باز نشد."
+
+#: includes/class-wpnl-history.php
+msgid "Exceptions for pages with clicks added"
+msgstr "استثنا برای صفحه‌های دارای کلیک"
+
+#: includes/class-wpnl-watch.php
+#, php-format
+msgid "%1$s of %2$s checked hidden URLs open without noindex, so Google may index them. Purge the page cache and the CDN, then check again."
+msgstr "از %2$s آدرس پنهانی که بررسی شد، %1$s آدرس بدون noindex باز می‌شود و گوگل ممکن است آن‌ها را ایندکس کند. کش صفحه و CDN را پاک کنید و دوباره بررسی کنید."

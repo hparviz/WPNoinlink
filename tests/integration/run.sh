@@ -48,9 +48,9 @@ check() { # name, condition result (0 = pass), detail
 	if [ "$2" -eq 0 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; FAIL=1; fi
 }
 
-# The WP-CLI commands (status, test, bgscan, cleanup, exports, access-log) run as blueprint steps: a failing step stops
+# The WP-CLI commands (status, test, bgscan, cleanup, exports, clicks, access-log) run as blueprint steps: a failing step stops
 # Playground before the server starts, so reaching this line means they passed.
-echo "ok   wp wpnl status, test, bgscan, cleanup, exports and access-log"
+echo "ok   wp wpnl status, test, bgscan, cleanup, exports, clicks and access-log"
 
 # Front end: sorting and cart links are hidden, normal links stay, hidden URLs get noindex.
 PAGE="$(curl -sfL "$URL/links/")"
@@ -83,8 +83,8 @@ grep -q '/cart/' <<<"$SM"; [ $? -ne 0 ]; check "sitemap drops cart page" $? ""
 curl -sfL "$URL/wp-sitemap.xml" | grep -q 'wp-sitemap-posts-page-1.xml'; check "sitemap index" $? ""
 
 # Checks inside WordPress.
-group() { # group name
-	JSON="$(curl -sf -m 170 "$URL/wp-admin/admin-post.php?wpnl_it=$1")"
+group() { # group name, address (default: admin area)
+	JSON="$(curl -sf -m 170 "$URL${2:-/wp-admin/admin-post.php}?wpnl_it=$1")"
 	if [ -z "$JSON" ]; then check "$1 checks answered" 1 ""; return; fi
 	R="$(echo "$JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let f=0;for(const [n,ok,d] of JSON.parse(s)){console.log((ok?"ok   ":"FAIL ")+n+(ok||!d?"":" ("+d+")"));if(!ok)f=1}process.exit(f)})')"
 	RC=$?
@@ -126,6 +126,7 @@ group cleanup_pause
 group cleanup_off
 
 group admin
+group cron /
 group bgscan
 
 [ $FAIL -eq 0 ] || { echo "--- Playground log (tail) ---"; tail -40 "$LOG"; }

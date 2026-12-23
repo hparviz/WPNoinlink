@@ -31,6 +31,9 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_cleanup', array( $this, 'handle_cleanup' ) );
 		add_action( 'admin_post_wpnl_export_add', array( $this, 'handle_export_add' ) );
 		add_action( 'admin_post_wpnl_export_forget', array( $this, 'handle_export_forget' ) );
+		add_action( 'admin_post_wpnl_clicks', array( $this, 'handle_clicks' ) );
+		add_action( 'admin_post_wpnl_clicks_keep', array( $this, 'handle_clicks_keep' ) );
+		add_action( 'admin_post_wpnl_watch', array( $this, 'handle_watch' ) );
 		add_action( 'admin_post_wpnl_ip', array( $this, 'handle_ip' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
 		add_action( 'admin_post_wpnl_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
@@ -391,6 +394,34 @@ class WPNL_Admin {
 		$this->guard( 'wpnl_export_forget' );
 		WPNL_Exports::forget( isset( $_POST['wpnl_key'] ) ? sanitize_key( wp_unslash( $_POST['wpnl_key'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- checked in guard().
 		$this->back( 'tools', 'export_forgotten', '#wpnl-exports' );
+	}
+
+	/** Compare a Performance export with the rules, or forget it. */
+	public function handle_clicks() {
+		$this->guard( 'wpnl_clicks' );
+		if ( isset( $_POST['wpnl_delete'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked in guard().
+			WPNL_Clicks::forget();
+			$this->back( 'tools', 'clicks_deleted', '#wpnl-clicks' );
+		}
+		$path = self::upload( 'wpnl_performance' );
+		if ( $path && WPNL_Clicks::record( WPNL_Import::performance( $path ) ) ) {
+			$this->back( 'tools', 'clicks_added', '#wpnl-clicks' );
+		}
+		$this->back( 'tools', self::upload_refused() ? 'upload_large' : 'clicks_unknown', '#wpnl-clicks' );
+	}
+
+	/** Exceptions for the selected pages with clicks. */
+	public function handle_clicks_keep() {
+		$this->can_manage();
+		check_admin_referer( 'wpnl_clicks_keep' );
+		$keys = isset( $_POST['wpnl_keys'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpnl_keys'] ) ) : array();
+		$this->back( 'tools', WPNL_Clicks::add_exceptions( $keys ) ? 'clicks_kept' : 'clicks_none', '#wpnl-clicks' );
+	}
+
+	/** Check the noindex of a few hidden URLs now. */
+	public function handle_watch() {
+		$this->guard( 'wpnl_watch' );
+		$this->back( 'tools', WPNL_Watch::run( true ) ? 'watch_done' : 'watch_empty', '#wpnl-watch' );
 	}
 
 	/** Append suggested rules to the custom rules. */
@@ -867,6 +898,13 @@ class WPNL_Admin {
 			'export_added'    => array( 'success', __( 'The export was remembered. The comparison is below.', 'wpnoinlink' ) ),
 			'export_unknown'  => array( 'error', __( 'This is not the Excel or zip export of a Search Console reason of this site. Open the reason in Search Console → Pages and press Export.', 'wpnoinlink' ) ),
 			'export_forgotten' => array( 'success', __( 'The numbers of this reason were deleted.', 'wpnoinlink' ) ),
+			'clicks_added'    => array( 'success', __( 'The export was read. The result is below.', 'wpnoinlink' ) ),
+			'clicks_deleted'  => array( 'success', __( 'The numbers were deleted.', 'wpnoinlink' ) ),
+			'clicks_kept'     => array( 'success', __( 'The exceptions were added. These pages stay visible to Google; purge the CDN cache too.', 'wpnoinlink' ) ),
+			'clicks_none'     => array( 'error', __( 'No exception was added. Select at least one address.', 'wpnoinlink' ) ),
+			'clicks_unknown'  => array( 'error', __( 'No pages of this site with clicks were found in the file. Open Search Console → Performance → Search results and press Export.', 'wpnoinlink' ) ),
+			'watch_done'      => array( 'success', __( 'The check has finished. The result is below.', 'wpnoinlink' ) ),
+			'watch_empty'     => array( 'error', __( 'There is nothing to check yet: upload an export to the clean-up first, and make sure link conversion and noindex are on.', 'wpnoinlink' ) ),
 			'cleanup_empty'   => array( 'error', __( 'No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file.', 'wpnoinlink' ) ),
 			/* translators: %s: size, for example 64 MB */
 			'upload_large'    => array( 'error', sprintf( __( 'The file is larger than this server accepts (%s).', 'wpnoinlink' ), size_format( wp_max_upload_size() ) ) ),
@@ -1194,7 +1232,7 @@ class WPNL_Admin {
 	private function render_automation() {
 		$name = WPNL_OPTION;
 		?>
-		<section class="wpnl-card wpnl-automation">
+		<section class="wpnl-card wpnl-automation" id="wpnl-automation">
 			<?php $this->card_head( 'dashicons-controls-repeat', __( 'Automation', 'wpnoinlink' ), __( 'Each tool can be switched off. The ones that run in the background are off by default so they do not add server load.', 'wpnoinlink' ) ); ?>
 			<div class="wpnl-switches">
 				<?php
@@ -1212,6 +1250,7 @@ class WPNL_Admin {
 			<div class="wpnl-switches">
 				<?php $this->checkbox( 'bg_scan', __( 'Background scan of the whole site', 'wpnoinlink' ), __( 'Checks every page of the XML sitemap for links that Google can still see: a few pages per hour in the background, or all at once with “Scan now” in the Tools tab.', 'wpnoinlink' ) ); ?>
 				<?php $this->checkbox( 'bg_monthly', __( 'Repeat every 30 days', 'wpnoinlink' ), __( 'Runs the background scan again 30 days after the last one and e-mails the links that are new and still visible to Google (to the report address above). Nothing new, no e-mail.', 'wpnoinlink' ) ); ?>
+				<?php $this->checkbox( 'noindex_check', __( 'Weekly noindex check', 'wpnoinlink' ), __( 'Opens 5 hidden URLs once a week and warns in the dashboard and the weekly e-mail when one has no noindex, for example after a change of theme, cache or CDN.', 'wpnoinlink' ) ); ?>
 			</div>
 			<p class="description"><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-bgscan' ) ); ?>"><?php esc_html_e( 'Open the background scan', 'wpnoinlink' ); ?></a></p>
 		</section>
@@ -1691,6 +1730,8 @@ class WPNL_Admin {
 
 		<?php $this->render_cleanup(); ?>
 		<?php $this->render_exports(); ?>
+		<?php $this->render_clicks(); ?>
+		<?php $this->render_watch(); ?>
 		<?php $this->render_bgscan(); ?>
 		<?php $this->render_leaks(); ?>
 		<?php $this->render_access_log( $log ); ?>
@@ -1712,6 +1753,149 @@ class WPNL_Admin {
 		</div>
 
 		<?php $this->render_history(); ?>
+		<?php
+	}
+
+	/** Card: hidden URLs that have clicks from Google. */
+	private function render_clicks() {
+		$c = WPNL_Clicks::get();
+		$h = $c ? WPNL_Clicks::hidden( $c ) : null;
+		?>
+		<div class="card" id="wpnl-clicks">
+			<h2 class="title"><?php esc_html_e( 'Hidden pages with clicks from Google', 'wpnoinlink' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Make sure the rules hide no page that brings you visitors. In Search Console open Performance → Search results, press Export → Excel and upload the file here. It changes no settings.', 'wpnoinlink' ); ?></p>
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_clicks' ); ?>
+				<input type="hidden" name="action" value="wpnl_clicks">
+				<p><input type="file" name="wpnl_performance" accept=".xlsx,.zip,.csv">
+				<?php
+				submit_button( __( 'Compare with the rules', 'wpnoinlink' ), $c ? 'secondary' : 'primary', 'wpnl_clicks_submit', false );
+				if ( $c ) {
+					echo ' ';
+					submit_button( __( 'Delete these numbers', 'wpnoinlink' ), 'delete', 'wpnl_delete', false );
+				}
+				?>
+				</p>
+			</form>
+			<?php if ( $h ) : ?>
+				<p>
+					<?php
+					if ( '' !== $c['from'] ) {
+						/* translators: 1: first date, 2: last date */
+						echo esc_html( sprintf( __( '%1$s to %2$s', 'wpnoinlink' ), "\u{2066}{$c['from']}\u{2069}", "\u{2066}{$c['to']}\u{2069}" ) ) . ': ';
+					}
+					/* translators: 1: clicks on hidden URLs, 2: all clicks */
+					echo '<strong>' . esc_html( sprintf( __( '%1$s of %2$s clicks went to URLs that are hidden now.', 'wpnoinlink' ), number_format_i18n( $h['hidden'] ), number_format_i18n( $h['clicks'] ) ) ) . '</strong>';
+					if ( $c['full'] ) {
+						echo ' ' . esc_html__( 'The export is full (1,000 URLs); pages with fewer clicks are missing.', 'wpnoinlink' );
+					}
+					?>
+				</p>
+				<?php if ( ! $h['check'] ) : ?>
+					<p><span class="wpnl-badge ok"><?php esc_html_e( 'Good', 'wpnoinlink' ); ?></span> <?php esc_html_e( 'Your rules hide no filter, archive or other page with clicks.', 'wpnoinlink' ); ?></p>
+				<?php else : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'wpnl_clicks_keep' ); ?>
+						<input type="hidden" name="action" value="wpnl_clicks_keep">
+						<?php $this->clicks_table( $h['check'], true ); ?>
+						<p class="description"><?php esc_html_e( 'Select only pages that you want in Google, such as the filter page of a well-known brand. An exception is for exactly this address; other filters stay hidden. If your SEO plugin sets noindex itself, change it there too.', 'wpnoinlink' ); ?></p>
+						<p style="margin:18px 0"><?php submit_button( __( 'Keep the selected pages visible', 'wpnoinlink' ), 'primary', 'wpnl_keep', false ); ?></p>
+					</form>
+				<?php endif; ?>
+				<?php if ( $h['usual'] ) : ?>
+					<details>
+						<?php /* translators: %s: number of URLs */ ?>
+						<summary><?php echo esc_html( sprintf( __( 'Cart, account, login and search pages with clicks: %s. These are meant to be hidden.', 'wpnoinlink' ), number_format_i18n( count( $h['usual'] ) ) ) ); ?></summary>
+						<?php $this->clicks_table( $h['usual'], false ); ?>
+					</details>
+				<?php endif; ?>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Table of hidden URLs with clicks.
+	 *
+	 * @param array $rows   Key => [url, clicks, impressions, rule].
+	 * @param bool  $select With checkboxes.
+	 */
+	private function clicks_table( array $rows, $select ) {
+		?>
+		<div style="overflow-x:auto">
+		<table class="widefat striped" style="margin:8px 0">
+			<thead><tr>
+				<?php if ( $select ) : ?>
+					<th><span class="screen-reader-text"><?php esc_html_e( 'Select', 'wpnoinlink' ); ?></span></th>
+				<?php endif; ?>
+				<th><?php esc_html_e( 'Address', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Clicks', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Impressions', 'wpnoinlink' ); ?></th><th><?php esc_html_e( 'Rule', 'wpnoinlink' ); ?></th>
+			</tr></thead>
+			<tbody>
+				<?php foreach ( array_slice( $rows, 0, 100, true ) as $key => $row ) : ?>
+					<tr>
+						<?php if ( $select ) : ?>
+							<td>
+								<?php if ( '' !== WPNL_Clicks::exception( $row[0] ) ) : ?>
+									<input type="checkbox" name="wpnl_keys[]" value="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( rawurldecode( $row[0] ) ); ?>">
+								<?php endif; ?>
+							</td>
+						<?php endif; ?>
+						<td class="wpnl-ltr" dir="ltr" style="overflow-wrap:anywhere"><a href="<?php echo esc_url( $row[0] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( rawurldecode( (string) preg_replace( '~^https?://[^/]+~i', '', $row[0] ) ) ); ?></a></td>
+						<td><?php echo esc_html( number_format_i18n( $row[1] ) ); ?></td>
+						<td><?php echo esc_html( number_format_i18n( $row[2] ) ); ?></td>
+						<td><code dir="ltr"><?php echo esc_html( $row[3] ); ?></code></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		</div>
+		<?php
+		if ( count( $rows ) > 100 ) {
+			/* translators: %s: number of URLs */
+			echo '<p class="description">' . esc_html( sprintf( __( 'and %s more with fewer clicks', 'wpnoinlink' ), number_format_i18n( count( $rows ) - 100 ) ) ) . '</p>';
+		}
+	}
+
+	/** Card: weekly check of the noindex. */
+	private function render_watch() {
+		$on  = (bool) WPNL_Settings::value( 'noindex_check' );
+		$r   = WPNL_Watch::get();
+		$bad = WPNL_Watch::bad();
+		?>
+		<div class="card" id="wpnl-watch">
+			<h2 class="title"><?php esc_html_e( 'Weekly noindex check', 'wpnoinlink' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Opens 5 random hidden URLs from the clean-up and the Search Console exports, as a visitor gets them, and looks for the noindex. A new theme, cache or CDN can remove it without anybody noticing.', 'wpnoinlink' ); ?></p>
+			<p>
+				<span class="wpnl-badge <?php echo $on ? 'ok' : ''; ?>"><?php echo $on ? esc_html__( 'On, once a week', 'wpnoinlink' ) : esc_html__( 'Off', 'wpnoinlink' ); ?></span>
+				<a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink#wpnl-automation' ) ); ?>"><?php esc_html_e( 'Switch in Settings → Automation', 'wpnoinlink' ); ?></a>
+			</p>
+			<?php if ( $r ) : ?>
+				<p>
+					<strong><?php esc_html_e( 'Last check:', 'wpnoinlink' ); ?></strong> <span dir="ltr"><?php echo esc_html( wp_date( 'Y-m-d H:i', $r['t'] ) ); ?></span> —
+					<?php
+					/* translators: 1: opened URLs, 2: URLs without noindex */
+					echo esc_html( sprintf( __( '%1$s opened, %2$s without noindex.', 'wpnoinlink' ), number_format_i18n( $r['n'] ), number_format_i18n( count( $bad ) ) ) );
+					if ( $r['failed'] ) {
+						/* translators: %s: number of URLs */
+						echo ' ' . esc_html( sprintf( __( '%s redirected or did not answer the server, so they say nothing about the noindex.', 'wpnoinlink' ), number_format_i18n( $r['failed'] ) ) );
+					}
+					?>
+				</p>
+				<?php if ( $bad ) : ?>
+					<ul class="wpnl-ltr" dir="ltr">
+						<?php foreach ( $bad as $url ) : ?>
+							<li style="overflow-wrap:anywhere"><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( rawurldecode( $url ) ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
+					<p><?php esc_html_e( 'Purge the page cache and the CDN and check again. If it stays, another plugin or the CDN removes the noindex.', 'wpnoinlink' ); ?></p>
+				<?php endif; ?>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_watch' ); ?>
+				<input type="hidden" name="action" value="wpnl_watch">
+				<?php submit_button( __( 'Check now', 'wpnoinlink' ), 'secondary', 'wpnl_watch_now', false ); ?>
+			</form>
+		</div>
 		<?php
 	}
 

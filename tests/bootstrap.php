@@ -81,6 +81,7 @@ function admin_url( $p = '' ) { return 'https://www.ex.com/wp-admin/' . $p; }
 function esc_url( $u ) { return (string) $u; }
 function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); }
 function wp_list_pluck( $list, $field ) { return array_column( $list, $field ); }
+function wp_remote_retrieve_header( $r, $name ) { return ''; }
 function wp_remote_head( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
 function get_taxonomies( $args = array(), $output = 'names' ) { return $GLOBALS['taxes'] ?? array(); }
 function get_post_types( $args = array(), $output = 'names' ) { return $GLOBALS['ptypes'] ?? array(); }
@@ -115,6 +116,8 @@ require WPNL_DIR . 'includes/class-wpnl-crawl-log.php';
 require WPNL_DIR . 'includes/class-wpnl-cleanup.php';
 require WPNL_DIR . 'includes/class-wpnl-import.php';
 require WPNL_DIR . 'includes/class-wpnl-exports.php';
+require WPNL_DIR . 'includes/class-wpnl-clicks.php';
+require WPNL_DIR . 'includes/class-wpnl-watch.php';
 require WPNL_DIR . 'includes/class-wpnl-access-log.php';
 require WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require WPNL_DIR . 'includes/class-wpnl-cache.php';

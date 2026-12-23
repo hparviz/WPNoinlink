@@ -406,6 +406,69 @@ class WPNL_CLI {
 	}
 
 	/**
+	 * Hidden URLs that have clicks from Google, from a Search Console Performance export.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<file>]
+	 * : Excel, zip or CSV export of the Performance report. Without it the last one is used.
+	 *
+	 * [--format=<format>]
+	 * : table, csv or json.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function clicks( $args, $assoc_args ) {
+		if ( ! empty( $args[0] ) && ( ! is_readable( $args[0] ) || ! WPNL_Clicks::record( WPNL_Import::performance( $args[0] ) ) ) ) {
+			WP_CLI::error( 'This is not a Performance export of Search Console with pages of this site.' );
+		}
+		$c = WPNL_Clicks::get();
+		if ( ! $c ) {
+			WP_CLI::line( 'No export yet. Add one with: wp wpnl clicks performance.xlsx' );
+			return;
+		}
+		$h    = WPNL_Clicks::hidden( $c );
+		$rows = array();
+		foreach ( array( 'check', 'usual' ) as $list ) {
+			foreach ( $h[ $list ] as $row ) {
+				$rows[] = array(
+					'url'         => $row[0],
+					'clicks'      => $row[1],
+					'impressions' => $row[2],
+					'rule'        => $row[3],
+					'usual'       => 'usual' === $list ? 'yes' : 'no',
+				);
+			}
+		}
+		if ( ! $rows ) {
+			WP_CLI::success( 'No hidden URL has clicks.' );
+			return;
+		}
+		WP_CLI\Utils\format_items( $assoc_args['format'] ?? 'table', $rows, array_keys( $rows[0] ) );
+	}
+
+	/**
+	 * Open a few hidden URLs now and look at their noindex.
+	 *
+	 * @subcommand noindex-check
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Named arguments.
+	 */
+	public function noindex_check( $args, $assoc_args ) {
+		if ( ! WPNL_Watch::run( true ) ) {
+			WP_CLI::error( 'Nothing to check: no hidden URLs in the clean-up or the exports, or noindex is off.' );
+		}
+		$r = WPNL_Watch::get();
+		foreach ( $r['bad'] as $url ) {
+			WP_CLI::line( 'No noindex: ' . $url );
+		}
+		$text = sprintf( '%d opened, %d without noindex, %d could not be judged.', $r['n'], count( $r['bad'] ), $r['failed'] );
+		$r['bad'] || ! $r['n'] ? WP_CLI::warning( $text ) : WP_CLI::success( $text );
+	}
+
+	/**
 	 * Purge the page cache of the supported cache plugins.
 	 *
 	 * @param array $args       Positional arguments.

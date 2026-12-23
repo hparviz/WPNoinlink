@@ -117,6 +117,14 @@ class WPNL_Guard {
 	public static function risky( $fields = null ) {
 		$urls = self::important_urls();
 		if ( null !== $fields ) {
+			// Pages with clicks from Google count only when the new rules hide them, not when they are hidden already.
+			WPNL_Rules::reset();
+			$known = array_map( array( 'WPNL_Cleanup', 'key' ), array_keys( $urls ) );
+			foreach ( WPNL_Clicks::visible() as $url => $label ) {
+				if ( ! in_array( WPNL_Cleanup::key( $url ), $known, true ) ) {
+					$urls[ $url ] = $label;
+				}
+			}
 			WPNL_Settings::override( $fields );
 		}
 		WPNL_Rules::reset();

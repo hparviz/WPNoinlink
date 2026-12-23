@@ -44,6 +44,12 @@ class WPNL_Health {
 				'test'  => array( __CLASS__, 'google_test' ),
 			);
 		}
+		if ( WPNL_Settings::value( 'noindex_check' ) && WPNL_Watch::get() ) {
+			$tests['direct']['wpnl_noindex'] = array(
+				'label' => 'WPNoinlink',
+				'test'  => array( __CLASS__, 'noindex_test' ),
+			);
+		}
 		if ( WPNL_Cleanup::get() ) {
 			$tests['direct']['wpnl_cleanup'] = array(
 				'label' => 'WPNoinlink',
@@ -137,6 +143,19 @@ class WPNL_Health {
 		}
 		/* translators: 1: URLs visited again, 2: all URLs */
 		return self::result( 'wpnl_cleanup', 'good', __( 'The WPNoinlink clean-up of old URLs is running', 'wpnoinlink' ), sprintf( __( 'Googlebot has visited %1$s of %2$s old URLs again.', 'wpnoinlink' ), number_format_i18n( $s['seen'] ?? 0 ), number_format_i18n( $s['total'] ?? 0 ) ) );
+	}
+
+	/**
+	 * Hidden URLs still have noindex (result of the weekly check).
+	 *
+	 * @return array
+	 */
+	public static function noindex_test() {
+		$problem = WPNL_Watch::problem();
+		if ( '' !== $problem ) {
+			return self::result( 'wpnl_noindex', 'recommended', __( 'Some URLs hidden by WPNoinlink open without noindex', 'wpnoinlink' ), $problem, 'tools' );
+		}
+		return self::result( 'wpnl_noindex', 'good', __( 'The weekly noindex check of WPNoinlink found no problem', 'wpnoinlink' ), __( 'No URL opened without noindex in the last check.', 'wpnoinlink' ) );
 	}
 
 	/**

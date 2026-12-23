@@ -9,6 +9,7 @@ require_once WPNL_DIR . 'includes/class-wpnl-exports.php';
 $s                 = WPNL_Settings::get();
 $s['ui_language']  = 'fa_IR';
 $s['bg_scan']      = 1;
+$s['noindex_check'] = 1;
 $s['custom_rules'] = "# رنگ و سایز\n?color\n?size=*\n# برچسب محصول\n/product-tag/*\nregex:/shop/page/\\d+/\\?";
 $s['exclude_rules'] = "?filter_brand=samsung\n/product-category/*";
 update_option( WPNL_OPTION, $s );
@@ -59,6 +60,12 @@ foreach ( $chart as $day => $n ) {
 	$excluded[ $day ] = 180 + (int) round( ( 1128 - $n ) * 0.8 );
 }
 WPNL_Exports::record( array( 'issue' => 'Excluded by ‘noindex’ tag', 'scope' => $report['scope'], 'chart' => $excluded, 'urls' => array_slice( $urls, 0, 196 ) ) );
+
+// Clicks: two filter pages bring visitors although the rules hide them.
+require_once WPNL_DIR . 'includes/class-wpnl-clicks.php';
+$clicks = array( array( home_url( '/' ), 2140, 31800 ), array( home_url( '/product/old-phone/' ), 655, 9120 ), array( home_url( '/shop/?filter_brand=xiaomi' ), 184, 2960 ), array( home_url( '/product-tag/gaming/' ), 73, 1410 ), array( home_url( '/shop/?filter_color=black' ), 6, 240 ), array( home_url( '/my-account/' ), 21, 180 ) );
+WPNL_Clicks::record( array( 'from' => gmdate( 'Y-m-d', time() - 92 * DAY_IN_SECONDS ), 'to' => gmdate( 'Y-m-d', time() - 3 * DAY_IN_SECONDS ), 'urls' => $clicks ) );
+update_option( WPNL_Watch::OPTION, array( 't' => time() - 2 * DAY_IN_SECONDS, 'n' => 5, 'failed' => 0, 'bad' => array() ), false );
 
 // Googlebot: fewer and fewer requests to hidden URLs.
 $log = array( 'days' => array(), 'recent' => array() );

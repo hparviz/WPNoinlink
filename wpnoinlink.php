@@ -3,7 +3,7 @@
  * Plugin Name:       WPNoinlink
  * Plugin URI:        https://github.com/hparviz/WPNoinlink
  * Description:       Stops Google from discovering worthless URLs (filters, sorting, add to cart, login, replytocom …): matching links become elements without an href that still work with JavaScript.
- * Version:           1.16.0
+ * Version:           1.17.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Hamid Parviz
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPNL_VERSION', '1.16.0' );
+define( 'WPNL_VERSION', '1.17.0' );
 define( 'WPNL_FILE', __FILE__ );
 define( 'WPNL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPNL_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,7 @@ require_once WPNL_DIR . 'includes/class-wpnl-editor.php';
 require_once WPNL_DIR . 'includes/class-wpnl-cache.php';
 require_once WPNL_DIR . 'includes/class-wpnl-report.php';
 require_once WPNL_DIR . 'includes/class-wpnl-bgscan.php';
+require_once WPNL_DIR . 'includes/class-wpnl-watch.php';
 
 // GitHub edition only: the WordPress.org edition is built without this file and updates from WordPress.org.
 if ( file_exists( WPNL_DIR . 'includes/class-wpnl-updater.php' ) ) {
@@ -48,6 +49,7 @@ if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-analyzer.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-import.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-exports.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-clicks.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-access-log.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-detector.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-guard.php';
@@ -80,6 +82,7 @@ add_action(
 		WPNL_Editor::init();
 		WPNL_Report::init();
 		WPNL_BgScan::init();
+		WPNL_Watch::init();
 		WPNL_Cleanup::init();
 		if ( class_exists( 'WPNL_Updater' ) ) {
 			WPNL_Updater::init();
@@ -106,6 +109,7 @@ function wpnl_settings_saved( $old, $new ) {
 	$new = is_array( $new ) ? $new : array();
 	WPNL_Report::sync( ! empty( $new['weekly_email'] ) );
 	WPNL_BgScan::sync( ! empty( $new['bg_scan'] ) );
+	WPNL_Watch::sync( ! empty( $new['noindex_check'] ) );
 	delete_transient( 'wpnl_guard_urls' );
 	delete_transient( 'wpnl_home_count' );
 }
@@ -124,6 +128,7 @@ function wpnl_sync_cron() {
 	WPNL_Settings::flush();
 	WPNL_Report::sync( (bool) WPNL_Settings::value( 'weekly_email' ) );
 	WPNL_BgScan::sync( (bool) WPNL_Settings::value( 'bg_scan' ) );
+	WPNL_Watch::sync( (bool) WPNL_Settings::value( 'noindex_check' ) );
 }
 
 register_deactivation_hook(
@@ -131,6 +136,7 @@ register_deactivation_hook(
 	static function () {
 		wp_clear_scheduled_hook( WPNL_Report::HOOK );
 		wp_clear_scheduled_hook( WPNL_BgScan::HOOK );
+		wp_clear_scheduled_hook( WPNL_Watch::HOOK );
 	}
 );
 

@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,13 +49,15 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Background scan of the whole site from the XML sitemap. It also lists hidden addresses that still appear outside links (data attributes, `<link rel>` tags, JSON-LD).
 * Removes next / previous page links (`<link rel="next">`, `<link rel="prev">`) to hidden URLs from the head.
 * Verified-Googlebot crawl report (reverse and forward DNS) with a before / after comparison and a 90-day chart.
+* Hidden pages with clicks: compares the Performance export of Search Console with your rules, so that no page that brings visitors is hidden by mistake.
+* Optional weekly check that hidden URLs still answer with noindex.
 * Settings history of the last 10 changes, with one-click restore.
 * Automation, each with its own switch: page-cache purge after saving rules, warning when rules would hide important pages, robots.txt conflict check, weekly e-mail report.
 * Site Health checks, dashboard widget and admin-bar counter of hidden links.
 * Block-editor format "Hide from crawlers" and the Elementor attribute `data-wpnl-hide|1`.
 * WPML and Polylang language prefixes, multisite, JSON import / export.
 * English and Persian interface.
-* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | exports | access-log | bgscan | log | purge | robots | risky | report`
+* WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | exports | clicks | access-log | bgscan | noindex-check | log | purge | robots | risky | report`
 
 == Installation ==
 
@@ -95,6 +97,14 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.17.0 =
+* Fixed: the weekly e-mail report was not sent by itself in 1.16.0 (an error in WP-Cron). "Send a test report now" worked. If you use the weekly report, please update.
+* New in the Tools tab: hidden pages with clicks from Google. Upload the Excel export of the Performance report and see which URLs your rules hide although they bring visitors, with clicks, impressions and the rule. Add an exception for exactly these addresses with one button.
+* The warning about rules that hide important pages now also knows the pages with clicks from that export.
+* New: weekly noindex check, off by default. Opens 5 hidden URLs once a week and warns in the dashboard widget, the weekly e-mail and Site Health when one has no noindex.
+* Exceptions that end with "?", such as /brand/samsung/?, mean this page without parameters; its filters stay hidden.
+* WP-CLI: wp wpnl clicks and wp wpnl noindex-check.
 
 = 1.16.0 =
 * New in "Compare Search Console exports": where did the URLs go? Upload the export of "Crawled - currently not indexed" and of "Excluded by 'noindex' tag" and see how many URLs moved to noindex, how many are still there and how many are in neither list.

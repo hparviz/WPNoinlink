@@ -55,6 +55,7 @@ class WPNL_Settings {
 			'report_email'       => '',       // '' = site admin e-mail.
 			'bg_scan'            => 0,        // background sitemap scan, a few pages per hour (WP-Cron).
 			'bg_monthly'         => 0,        // repeat the background scan every 30 days and e-mail new links.
+			'noindex_check'      => 0,        // open 5 hidden URLs a week and look at their noindex (WP-Cron).
 		);
 	}
 
