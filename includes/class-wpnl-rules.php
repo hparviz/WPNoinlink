@@ -237,6 +237,17 @@ class WPNL_Rules {
 	}
 
 	/**
+	 * Is this a script, style, picture, font or other file instead of a page? The web server answers
+	 * these without WordPress, so they never carry the noindex of the plugin.
+	 *
+	 * @param string $url URL.
+	 * @return bool
+	 */
+	public static function is_file( $url ) {
+		return (bool) preg_match( '~\.(?:m?js|css|map|json|jpe?g|png|gif|webp|avif|svg|ico|bmp|woff2?|ttf|otf|eot|mp[34]|m4[av]|webm|og[gv]|wav|mov|pdf|zip|rar|gz|docx?|xlsx?|pptx?|csv|txt)$~i', (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	}
+
+	/**
 	 * Is the URL on this site?
 	 *
 	 * @param string $url Absolute URL.
@@ -444,7 +455,8 @@ class WPNL_Rules {
 
 			case 'other':
 				// Only this site's own URLs: parameters of other sites are none of our business.
-				return $info['internal'] && null !== self::other_param( $rule[1], $info['params'] );
+				// Neither are files like script.js?ver=7.1: they are no pages, and WordPress cannot add noindex to them.
+				return $info['internal'] && ! self::is_file( $info['url'] ) && null !== self::other_param( $rule[1], $info['params'] );
 
 			case 'path':
 				return (bool) preg_match( $rule[1], $rule[2] ? $info['pathq'] : $info['path'] );

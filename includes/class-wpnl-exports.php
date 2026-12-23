@@ -240,7 +240,7 @@ class WPNL_Exports {
 			$rule = WPNL_Rules::instance()->matched_rule( $url );
 			if ( $rule ) {
 				$out['rules'][ $rule ] = ( $out['rules'][ $rule ] ?? 0 ) + 1;
-			} else {
+			} elseif ( ! WPNL_Rules::is_file( $url ) ) { // Files need no rule.
 				$out['open'][] = $url;
 			}
 		}

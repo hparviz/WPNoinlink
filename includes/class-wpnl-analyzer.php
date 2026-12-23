@@ -89,7 +89,7 @@ class WPNL_Analyzer {
 		$covered = 0;
 
 		foreach ( array_slice( $urls, 0, 50000 ) as $url ) {
-			if ( ! WPNL_Rules::is_internal( $url ) ) {
+			if ( ! WPNL_Rules::is_internal( $url ) || WPNL_Rules::is_file( $url ) ) {
 				continue;
 			}
 			$query = (string) wp_parse_url( $url, PHP_URL_QUERY );

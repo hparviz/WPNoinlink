@@ -1036,7 +1036,7 @@ class WPNL_Admin {
 						<?php $this->checkbox( 'other_params', __( 'Hide all other parameters too', 'wpnoinlink' ), __( 'Every address of this site with a parameter that is not allowed below is hidden and gets noindex, even when no rule names it. Check the live preview before saving: a page that only opens with a parameter must be in the list.', 'wpnoinlink' ) ); ?>
 						<label class="wpnl-label" for="wpnl_allowed"><?php esc_html_e( 'Allowed parameters', 'wpnoinlink' ); ?></label>
 						<textarea id="wpnl_allowed" name="<?php echo esc_attr( $name ); ?>[allowed_params]" rows="5" class="large-text code" dir="ltr"><?php echo esc_textarea( $s['allowed_params'] ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'One parameter per line, * allowed: language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden.', 'wpnoinlink' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden.', 'wpnoinlink' ); ?></p>
 					</div>
 					<label class="wpnl-label" for="wpnl_classes"><?php esc_html_e( 'By CSS class', 'wpnoinlink' ); ?></label>
 					<input id="wpnl_classes" type="text" class="regular-text code" dir="ltr" name="<?php echo esc_attr( $name ); ?>[classes]" value="<?php echo esc_attr( $s['classes'] ); ?>" placeholder="share-link, social-icon">

@@ -96,7 +96,7 @@ class WPNL_Cleanup {
 		$c['until'] = time() + self::DAYS * DAY_IN_SECONDS;
 		foreach ( $urls as $url ) {
 			$url = esc_url_raw( $url );
-			if ( strlen( $url ) > 2000 || ! WPNL_Rules::is_internal( $url ) ) {
+			if ( strlen( $url ) > 2000 || ! WPNL_Rules::is_internal( $url ) || WPNL_Rules::is_file( $url ) ) {
 				continue;
 			}
 			$key = self::key( $url );
@@ -242,7 +242,7 @@ class WPNL_Cleanup {
 		$rules = WPNL_Rules::instance();
 		$out   = array();
 		foreach ( array_diff_key( $c['urls'], self::seen() ) as $key => $url ) {
-			if ( $rules->matches( $url ) ) {
+			if ( ! WPNL_Rules::is_file( $url ) && $rules->matches( $url ) ) {
 				$out[ $key ] = $url;
 				if ( $max && count( $out ) >= $max ) {
 					break;

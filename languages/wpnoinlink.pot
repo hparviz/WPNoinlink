@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.17.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.17.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1517,7 +1517,7 @@ msgid "Allowed parameters"
 msgstr ""
 
 #: includes/class-wpnl-admin.php
-msgid "One parameter per line, * allowed: language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
+msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
 msgstr ""
 
 #. translators: %s: URL parameter

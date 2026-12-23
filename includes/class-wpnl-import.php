@@ -261,7 +261,8 @@ class WPNL_Import {
 		for ( $i = 0; $i < $zip->numFiles && $i < 200; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- PHP class.
 			$s = $zip->statIndex( $i );
 			if ( $s && self::wanted( $s['name'], $s['size'] ) && $s['size'] <= $left ) {
-				$out[ $s['name'] ] = (string) $zip->getFromIndex( $i, self::MAX_ENTRY );
+				// PHP reserves the whole length it is given for every file, so only ask for the real size.
+				$out[ $s['name'] ] = (string) $zip->getFromIndex( $i, $s['size'] );
 				$left             -= strlen( $out[ $s['name'] ] );
 			}
 		}
