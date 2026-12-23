@@ -156,12 +156,13 @@ async function directory() {
 	await open( `${ page }&tab=crawl` );
 	await shot( 'screenshot-6.png', [ '.wpnl-compare', '.wpnl-compare ~ .card' ] );
 
-	for ( const [ source, name, width, height ] of [ [ 'banner.html', 'banner', 1544, 500 ], [ 'icon.svg', 'icon', 256, 256 ] ] ) {
+	for ( const [ source, name, width, height, suffix = '' ] of [ [ 'banner.html', 'banner', 1544, 500 ], [ 'banner.html', 'banner', 1544, 500, 'fa' ], [ 'icon.svg', 'icon', 256, 256 ] ] ) {
 		await cdp( 'Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false } );
-		await load( () => cdp( 'Page.navigate', { url: pathToFileURL( join( here, source ) ).href } ) );
+		await load( () => cdp( 'Page.navigate', { url: pathToFileURL( join( here, source ) ).href + ( suffix && `?${ suffix }#${ suffix }` ) } ) ); // The query makes it a new page load.
+		await js( 'document.fonts?.ready.then( () => 1 )' );
 		for ( const scale of [ 1, 0.5 ] ) {
 			const r = await cdp( 'Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale } } );
-			writeFileSync( join( root, '.wordpress-org', `${ name }-${ width * scale }x${ height * scale }.png` ), Buffer.from( r.data, 'base64' ) );
+			writeFileSync( join( root, '.wordpress-org', `${ name }-${ width * scale }x${ height * scale }${ suffix && '-fa_IR' }.png` ), Buffer.from( r.data, 'base64' ) );
 		}
 	}
 }
