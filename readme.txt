@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.2
+Stable tag: 1.17.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.17.3 =
+* Fixed: the live preview said "The page could not be loaded" on hosts whose firewall refuses requests that contain HTML. The server now opens the page itself in that case.
 
 = 1.17.2 =
 * Fixed: on WordPress 7.2 the live preview showed 0 of 0 links for many pages. Only the number in the preview was wrong, the links of the site were hidden as before.
