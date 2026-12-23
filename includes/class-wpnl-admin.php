@@ -2180,7 +2180,7 @@ class WPNL_Admin {
 						</p>
 						<ul>
 							<?php foreach ( array_slice( $changes, 0, 8 ) as $change ) : ?>
-								<li class="wpnl-change-<?php echo esc_attr( $change[0] ); ?>"><?php echo esc_html( ( 'add' === $change[0] ? '+ ' : ( 'remove' === $change[0] ? '− ' : '• ' ) ) . $change[1] ); ?></li>
+								<li class="wpnl-change-<?php echo esc_attr( $change[0] ); ?>"><?php echo esc_html( 'add' === $change[0] ? '+ ' : ( 'remove' === $change[0] ? '− ' : '• ' ) ) . wp_kses( WPNL_History::html( $change[1] ), array( 'bdi' => array( 'dir' => true ) ) ); ?></li>
 							<?php endforeach; ?>
 							<?php if ( count( $changes ) > 8 ) : ?>
 								<li><?php echo esc_html( sprintf( /* translators: %d: number of further changes */ __( '… and %d more', 'wpnoinlink' ), count( $changes ) - 8 ) ); ?></li>

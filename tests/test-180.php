@@ -113,6 +113,8 @@ check( 'diff: exception added', in_array( 'Exception added: /shop/', $texts, tru
 check( 'diff: dry run named', in_array( 'Dry run switched on', $texts, true ) );
 check( 'diff: other settings counted', in_array( '2 other settings changed', $texts, true ) );
 check( 'diff: kinds', 'add' === $d[0][0] && 'remove' === $d[1][0] );
+check( 'history: the rule reads left to right', 'قانون اضافه شد: <bdi dir="ltr">?color</bdi>' === WPNL_History::html( 'قانون اضافه شد: ?color' ) );
+check( 'history: other lines stay plain text', 'a: b &lt;c&gt;' === WPNL_History::html( 'a: b <c>' ) );
 check( 'diff: nothing for the same settings', array() === WPNL_History::diff( $a, $a ) );
 check( 'diff: "1" equals 1', array() === WPNL_History::diff( $a, array_merge( $a, array( 'enabled' => '1' ) ) ) );
 

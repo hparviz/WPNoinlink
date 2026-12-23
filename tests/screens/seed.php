@@ -68,8 +68,31 @@ for ( $d = 44; $d >= 0; $d-- ) {
 		),
 	);
 }
+$log['uncovered'] = array();
+foreach ( array( '?mode_view' => array( 41, '/shop/?mode_view=list' ), '?tab_style' => array( 27, '/shop/?tab_style=grid' ), '?sort_dir' => array( 12, '/product-category/shoes/?sort_dir=asc' ) ) as $rule => $u ) {
+	$log['uncovered'][ $rule ] = array(
+		't' => 'param',
+		's' => home_url( $u[1] ),
+		'd' => array( gmdate( 'Y-m-d', time() - 2 * DAY_IN_SECONDS ) => $u[0] ),
+	);
+}
 update_option( WPNL_Crawl_Log::OPTION, $log, false );
+
+// Three changes of the settings.
+$now     = WPNL_Settings::get();
+$history = array();
+foreach ( array( "\n?tab_style", "\n?mode_view\n/brand/*", "\n/product-tag/*" ) as $i => $rules ) {
+	$new = array_merge( $now, array( 'custom_rules' => '?color' . $rules ) );
+	$history[] = array(
+		't'      => time() - ( 3 + 9 * $i ) * DAY_IN_SECONDS,
+		'user'   => 1,
+		'source' => $i ? 'settings' : 'rules',
+		'old'    => array_merge( $now, array( 'custom_rules' => '?color' ) ),
+		'new'    => $new,
+	);
+}
+update_option( WPNL_History::OPTION, $history, false );
 
 // Requests of the site to itself are visits without a login; Playground would log them in with a redirect.
 wp_mkdir_p( WPMU_PLUGIN_DIR );
-file_put_contents( WPMU_PLUGIN_DIR . '/shots.php', "<?php\nadd_filter( 'http_request_args', static function ( \$a ) {\n\t\$a['cookies'][] = new WP_Http_Cookie( array( 'name' => 'playground_auto_login_already_happened', 'value' => '1' ) );\n\treturn \$a;\n} );\n" );
+file_put_contents( WPMU_PLUGIN_DIR . '/shots.php', "<?php\nadd_filter( 'http_request_args', static function ( \$a ) {\n\t\$a['cookies'][] = new WP_Http_Cookie( array( 'name' => 'playground_auto_login_already_happened', 'value' => '1' ) );\n\treturn \$a;\n} );\n// A shop with a theme and a wishlist plugin that the plugin knows.\nif ( isset( \$_COOKIE['shots_detect'] ) ) {\n\tadd_filter( 'wpnl_detected', static function ( \$f ) {\n\t\treturn \$f + array( 'theme:woodmart' => 'theme', 'woocommerce-products-filter' => 'plugin', 'yith-woocommerce-wishlist' => 'plugin', 'litespeed-cache' => 'plugin' );\n\t} );\n}\n" );
