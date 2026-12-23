@@ -41,6 +41,7 @@ class WPNL_Admin {
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'wp_ajax_wpnl_bgscan_step', array( $this, 'ajax_bgscan_step' ) );
+		add_action( 'wp_ajax_wpnl_check_old', array( $this, 'ajax_check_old' ) );
 		add_action( 'wp_ajax_wpnl_home_count', array( $this, 'ajax_home_count' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_bar_assets' ) );
@@ -105,9 +106,15 @@ class WPNL_Admin {
 					'bg_progress' => __( '%1$d of %2$d pages scanned, %3$d visible links found.', 'wpnoinlink' ),
 					'bg_running'  => __( 'Scanning … keep this page open.', 'wpnoinlink' ),
 					'bg_done'     => __( 'Finished. Loading the suggestions …', 'wpnoinlink' ),
+					/* translators: 1: URLs checked, 2: URLs to check */
+					'old_running' => __( 'Checking … %1$d of %2$d', 'wpnoinlink' ),
+					/* translators: 1: URLs without a problem, 2: checked URLs */
+					'old_done'    => __( '%1$d of %2$d checked URLs are fine.', 'wpnoinlink' ),
+					'old_failed'  => __( 'The check was interrupted. Reload the page and try again.', 'wpnoinlink' ),
 					'bg_error'    => __( 'The scan step failed; it will try again in a few seconds.', 'wpnoinlink' ),
 				),
 				'bgscan'  => wp_create_nonce( 'wpnl_bgscan_step' ),
+				'old'     => wp_create_nonce( 'wpnl_check_old' ),
 				'bgdone'  => admin_url( 'options-general.php?page=wpnoinlink&tab=tools&wpnl_bg=1#wpnl-suggestions' ),
 			)
 		);
@@ -303,6 +310,29 @@ class WPNL_Admin {
 	private function back( $tab, $msg, $anchor = '' ) {
 		wp_safe_redirect( add_query_arg( array( 'page' => 'wpnoinlink', 'tab' => $tab, 'wpnl_msg' => $msg ), admin_url( 'options-general.php' ) ) . $anchor );
 		exit;
+	}
+
+	/** Check of old URLs: without a key a random choice, with a key the answer of that URL. */
+	public function ajax_check_old() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		check_ajax_referer( 'wpnl_check_old', 'nonce' );
+		$c    = WPNL_Cleanup::get();
+		$urls = array();
+		foreach ( $c ? WPNL_Cleanup::pending( $c ) : array() as $url ) {
+			$urls[ WPNL_Cleanup::key( $url ) ] = $url;
+		}
+		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+		if ( '' === $key ) {
+			$keys = array_map( 'strval', array_keys( $urls ) );
+			shuffle( $keys );
+			wp_send_json_success( array_slice( $keys, 0, 10 ) );
+		}
+		if ( ! isset( $urls[ $key ] ) ) {
+			wp_send_json_error( 'unknown' ); // Only URLs of the clean-up are opened.
+		}
+		wp_send_json_success( array( 'url' => rawurldecode( $urls[ $key ] ) ) + WPNL_Cleanup::check_url( $urls[ $key ] ) );
 	}
 
 	/**
@@ -1761,6 +1791,55 @@ class WPNL_Admin {
 		<?php
 	}
 
+	/**
+	 * How fast the clean-up goes on, and when it may be finished.
+	 *
+	 * @param array $c Clean-up.
+	 */
+	private function render_pace( array $c ) {
+		$p   = WPNL_Cleanup::pace( $c );
+		$max = max( 1, max( $p['days'] ) );
+		if ( array_sum( $p['days'] ) ) :
+			?>
+			<div class="wpnl-bar wpnl-pace" dir="ltr" style="height:56px;max-width:420px">
+				<?php foreach ( $p['days'] as $d => $n ) : ?>
+					<div style="height:<?php echo esc_attr( round( 100 * $n / $max, 2 ) ); ?>%" title="<?php echo esc_attr( $d . ': ' . $n ); ?>"><span style="height:100%"></span></div>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<p>
+			<?php
+			/* translators: %s: number of URLs */
+			echo esc_html( sprintf( __( 'Old URLs visited in the last 7 days: %s.', 'wpnoinlink' ), number_format_i18n( $p['week'] ) ) ) . ' ';
+			if ( null === $p['need'] ) {
+				esc_html_e( 'When it will be finished can be estimated after a few days with visits.', 'wpnoinlink' );
+			} elseif ( $p['need'] > 14 ) {
+				/* translators: %s: number of weeks (3 or more) */
+				echo esc_html( sprintf( __( 'At this pace it takes about %s more weeks.', 'wpnoinlink' ), number_format_i18n( ceil( $p['need'] / 7 ) ) ) );
+			} else {
+				/* translators: %s: number of days */
+				echo esc_html( sprintf( _n( 'At this pace it takes about %s more day.', 'At this pace it takes about %s more days.', $p['need'], 'wpnoinlink' ), number_format_i18n( $p['need'] ) ) );
+			}
+			if ( $p['late'] ) {
+				/* translators: %s: date */
+				echo ' ' . esc_html( sprintf( __( 'The sitemap ends before that, on %s. Then upload a new export to go on with the rest.', 'wpnoinlink' ), wp_date( 'Y-m-d', $c['until'] ) ) );
+			}
+			?>
+		</p>
+		<?php
+	}
+
+	/** Button that opens ten of the old URLs and looks at their noindex. */
+	private function render_check_old() {
+		?>
+		<div id="wpnl-check-old">
+			<p><button type="button" class="button"><?php esc_html_e( 'Check 10 old URLs', 'wpnoinlink' ); ?></button> <span class="wpnl-check-state" role="status"></span></p>
+			<ul class="wpnl-check-list" hidden></ul>
+			<p class="description"><?php esc_html_e( 'Opens ten random URLs of the list one after another and checks that they answer and have noindex. It only runs when you press the button.', 'wpnoinlink' ); ?></p>
+		</div>
+		<?php
+	}
+
 	/** Last requests for the temporary sitemap. */
 	private function render_requests() {
 		$rows = WPNL_Cleanup::requests();
@@ -1816,6 +1895,7 @@ class WPNL_Admin {
 		$badges  = array(
 			'ok'     => array( 'ok', __( 'Yes', 'wpnoinlink' ) ),
 			'hidden' => array( 'warn', __( 'No', 'wpnoinlink' ) ),
+			'lost'   => array( 'warn', __( 'Not any more', 'wpnoinlink' ) ),
 		);
 		$badge   = $badges[ $r['state'] ] ?? array( '', __( 'Not known yet', 'wpnoinlink' ) );
 		$options = $headers;
@@ -1823,7 +1903,7 @@ class WPNL_Admin {
 			$options[ $header ] = '';
 		}
 		$choice = $header;
-		if ( '' === $header && 'hidden' === $r['state'] && isset( $headers[ $r['header'] ] ) ) {
+		if ( '' === $header && $r['broken'] && isset( $headers[ $r['header'] ] ) ) {
 			// Suggest what the last visits of Googlebot showed, if this request has the same header.
 			$choice  = $r['header'];
 			$proxies = implode( "\n", array_unique( array_merge( array( $remote ), $r['proxies'] ) ) );
@@ -1834,10 +1914,12 @@ class WPNL_Admin {
 		<div class="card" id="wpnl-google">
 			<h2 class="title"><?php esc_html_e( 'Is Google recognised?', 'wpnoinlink' ); ?> <span class="wpnl-badge <?php echo esc_attr( $badge[0] ); ?>"><?php echo esc_html( $badge[1] ); ?></span></h2>
 			<p><?php echo esc_html( WPNL_Crawl_Log::recognition_text( $r ) ); ?></p>
-			<?php if ( 'hidden' !== $r['state'] ) : ?>
+			<details>
+				<summary><?php esc_html_e( 'How is this checked?', 'wpnoinlink' ); ?></summary>
+				<p class="description"><?php esc_html_e( 'Only visits that call themselves Googlebot are looked at. The first confirmed one of a day is enough: after it this check writes nothing until the next day.', 'wpnoinlink' ); ?></p>
 				<p class="description"><?php esc_html_e( 'To test it now: open a page of your site that is not cached with URL inspection in Search Console, choose “Test live URL”, and reload this page.', 'wpnoinlink' ); ?></p>
-			<?php endif; ?>
-			<details<?php echo 'hidden' === $r['state'] || $behind || '' !== $header ? ' open' : ''; ?>>
+			</details>
+			<details class="wpnl-cdn"<?php echo $r['broken'] || ( $behind && 'ok' !== $r['state'] ) ? ' open' : ''; ?>>
 				<summary><?php esc_html_e( 'The site is behind a CDN or proxy', 'wpnoinlink' ); ?></summary>
 				<p>
 					<?php
@@ -1901,7 +1983,7 @@ class WPNL_Admin {
 				<?php if ( ! WPNL_Settings::value( 'crawl_log' ) ) : ?>
 					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Visits are not counted: “Log verified Googlebot crawls” is off in the settings.', 'wpnoinlink' ); ?></p></div>
 				<?php endif; ?>
-				<?php if ( 'hidden' === $google['state'] ) : ?>
+				<?php if ( $google['broken'] ) : ?>
 					<div class="notice notice-warning inline"><p><?php echo esc_html( WPNL_Crawl_Log::recognition_text( $google ) ); ?> <a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=crawl#wpnl-google' ) ); ?>"><?php esc_html_e( 'Solve this', 'wpnoinlink' ); ?></a></p></div>
 				<?php endif; ?>
 				<?php
@@ -1946,7 +2028,15 @@ class WPNL_Admin {
 						?>
 					</p>
 				<?php endif; ?>
-				<?php $this->render_requests(); ?>
+				<?php
+				if ( $pending && ! $ended ) {
+					$this->render_pace( $c );
+					if ( '' === $blocker ) {
+						$this->render_check_old();
+					}
+				}
+				$this->render_requests();
+				?>
 				<p class="description"><?php esc_html_e( 'A sitemap is a hint, Google decides when to crawl. In Search Console the number under “Excluded by noindex” rises first: that is the goal. Visits answered by a page cache are not counted here; a server log (below) adds them.', 'wpnoinlink' ); ?></p>
 				<?php if ( $c['actions'] || $c['over'] ) : ?>
 					<p class="description">

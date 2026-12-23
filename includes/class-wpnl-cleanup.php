@@ -280,6 +280,146 @@ class WPNL_Cleanup {
 	}
 
 	/**
+	 * How fast Googlebot comes back.
+	 *
+	 * @param array $c Clean-up.
+	 * @return array days (last 30 at most, 'Y-m-d' => URLs seen), week (URLs seen in the last 7 days),
+	 *               left (URLs still open), need (days still needed, null when unknown), late (more than
+	 *               the sitemap has left).
+	 */
+	public static function pace( array $c ) {
+		$now  = time();
+		$age  = max( 0, $now - (int) $c['t'] );
+		$days = array();
+		for ( $i = min( 29, (int) ceil( $age / DAY_IN_SECONDS ) ); $i >= 0; $i-- ) {
+			$days[ gmdate( 'Y-m-d', $now - $i * DAY_IN_SECONDS ) ] = 0;
+		}
+		$week = 0;
+		foreach ( array_intersect_key( self::seen(), $c['urls'] ) as $t ) {
+			$d = gmdate( 'Y-m-d', (int) $t );
+			if ( isset( $days[ $d ] ) ) {
+				++$days[ $d ];
+			}
+			$week += $now - (int) $t < 7 * DAY_IN_SECONDS ? 1 : 0;
+		}
+		$left = count( self::pending( $c ) );
+		$need = null;
+		if ( $week && $age >= 3 * DAY_IN_SECONDS ) {
+			$need = (int) ceil( $left / ( $week / min( 7, $age / DAY_IN_SECONDS ) ) );
+		}
+		return array(
+			'days' => $days,
+			'week' => $week,
+			'left' => $left,
+			'need' => $need,
+			'late' => null !== $need && $now + $need * DAY_IN_SECONDS > $c['until'],
+		);
+	}
+
+	/**
+	 * Is noindex (or none, which includes it) among robots directives for all crawlers or Googlebot?
+	 *
+	 * @param string $directives Comma-separated directives.
+	 * @return bool
+	 */
+	private static function has_noindex( $directives ) {
+		return (bool) preg_match( '/(?:^|,)\s*(?:googlebot\s*:\s*)?(?:noindex|none)\s*(?:,|$)/i', $directives );
+	}
+
+	/**
+	 * What an old URL answers, judged by what Google needs to drop it.
+	 *
+	 * @param int    $code     Status code.
+	 * @param string $robots   X-Robots-Tag header.
+	 * @param string $html     Start of the page.
+	 * @param string $location Redirect target.
+	 * @return array{0:bool,1:string} Fine or not, and why.
+	 */
+	public static function judge( $code, $robots, $html, $location = '' ) {
+		if ( in_array( $code, array( 404, 410 ), true ) ) {
+			return array( true, __( 'The page no longer exists; Google removes it.', 'wpnoinlink' ) );
+		}
+		if ( $code >= 300 && $code < 400 ) {
+			/* translators: %s: URL */
+			return array( false, sprintf( __( 'Redirects to %s, so Google does not see its noindex. That is only right if the old page is meant to be replaced.', 'wpnoinlink' ), rawurldecode( $location ) ) );
+		}
+		if ( 200 !== $code ) {
+			return array( false, __( 'Google cannot read the page. Ask your host or CDN why it is refused.', 'wpnoinlink' ) );
+		}
+		$noindex = self::has_noindex( $robots );
+		if ( ! $noindex && preg_match_all( '/<meta\b[^>]*>/i', $html, $m ) ) {
+			foreach ( $m[0] as $tag ) {
+				if ( preg_match( '/\bname\s*=\s*["\']?(robots|googlebot)\b/i', $tag ) && preg_match( '/\bcontent\s*=\s*["\']([^"\']*)/i', $tag, $value ) && self::has_noindex( $value[1] ) ) {
+					$noindex = true;
+					break;
+				}
+			}
+		}
+		return $noindex
+			? array( true, __( 'Opens and has noindex.', 'wpnoinlink' ) )
+			: array( false, __( 'Opens without noindex, so Google keeps it. Purge the page cache; if that does not help, another plugin or the CDN removes the noindex.', 'wpnoinlink' ) );
+	}
+
+	/**
+	 * Do two addresses differ only in http/https, www or a trailing slash?
+	 *
+	 * @param string $a URL.
+	 * @param string $b URL.
+	 * @return bool
+	 */
+	public static function same_page( $a, $b ) {
+		$keys = array();
+		foreach ( array( $a, $b ) as $url ) {
+			$p      = wp_parse_url( $url );
+			$p      = is_array( $p ) ? $p : array();
+			$keys[] = self::key( 'http://' . ( $p['host'] ?? '' ) . rtrim( $p['path'] ?? '', '/' ) . '/?' . ( $p['query'] ?? '' ) );
+		}
+		return $keys[0] === $keys[1];
+	}
+
+	/**
+	 * Open an old URL like a visitor who is not logged in.
+	 *
+	 * @param string $url    URL of the clean-up.
+	 * @param bool   $follow Follow one redirect to another spelling of the same address.
+	 * @return array ok, code, text.
+	 */
+	public static function check_url( $url, $follow = true ) {
+		$res = wp_remote_get(
+			$url,
+			array(
+				'timeout'             => 20,
+				'redirection'         => 0,
+				'limit_response_size' => 512 * 1024,
+				'sslverify'           => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- core filter.
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			return array(
+				'ok'   => false,
+				'code' => 0,
+				'text' => __( 'The server could not open the page:', 'wpnoinlink' ) . ' ' . $res->get_error_message(),
+			);
+		}
+		$code   = (int) wp_remote_retrieve_response_code( $res );
+		$robots = wp_remote_retrieve_header( $res, 'x-robots-tag' );
+		$to     = wp_remote_retrieve_header( $res, 'location' );
+		$to     = is_array( $to ) ? (string) end( $to ) : (string) $to;
+		if ( $follow && $code >= 300 && $code < 400 && '' !== $to ) {
+			$next = WP_Http::make_absolute_url( $to, $url );
+			if ( self::same_page( $next, $url ) ) {
+				return self::check_url( $next, false );
+			}
+		}
+		$answer = self::judge( $code, implode( ', ', (array) $robots ), (string) wp_remote_retrieve_body( $res ), $to );
+		return array(
+			'ok'   => $answer[0],
+			'code' => $code,
+			'text' => $answer[1],
+		);
+	}
+
+	/**
 	 * Address of the sitemap. The token keeps the list of old URLs out of sight.
 	 *
 	 * @param array $c Clean-up.

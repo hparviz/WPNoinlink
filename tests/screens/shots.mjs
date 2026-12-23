@@ -181,6 +181,11 @@ async function run() {
 	await open( tools );
 	await shot( 'guide/cleanup.webp', [ '#wpnl-cleanup' ], { pins: [ '#wpnl-cleanup input[type=file]', '#wpnl-old-sitemap', '#wpnl-cleanup .wpnl-progress' ] } );
 	await open( tools );
+	await js( "document.querySelector( '#wpnl-check-old button' ).click()" );
+	await until( 'check of old URLs', () => js( "! document.querySelector( '#wpnl-check-old button' ).disabled && document.querySelectorAll( '.wpnl-check-list li' ).length === 10" ), 150 );
+	await js( "document.querySelectorAll( '.wpnl-check-list li:nth-child(n+4)' ).forEach( ( l ) => l.remove() )" );
+	await shot( 'guide/check-old.webp', [ '#wpnl-check-old' ], { pad: 2 } );
+	await open( tools );
 	await shot( 'guide/exports.webp', [ '#wpnl-exports' ] );
 	await open( tools );
 	await shot( 'guide/bgscan.webp', [ '#wpnl-bgscan' ] );

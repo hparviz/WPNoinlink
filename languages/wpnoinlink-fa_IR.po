@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.14.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.15.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1811,11 +1811,6 @@ msgstr "پاک‌سازی آدرس‌های قدیمی WPNoinlink در حال ا
 
 #: includes/class-wpnl-crawl-log.php
 #, php-format
-msgid "Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that."
-msgstr "گوگل شناخته می‌شود: %1$s بازدید Googlebot در ۱۴ روز گذشته تأیید شد. %2$s بازدید دیگر فقط خودش را Googlebot معرفی کرده بود؛ ربات‌های دیگر زیاد این کار را می‌کنند."
-
-#: includes/class-wpnl-crawl-log.php
-#, php-format
 msgid "Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion."
 msgstr "بازدیدهایی که در ۱۴ روز گذشته خود را Googlebot معرفی کرده‌اند: %s. هنوز هیچ‌کدام به‌عنوان گوگل تأیید نشده، ولی این تعداد برای نتیجه‌گیری کم است."
 
@@ -1961,3 +1956,97 @@ msgstr "ذخیره"
 #: includes/class-wpnl-admin.php
 msgid "Solve this"
 msgstr "رفع مشکل"
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google is recognised. Last confirmation: %s."
+msgstr "گوگل شناخته می‌شود. آخرین تأیید: %s."
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google was last confirmed on %1$s. Since then %2$s visits called themselves Googlebot and none could be confirmed. Did the CDN or the hosting change? If it now hides the address of the visitors, the Googlebot report and the clean-up count nothing."
+msgstr "آخرین بار گوگل در تاریخ %1$s تأیید شد. از آن زمان %2$s بازدید خودش را Googlebot معرفی کرده و هیچ‌کدام تأیید نشده است. آیا CDN یا هاست عوض شده است؟ اگر حالا آدرس بازدیدکننده‌ها را پنهان می‌کند، گزارش Googlebot و پاک‌سازی چیزی نمی‌شمارند."
+
+#: includes/class-wpnl-cleanup.php
+msgid "The page no longer exists; Google removes it."
+msgstr "این صفحه دیگر وجود ندارد؛ گوگل آن را حذف می‌کند."
+
+#: includes/class-wpnl-cleanup.php
+#, php-format
+msgid "Redirects to %s, so Google does not see its noindex. That is only right if the old page is meant to be replaced."
+msgstr "به %s ریدایرکت می‌شود و گوگل noindex آن را نمی‌بیند. این فقط وقتی درست است که صفحه جدید قرار است جای صفحه قدیمی را بگیرد."
+
+#: includes/class-wpnl-cleanup.php
+msgid "Google cannot read the page. Ask your host or CDN why it is refused."
+msgstr "گوگل نمی‌تواند این صفحه را بخواند. از هاست یا CDN بپرسید چرا جواب درستی داده نمی‌شود."
+
+#: includes/class-wpnl-cleanup.php
+msgid "Opens and has noindex."
+msgstr "باز می‌شود و noindex دارد."
+
+#: includes/class-wpnl-cleanup.php
+msgid "Opens without noindex, so Google keeps it. Purge the page cache; if that does not help, another plugin or the CDN removes the noindex."
+msgstr "بدون noindex باز می‌شود و گوگل آن را نگه می‌دارد. کش صفحه‌ها را پاک کنید؛ اگر درست نشد، افزونه دیگری یا CDN تگ noindex را حذف می‌کند."
+
+#: includes/class-wpnl-cleanup.php
+msgid "The server could not open the page:"
+msgstr "سرور نتوانست صفحه را باز کند:"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Checking … %1$d of %2$d"
+msgstr "در حال بررسی … %1$d از %2$d"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$d of %2$d checked URLs are fine."
+msgstr "%1$d از %2$d آدرس بررسی‌شده مشکلی ندارند."
+
+#: includes/class-wpnl-admin.php
+msgid "The check was interrupted. Reload the page and try again."
+msgstr "بررسی قطع شد. صفحه را دوباره باز کنید و باز امتحان کنید."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Old URLs visited in the last 7 days: %s."
+msgstr "آدرس‌های قدیمی دیده‌شده در ۷ روز اخیر: %s."
+
+#: includes/class-wpnl-admin.php
+msgid "When it will be finished can be estimated after a few days with visits."
+msgstr "زمان پایان بعد از چند روز بازدید قابل تخمین است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "At this pace it takes about %s more weeks."
+msgstr "با این سرعت حدود %s هفته دیگر تمام می‌شود."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "At this pace it takes about %s more day."
+msgid_plural "At this pace it takes about %s more days."
+msgstr[0] "با این سرعت حدود %s روز دیگر تمام می‌شود."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The sitemap ends before that, on %s. Then upload a new export to go on with the rest."
+msgstr "نقشه سایت زودتر از آن، در تاریخ %s، تمام می‌شود. آن وقت یک خروجی جدید آپلود کنید تا بقیه آدرس‌ها هم ادامه پیدا کنند."
+
+#: includes/class-wpnl-admin.php
+msgid "Check 10 old URLs"
+msgstr "بررسی ۱۰ آدرس قدیمی"
+
+#: includes/class-wpnl-admin.php
+msgid "Opens ten random URLs of the list one after another and checks that they answer and have noindex. It only runs when you press the button."
+msgstr "ده آدرس تصادفی از لیست را یکی‌یکی باز می‌کند و بررسی می‌کند که جواب می‌دهند و noindex دارند. فقط با زدن دکمه اجرا می‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "Not any more"
+msgstr "دیگر نه"
+
+#: includes/class-wpnl-admin.php
+msgid "How is this checked?"
+msgstr "چطور بررسی می‌شود؟"
+
+#: includes/class-wpnl-admin.php
+msgid "Only visits that call themselves Googlebot are looked at. The first confirmed one of a day is enough: after it this check writes nothing until the next day."
+msgstr "فقط بازدیدهایی بررسی می‌شوند که خودشان را Googlebot معرفی کنند. اولین بازدید تأییدشده هر روز کافی است: بعد از آن، این بررسی تا روز بعد چیزی ذخیره نمی‌کند."

@@ -39,6 +39,9 @@ class WPNL_Crawl_Log {
 	/** From this many visits on, "none confirmed" is taken for a problem of the site. */
 	const SEEN_MIN = 5;
 
+	/** Days without a confirmed visit after which unconfirmed ones are taken for a new problem. */
+	const LOST_DAYS = 4;
+
 	/** Most candidate rules kept. */
 	const SUGGEST_MAX = 200;
 
@@ -329,7 +332,8 @@ class WPNL_Crawl_Log {
 	}
 
 	/**
-	 * Count a visit that calls itself Googlebot.
+	 * Count a visit that calls itself Googlebot. The first confirmed visit of a day proves that
+	 * everything works, so nothing more is written until the next day.
 	 *
 	 * @param bool $ok Confirmed.
 	 */
@@ -338,8 +342,11 @@ class WPNL_Crawl_Log {
 		$seen = ( is_array( $seen ) ? $seen : array() ) + array( 'days' => array(), 'proxies' => array() );
 		$day  = gmdate( 'Y-m-d' );
 		$row  = $seen['days'][ $day ] ?? array( 0, 0 );
-		if ( ! $ok && $row[1] >= self::SEEN_MAX ) {
+		if ( $row[0] || ( ! $ok && $row[1] >= self::SEEN_MAX ) ) {
 			return;
+		}
+		if ( $ok ) {
+			$seen['last'] = time();
 		}
 		++$row[ $ok ? 0 : 1 ];
 		$seen['days'][ $day ] = $row;
@@ -368,26 +375,38 @@ class WPNL_Crawl_Log {
 	/**
 	 * Does the plugin recognise Google on this site? (Last 14 days.)
 	 *
-	 * @return array state (none | few | hidden | ok), ok, no, header (that held Google's address), proxies.
+	 * @return array state (none | few | hidden | lost | ok), broken (hidden or lost), ok, no, last (time of the
+	 *               last confirmed visit counted), header (that held Google's address), proxies.
 	 */
 	public static function recognition() {
 		$seen = get_option( self::SEEN_OPTION );
 		$seen = ( is_array( $seen ) ? $seen : array() ) + array( 'days' => array(), 'proxies' => array(), 'header' => '' );
 		$ok   = 0;
 		$no   = 0;
+		$last = '';
+		$late = 0; // Unconfirmed ones since the last day with a confirmed visit.
+		$days = $seen['days'];
+		ksort( $days );
 		$min  = gmdate( 'Y-m-d', time() - self::SEEN_DAYS * DAY_IN_SECONDS );
-		foreach ( $seen['days'] as $d => $row ) {
+		foreach ( $days as $d => $row ) {
 			if ( $d > $min ) {
-				$ok += (int) $row[0];
-				$no += (int) $row[1];
+				$ok  += (int) $row[0];
+				$no  += (int) $row[1];
+				$late = $row[0] ? 0 : $late + (int) $row[1];
+				$last = $row[0] ? $d : $last;
 			}
 		}
 		$state = 'ok';
 		if ( ! $ok ) {
 			$state = $no >= self::SEEN_MIN ? 'hidden' : ( $no ? 'few' : 'none' );
+		} elseif ( $late >= self::SEEN_MIN && $last <= gmdate( 'Y-m-d', time() - self::LOST_DAYS * DAY_IN_SECONDS ) ) {
+			$state = 'lost';
+			$no    = $late;
 		}
 		return array(
 			'state'   => $state,
+			'broken'  => in_array( $state, array( 'hidden', 'lost' ), true ),
+			'last'    => $ok ? (int) ( $seen['last'] ?? min( time(), strtotime( $last . ' 12:00 UTC' ) ) ) : 0,
 			'ok'      => $ok,
 			'no'      => $no,
 			'header'  => (string) $seen['header'],
@@ -405,8 +424,11 @@ class WPNL_Crawl_Log {
 		$no = number_format_i18n( $r['no'] );
 		switch ( $r['state'] ) {
 			case 'ok':
-				/* translators: 1: confirmed visits, 2: visits that could not be confirmed */
-				return sprintf( __( 'Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that.', 'wpnoinlink' ), number_format_i18n( $r['ok'] ), $no );
+				/* translators: %s: date and time */
+				return sprintf( __( 'Google is recognised. Last confirmation: %s.', 'wpnoinlink' ), wp_date( 'Y-m-d H:i', $r['last'] ) );
+			case 'lost':
+				/* translators: 1: date, 2: number of visits */
+				return sprintf( __( 'Google was last confirmed on %1$s. Since then %2$s visits called themselves Googlebot and none could be confirmed. Did the CDN or the hosting change? If it now hides the address of the visitors, the Googlebot report and the clean-up count nothing.', 'wpnoinlink' ), wp_date( 'Y-m-d', $r['last'] ), $no );
 			case 'few':
 				/* translators: %s: number of visits */
 				return sprintf( __( 'Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion.', 'wpnoinlink' ), $no );

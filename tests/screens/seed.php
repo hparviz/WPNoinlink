@@ -28,7 +28,11 @@ $c['token'] = '1a2b3c4d5e6f7a8b';
 $c['read']  = time() - DAY_IN_SECONDS;
 $c['t']     = time() - 12 * DAY_IN_SECONDS;
 update_option( WPNL_Cleanup::OPTION, $c, false );
-WPNL_Cleanup::mark( array_fill_keys( array_slice( $urls, 0, 420 ), time() - 3600 ) );
+$i = 0;
+foreach ( array( 6, 14, 22, 31, 27, 38, 44, 41, 52, 47, 55, 43 ) as $d => $n ) {
+	WPNL_Cleanup::mark( array_fill_keys( array_slice( $urls, $i, $n ), time() - ( 11 - $d ) * DAY_IN_SECONDS - 60 ) );
+	$i += $n;
+}
 
 // Requests for the sitemap, and visits of Googlebot that a CDN hides.
 $rows = array();
@@ -65,3 +69,7 @@ for ( $d = 44; $d >= 0; $d-- ) {
 	);
 }
 update_option( WPNL_Crawl_Log::OPTION, $log, false );
+
+// Requests of the site to itself are visits without a login; Playground would log them in with a redirect.
+wp_mkdir_p( WPMU_PLUGIN_DIR );
+file_put_contents( WPMU_PLUGIN_DIR . '/shots.php', "<?php\nadd_filter( 'http_request_args', static function ( \$a ) {\n\t\$a['cookies'][] = new WP_Http_Cookie( array( 'name' => 'playground_auto_login_already_happened', 'value' => '1' ) );\n\treturn \$a;\n} );\n" );

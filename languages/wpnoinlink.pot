@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.14.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.15.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1819,11 +1819,6 @@ msgstr ""
 
 #: includes/class-wpnl-crawl-log.php
 #, php-format
-msgid "Google is recognised: %1$s visits of Googlebot were confirmed in the last 14 days. %2$s more only called themselves Googlebot; other bots often do that."
-msgstr ""
-
-#: includes/class-wpnl-crawl-log.php
-#, php-format
 msgid "Visits that called themselves Googlebot in the last 14 days: %s. None could be confirmed as Google so far. That is too few to draw a conclusion."
 msgstr ""
 
@@ -1968,4 +1963,99 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Solve this"
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google is recognised. Last confirmation: %s."
+msgstr ""
+
+#: includes/class-wpnl-crawl-log.php
+#, php-format
+msgid "Google was last confirmed on %1$s. Since then %2$s visits called themselves Googlebot and none could be confirmed. Did the CDN or the hosting change? If it now hides the address of the visitors, the Googlebot report and the clean-up count nothing."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "The page no longer exists; Google removes it."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+#, php-format
+msgid "Redirects to %s, so Google does not see its noindex. That is only right if the old page is meant to be replaced."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "Google cannot read the page. Ask your host or CDN why it is refused."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "Opens and has noindex."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "Opens without noindex, so Google keeps it. Purge the page cache; if that does not help, another plugin or the CDN removes the noindex."
+msgstr ""
+
+#: includes/class-wpnl-cleanup.php
+msgid "The server could not open the page:"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Checking … %1$d of %2$d"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$d of %2$d checked URLs are fine."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The check was interrupted. Reload the page and try again."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Old URLs visited in the last 7 days: %s."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "When it will be finished can be estimated after a few days with visits."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "At this pace it takes about %s more weeks."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "At this pace it takes about %s more day."
+msgid_plural "At this pace it takes about %s more days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The sitemap ends before that, on %s. Then upload a new export to go on with the rest."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Check 10 old URLs"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Opens ten random URLs of the list one after another and checks that they answer and have noindex. It only runs when you press the button."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Not any more"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "How is this checked?"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Only visits that call themselves Googlebot are looked at. The first confirmed one of a day is enough: after it this check writes nothing until the next day."
 msgstr ""
