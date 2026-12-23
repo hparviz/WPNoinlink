@@ -1,0 +1,56 @@
+name: Publish on WordPress.org
+
+# Started by hand only: Actions > Publish on WordPress.org > Run workflow.
+# Sends the noinlink.zip of a GitHub release (built and tested there) to the WordPress.org plugin
+# directory, with the icon, banner and screenshots of .wordpress-org/.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version, for example 1.17.3'
+        required: true
+        type: string
+      mode:
+        description: 'check = only show what would change'
+        required: true
+        type: choice
+        options: [check, publish]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org
+  cancel-in-progress: false
+
+jobs:
+  wordpress-org:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Subversion
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq subversion
+
+      - name: Download the released zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "wordpress-org-v$VERSION" --pattern noinlink.zip --dir "$RUNNER_TEMP"
+
+      - name: Show what would change
+        if: inputs.mode == 'check'
+        run: bash bin/wporg-publish.sh "$RUNNER_TEMP/noinlink.zip" "$VERSION" check
+
+      - name: Publish
+        if: inputs.mode == 'publish'
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: bash bin/wporg-publish.sh "$RUNNER_TEMP/noinlink.zip" "$VERSION" publish
