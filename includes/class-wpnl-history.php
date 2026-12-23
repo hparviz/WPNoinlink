@@ -100,6 +100,16 @@ class WPNL_History {
 	}
 
 	/**
+	 * A line of diff() as HTML. The rule at its end reads left to right: in Persian "?color" would show as "color?".
+	 *
+	 * @param string $text Text of a change.
+	 * @return string
+	 */
+	public static function html( $text ) {
+		return (string) preg_replace( '~: ([?/*]\S*)$~', ': <bdi dir="ltr">$1</bdi>', esc_html( $text ) );
+	}
+
+	/**
 	 * What changed between two versions of the settings.
 	 *
 	 * @param array $a Before.

@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.15.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.15.1 =
+* The guide now explains every section step by step: what it is for, which buttons to press, how to read the result and what to do about a warning. It covers the settings that had no explanation, Site Health, the dashboard widget, the settings history and WP-CLI, with five new pictures.
+* Fixed: in Persian, the settings history showed rules such as "?color" with the question mark on the wrong side.
 
 = 1.15.0 =
 * New in "Clean up old URLs in Google": how many old URLs Googlebot visited on each of the last days, and about how long the rest takes. It also tells you when the sitemap would end before that.

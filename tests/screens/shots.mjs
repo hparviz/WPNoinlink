@@ -211,6 +211,27 @@ async function run() {
 
 	await open( `${ page }&tab=crawl` );
 	await shot( 'guide/crawl.webp', [ '.wpnl-compare', '.wpnl-compare ~ .card' ] );
+	await open( `${ page }&tab=crawl` );
+	await shot( 'guide/crawl-suggest.webp', [ '#wpnl-crawl-suggestions' ] );
+	await open( tools );
+	await js( "document.querySelectorAll( '.wpnl-history-item:nth-of-type(n+4)' ).forEach( ( e ) => e.remove() )" );
+	await shot( 'guide/history.webp', [ '#wpnl-history' ] );
+
+	// A shop with a known theme and plugins (see seed.php).
+	await cdp( 'Network.setCookie', { url: base, name: 'shots_detect', value: '1' } );
+	await open( page );
+	await shot( 'guide/detected.webp', [ '.wpnl-detect' ] );
+	await open( '/wp-admin/index.php' );
+	await shot( 'guide/dashboard.webp', [ '#wpnl_dashboard' ] );
+	await open( '/wp-admin/site-health.php' );
+	const issues = "[ ...document.querySelectorAll( '#health-check-issues-recommended .health-check-accordion-heading' ) ].filter( ( h ) => /WPNoinlink/.test( h.textContent ) )";
+	await until( 'Site Health', () => js( `${ issues }.length >= 2` ), 60 );
+	await js( `(() => {
+		const own = ${ issues };
+		document.querySelectorAll( '#health-check-issues-recommended .health-check-accordion-heading' ).forEach( ( h ) => { if ( ! own.includes( h ) ) { h.nextElementSibling.remove(); h.remove(); } } );
+		own.forEach( ( h ) => { if ( h.nextElementSibling.querySelector( 'form' ) ) h.querySelector( 'button' ).click(); } );
+	})()` );
+	await shot( 'guide/health.webp', [ '#health-check-issues-recommended .health-check-accordion' ] );
 }
 
 const watchdog = setTimeout( () => { console.error( 'Too slow, giving up.' ); stop( 1 ); }, 10 * 60e3 );
