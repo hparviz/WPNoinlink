@@ -117,6 +117,11 @@ function wpnl_it_run( $group ) {
 		return $out;
 	}
 	if ( 'ip_off' === $group ) {
+		$check = WPNL_Cleanup::check_url( home_url( '/shop/?orderby=price' ) );
+		$ok( 'old URL check: hidden URL has noindex', $check['ok'] && 200 === $check['code'], wp_json_encode( $check ) );
+		$check = WPNL_Cleanup::check_url( home_url( '/sample-page/' ) );
+		$ok( 'old URL check: normal page has none', ! $check['ok'] && 200 === $check['code'], wp_json_encode( $check ) );
+		$ok( 'old URL check: missing page is fine', WPNL_Cleanup::check_url( home_url( '/no-such-page-here/' ) )['ok'] );
 		$rows = array_map(
 			static function ( $r ) {
 				return $r['w'] . $r['c'];
@@ -125,9 +130,9 @@ function wpnl_it_run( $group ) {
 		);
 		$ok( 'ip: Google through the CDN, a fake, and an old address', array( 'google404', 'claim200', 'google200' ) === $rows, wp_json_encode( $rows ) );
 		$r = WPNL_Crawl_Log::recognition();
-		$ok( 'recognition: every visit is counted once', array( 'ok', 2, 1 ) === array( $r['state'], $r['ok'], $r['no'] ), wp_json_encode( $r ) );
+		$ok( 'recognition: one confirmed visit a day is enough', array( 'ok', 1, 0 ) === array( $r['state'], $r['ok'], $r['no'] ), wp_json_encode( $r ) );
 		$ok( 'report tab shows the card', array() === wpnl_it_missing( 'crawl', array( 'id="wpnl-google"', 'name="wpnl_ip_proxies"', 'X-Real-IP' ) ), wp_json_encode( wpnl_it_missing( 'crawl', array( 'id="wpnl-google"', 'name="wpnl_ip_proxies"', 'X-Real-IP' ) ) ) );
-		$ok( 'tools tab shows the requests', array() === wpnl_it_missing( 'tools', array( 'wpnl-requests', '<code>404</code>', '<code>200</code>' ) ) );
+		$ok( 'tools tab shows the requests', array() === wpnl_it_missing( 'tools', array( 'wpnl-requests', '<code>404</code>', '<code>200</code>', 'id="wpnl-check-old"', 'wpnl-pace' ) ) );
 		wpnl_it_set( array( 'ip_header' => '', 'ip_proxies' => '' ) );
 		return $out;
 	}

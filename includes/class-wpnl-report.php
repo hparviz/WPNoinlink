@@ -68,7 +68,21 @@ class WPNL_Report {
 			'compare' => WPNL_Stats::compare( $days ),
 			'dry'     => WPNL_Settings::value( 'dry_run' ) ? WPNL_Stats::dry() : null,
 			'cleanup' => WPNL_Cleanup::status(),
+			'google'  => self::google_problem(),
 		);
+	}
+
+	/**
+	 * Warning when Googlebot cannot be told from fake ones any more.
+	 *
+	 * @return string '' without a problem.
+	 */
+	private static function google_problem() {
+		if ( ! WPNL_Settings::value( 'crawl_log' ) ) {
+			return '';
+		}
+		$r = WPNL_Crawl_Log::recognition();
+		return $r['broken'] ? WPNL_Crawl_Log::recognition_text( $r ) : '';
 	}
 
 	/**
@@ -109,6 +123,9 @@ class WPNL_Report {
 			$html .= '<tr style="border-bottom:1px solid #eee"><td>' . esc_html( $label ) . '</td><td style="font-weight:bold" dir="' . ( preg_match( '~^[+-]~', $value ) ? 'ltr' : 'auto' ) . '">' . esc_html( $value ) . '</td></tr>';
 		}
 		$html .= '</table>';
+		if ( '' !== $d['google'] ) {
+			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html( $d['google'] ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=crawl#wpnl-google' ) ) . '">' . esc_html__( 'Solve this', 'wpnoinlink' ) . '</a></p>';
+		}
 		$todo  = $d['cleanup'] ? WPNL_Cleanup::message( $d['cleanup']['state'] ) : '';
 		if ( '' !== $todo ) {
 			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html__( 'Clean up old URLs in Google', 'wpnoinlink' ) . ': ' . esc_html( $todo ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-cleanup' ) ) . '">' . esc_html__( 'Open', 'wpnoinlink' ) . '</a></p>';

@@ -146,7 +146,7 @@ class WPNL_Health {
 	 */
 	public static function google_test() {
 		$r = WPNL_Crawl_Log::recognition();
-		if ( 'hidden' === $r['state'] ) {
+		if ( $r['broken'] ) {
 			return self::result( 'wpnl_google', 'recommended', __( 'WPNoinlink cannot recognise Googlebot on this site', 'wpnoinlink' ), WPNL_Crawl_Log::recognition_text( $r ), 'crawl' );
 		}
 		return self::result( 'wpnl_google', 'good', __( 'WPNoinlink has no problem recognising Googlebot', 'wpnoinlink' ), WPNL_Crawl_Log::recognition_text( $r ) );

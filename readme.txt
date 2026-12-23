@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.15.0 =
+* New in "Clean up old URLs in Google": how many old URLs Googlebot visited on each of the last days, and about how long the rest takes. It also tells you when the sitemap would end before that.
+* New in the same card: "Check 10 old URLs" opens ten random URLs of the list one after another and shows whether they answer and have noindex. It only runs when you press the button.
+* "Is Google recognised?" writes to the database only until the first confirmed visit of the day, and warns when Google was recognised before and no longer is. The weekly e-mail and the dashboard widget show the warning too.
 
 = 1.14.0 =
 * New in the Googlebot tab: "Is Google recognised?". It shows how many visits that called themselves Googlebot could be confirmed. When a CDN other than Cloudflare hides the visitors' addresses, choose the header that holds them and enter the addresses of the CDN; the header is only believed from there. Site Health warns when no visit can be confirmed.

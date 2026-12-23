@@ -36,6 +36,68 @@
 	}
 
 	/* ------------------------------------------------------------------
+	 * Clean-up: open ten old URLs, one after another.
+	 * ---------------------------------------------------------------- */
+	(function checkOld() {
+		var box = document.getElementById('wpnl-check-old');
+		if (!box) return;
+		var btn = box.querySelector('button');
+		var state = box.querySelector('.wpnl-check-state');
+		var list = box.querySelector('.wpnl-check-list');
+
+		function ask(key) {
+			var body = new FormData();
+			body.append('action', 'wpnl_check_old');
+			body.append('nonce', cfg.old);
+			body.append('key', key);
+			return fetchTimeout(cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body }, 40000)
+				.then(function (r) { return r.json(); })
+				.then(function (j) {
+					if (!j || !j.success) throw new Error('check');
+					return j.data;
+				});
+		}
+
+		function row(d) {
+			var li = document.createElement('li');
+			var code = document.createElement('code');
+			code.className = 'wpnl-badge ' + (d.ok ? 'ok' : 'warn');
+			code.textContent = d.code || '—';
+			var url = document.createElement('span');
+			url.dir = 'ltr';
+			url.className = 'wpnl-check-url';
+			url.textContent = d.url;
+			var text = document.createElement('div');
+			text.textContent = d.text;
+			li.append(code, ' ', url, text);
+			list.append(li);
+		}
+
+		btn.addEventListener('click', function () {
+			btn.disabled = true;
+			list.textContent = '';
+			list.hidden = false;
+			state.textContent = '…';
+			ask('').then(function (keys) {
+				var fine = 0;
+				return keys.reduce(function (p, key, i) {
+					return p.then(function () {
+						state.textContent = fmt(cfg.i18n.old_running, i + 1, keys.length);
+						return ask(key);
+					}).then(function (d) {
+						fine += d.ok ? 1 : 0;
+						row(d);
+					});
+				}, Promise.resolve()).then(function () {
+					state.textContent = fmt(cfg.i18n.old_done, fine, keys.length);
+				});
+			}).catch(function () {
+				state.textContent = cfg.i18n.old_failed;
+			}).then(function () { btn.disabled = false; });
+		});
+	})();
+
+	/* ------------------------------------------------------------------
 	 * Live preview: count the links of a real page that the unsaved form would hide.
 	 * ---------------------------------------------------------------- */
 	(function preview() {
