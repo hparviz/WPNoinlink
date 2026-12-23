@@ -261,12 +261,27 @@ class WPNL_Admin {
 			'data-*'   => true,
 		);
 		return array(
-			'a'    => $attrs,
-			'span' => array(
+			'a'      => $attrs,
+			'button' => $attrs,
+			'span'   => array(
 				'class'  => true,
 				'data-*' => true,
 			),
 		);
+	}
+
+	/**
+	 * Links of a page and the marks around them, sanitized. Only these tags go through wp_kses():
+	 * since WordPress 7.2 it drops everything inside a tag that is not allowed, so a whole page
+	 * would come out without links.
+	 *
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	public static function preview_html( $html ) {
+		$html = preg_replace( '~<(script|style|textarea|template)\b.*?</\1\s*>|<!--.*?-->~is', '', substr( $html, 0, 4 * MB_IN_BYTES ) );
+		preg_match_all( '~<(?:a|span|button)\s[^>]*>|</(?:a|span|button)\s*>~i', (string) $html, $m );
+		return wp_kses( implode( '', $m[0] ), self::preview_tags() );
 	}
 
 	/**
@@ -657,7 +672,7 @@ class WPNL_Admin {
 		check_ajax_referer( 'wpnl_preview', 'nonce' );
 		$url = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
 		// Page HTML read by the browser: only the links (and the marks around them) are kept.
-		$html = isset( $_POST['html'] ) ? wp_kses( substr( (string) wp_unslash( $_POST['html'] ), 0, 4 * MB_IN_BYTES ), self::preview_tags() ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by wp_kses().
+		$html = isset( $_POST['html'] ) ? self::preview_html( (string) wp_unslash( $_POST['html'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by wp_kses() in preview_html().
 		// Unsaved settings form: decoded, then every value is cleaned and only the rule fields are used.
 		$form = isset( $_POST['form'] ) ? json_decode( WPNL_Settings::clean_text( wp_unslash( $_POST['form'] ) ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by clean_text().
 		$form = is_array( $form ) ? map_deep( $form, array( 'WPNL_Settings', 'clean_text' ) ) : array();
