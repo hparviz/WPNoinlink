@@ -53,8 +53,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Font
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-roboto
+      - name: Fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-roboto fonts-vazirmatn
       - name: Install WordPress Playground (pinned by package-lock.json)
         working-directory: tests/integration
         run: npm ci --ignore-scripts --no-audit --no-fund
