@@ -201,15 +201,21 @@
 			var url = select.value;
 			out.textContent = cfg.i18n.pv_loading;
 			box.classList.add('is-loading');
-			pageHtml(url).then(function (html) {
+			function ask(html) {
 				var body = new FormData();
 				body.append('action', 'wpnl_preview');
 				body.append('nonce', cfg.preview);
 				body.append('url', url);
 				body.append('form', JSON.stringify(formData()));
 				if (html) body.append('html', html);
-				return fetchTimeout(cfg.ajax, { method: 'POST', body: body, credentials: 'same-origin' }, 30000);
-			}).then(function (r) { return r.json(); }).then(function (j) {
+				return fetchTimeout(cfg.ajax, { method: 'POST', body: body, credentials: 'same-origin' }, 30000)
+					.then(function (r) { return r.json(); });
+			}
+			pageHtml(url).then(function (html) {
+				if (!html) return ask('');
+				// Firewalls of some hosts refuse a request that contains HTML: then the server opens the page itself.
+				return ask(html).catch(function () { cache[url] = ''; return ask(''); });
+			}).then(function (j) {
 				if (my !== seq) return;
 				box.classList.remove('is-loading');
 				if (!j || !j.success) throw new Error('preview');
