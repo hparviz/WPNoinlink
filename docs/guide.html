@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.16.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.17.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -237,7 +237,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.16.0 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.17.0 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -246,7 +246,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <table>
       <tr><th style="width:190px">تب</th><th>چه چیزی آنجاست؟</th></tr>
       <tr><td><b>تنظیمات</b></td><td><a href="#test">تست آدرس</a>، روشن و خاموش کردن، <a href="#dry-run">حالت آزمایشی</a>، <a href="#detected">شناسایی قالب و افزونه‌ها</a>، <a href="#presets">قوانین آماده</a>، <a href="#custom">قوانین شما</a>، <a href="#preview">پیش‌نمایش زنده</a>، <a href="#output">خروجی</a>، <a href="#automation">خودکارسازی</a></td></tr>
-      <tr><td><b>ابزارها</b></td><td><a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a></td></tr>
+      <tr><td><b>ابزارها</b></td><td><a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a></td></tr>
       <tr><td><b>گزارش خزش Googlebot</b></td><td><a href="#google-check">گوگل شناخته می‌شود؟</a>، <a href="#crawl">قبل و بعد و نمودار</a>، <a href="#crawl-suggest">پیشنهاد قانون از خزش</a></td></tr>
       <tr><td><b>بیرون از این صفحه</b></td><td><a href="#health">سلامت سایت و ابزارک پیشخوان</a>، <a href="#adminbar">نوار مدیریت</a>، <a href="#editor">ویرایشگر</a></td></tr>
     </table>
@@ -317,6 +317,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><code>?filter_*</code></td><td>ستاره یعنی «هر چیزی»؛ در نام و مقدار</td><td><code>?filter_size=xl</code></td></tr>
       <tr><td><code>/cart*</code></td><td>مسیر نسبت به آدرس سایت</td><td><code>/cart/</code> و <code>/cart/?x=1</code></td></tr>
       <tr><td><code>*/feed/</code></td><td>هر مسیری که به <code>/feed/</code> ختم شود</td><td><code>/blog/post/feed/</code></td></tr>
+      <tr><td><code>/brand/samsung/?</code></td><td>فقط در <b>استثناها</b> (نسخه 1.17): همین صفحه، بدون پارامتر</td><td><code>/brand/samsung/</code>، ولی نه <code>/brand/samsung/?orderby=price</code></td></tr>
       <tr><td><code>regex:...</code></td><td>عبارت منظم روی آدرس کامل</td><td>—</td></tr>
       <tr><td><code># ...</code></td><td>توضیح؛ نادیده گرفته می‌شود</td><td>—</td></tr>
     </table>
@@ -509,9 +510,11 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <a href="#cleanup"><span>۹-۱۰</span>پاک‌سازی آدرس‌های قدیمی</a>
       <a href="#access-log"><span>۹-۱۱</span>لاگ سرور</a>
       <a href="#exports"><span>۹-۱۲</span>مقایسه خروجی‌ها</a>
-      <a href="#history"><span>۹-۱۳</span>تاریخچه تنظیمات</a>
-      <a href="#health"><span>۹-۱۴</span>سلامت سایت و ابزارک</a>
-      <a href="#cli"><span>۹-۱۵</span>دستورهای WP-CLI</a>
+      <a href="#clicks"><span>۹-۱۳</span>صفحه‌های پنهان با کلیک</a>
+      <a href="#watch"><span>۹-۱۴</span>بررسی هفتگی noindex</a>
+      <a href="#history"><span>۹-۱۵</span>تاریخچه تنظیمات</a>
+      <a href="#health"><span>۹-۱۶</span>سلامت سایت و ابزارک</a>
+      <a href="#cli"><span>۹-۱۷</span>دستورهای WP-CLI</a>
     </nav>
 
     <h3 id="analyzer">۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
@@ -685,11 +688,12 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <table>
       <tr><th style="width:190px">ابزار</th><th>چه می‌کند و چطور استفاده کنید؟</th><th>بار سرور</th></tr>
       <tr><td><b>پاک کردن خودکار کش</b><br>روشن</td><td>بعد از تغییر قانون‌ها، کش LiteSpeed، WP Rocket، W3 Total Cache، WP Super Cache، WP Fastest Cache، SiteGround، Breeze، Nginx Helper و Autoptimize پاک می‌شود. کش <b>CDN</b> را خودتان پاک کنید.</td><td>فقط هنگام ذخیره</td></tr>
-      <tr><td><b>هشدار قانون پرخطر</b><br>روشن</td><td>اگر قانون‌ها صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها یا برگه‌ها را پنهان کنند، در پیش‌نمایش و بعد از ذخیره هشدار قرمز می‌آید. آن قانون را دقیق‌تر بنویسید یا صفحه را در استثناها بگذارید.</td><td>فقط هنگام ذخیره و پیش‌نمایش</td></tr>
+      <tr><td><b>هشدار قانون پرخطر</b><br>روشن</td><td>اگر قانون‌ها صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها یا برگه‌ها را پنهان کنند، در پیش‌نمایش و بعد از ذخیره هشدار قرمز می‌آید. آن قانون را دقیق‌تر بنویسید یا صفحه را در استثناها بگذارید. اگر <a href="#clicks">خروجی Performance</a> را آپلود کرده باشید، صفحه‌های دارای کلیک هم حساب می‌شوند.</td><td>فقط هنگام ذخیره و پیش‌نمایش</td></tr>
       <tr><td><b>بررسی robots.txt</b><br>روشن</td><td>اگر آدرس‌های پنهان در robots.txt مسدود باشند، گوگل noindex را نمی‌بیند. کارت هشدار خط‌های مشکل‌دار را نشان می‌دهد؛ آن خط‌های Disallow را بردارید.</td><td>حداکثر دو بار در روز</td></tr>
       <tr><td><b>گزارش هفتگی ایمیلی</b><br>خاموش</td><td>خلاصه Googlebot، پیشرفت پاک‌سازی و هشدارها. ایمیل گیرنده را بنویسید (خالی یعنی مدیر سایت)، ذخیره کنید و با «ارسال گزارش آزمایشی» امتحان کنید. اگر نرسید، ایمیل سایت را با یک افزونه SMTP درست کنید.</td><td>هفته‌ای یک ایمیل</td></tr>
       <tr><td><b>اسکن پس‌زمینه کل سایت</b><br>خاموش</td><td>همه صفحه‌های نقشه سایت را بررسی می‌کند (مراحل پایین).</td><td>ساعتی چند صفحه</td></tr>
       <tr><td><b>تکرار هر ۳۰ روز</b><br>خاموش</td><td>اسکن یک ماه بعد دوباره اجرا می‌شود و لینک‌های تازه را ایمیل می‌کند. اگر چیز تازه‌ای نباشد، ایمیلی نمی‌آید.</td><td>ماهی یک اسکن</td></tr>
+      <tr><td><b>بررسی هفتگی noindex</b><br>خاموش</td><td>۵ آدرس پنهان را باز می‌کند و اگر noindex نداشته باشند هشدار می‌دهد: <a href="#watch">بخش ۹-۱۴</a>.</td><td>هفته‌ای ۵ درخواست</td></tr>
     </table>
     <h4 id="bgscan">اسکن پس‌زمینه کل سایت</h4>
     <p class="use"><b>کاربرد:</b> فروشگاه بزرگ است و اسکن سریع بخش ۹-۲ همه صفحه‌ها را نمی‌بیند.</p>
@@ -833,7 +837,51 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     </ul>
     <p>با آپلود خروجی تازه، یادآوری پنهان می‌شود. اگر دوازده هفته خروجی تازه‌ای ندهید، دیگر یادآوری نمی‌کند.</p>
 
-    <h3 id="history">۹-۱۳) تاریخچه تنظیمات (نسخه 1.8)</h3>
+    <h3 id="clicks">۹-۱۳) صفحه‌های پنهان که از گوگل کلیک می‌گیرند (نسخه 1.17)</h3>
+    <p class="use"><b>کاربرد:</b> مطمئن شوید قانون‌ها صفحه‌ای را که برایتان بازدید می‌آورد پنهان نکرده‌اند. مثلاً فیلتر یک برند معروف شاید خودش از گوگل مشتری بیاورد.</p>
+    <h4>مراحل</h4>
+    <ol class="steps">
+      <li>در سرچ کنسول <b>Performance ← Search results</b> را باز کنید و بازه را روی ۳ ماه بگذارید.</li>
+      <li>دکمه <b>Export ← Excel</b> را بزنید.</li>
+      <li>در تب <b>ابزارها</b>، کارت «صفحه‌های پنهان که از گوگل کلیک می‌گیرند»، فایل را انتخاب کنید و «مقایسه با قوانین» را بزنید. این کار هیچ تنظیمی را عوض نمی‌کند.</li>
+      <li>جدول را ببینید و فقط صفحه‌هایی را که <b>می‌خواهید در گوگل باشند</b> تیک بزنید.</li>
+      <li>«افزودن انتخاب‌شده‌ها به استثناها» را بزنید. آدرس از جدول بیرون می‌رود، لینکش دوباره برای گوگل دیده می‌شود و noindex این افزونه را نمی‌گیرد. کش CDN را هم پاک کنید.</li>
+    </ol>
+    <img class="shot" src="guide/clicks.webp" alt="جدول آدرس‌های پنهان با تعداد کلیک، نمایش و قانون هر آدرس" loading="lazy">
+    <h4>کدام را استثنا کنم؟</h4>
+    <table>
+      <tr><th style="width:300px">چه می‌بینید؟</th><th>پیشنهاد</th></tr>
+      <tr><td>برند، برچسب یا فیلتری که مردم جستجو می‌کنند و کلیک زیادی دارد</td><td>استثنا کنید. بهتر است عنوان و توضیح مخصوص خودش را هم داشته باشد.</td></tr>
+      <tr><td>مرتب‌سازی، بازه قیمت یا ترکیب چند فیلتر</td><td>پنهان بماند. گوگل معمولاً همان دسته اصلی را به‌جایش نشان می‌دهد.</td></tr>
+      <tr><td>یکی دو کلیک در سه ماه</td><td>معمولاً ارزش استثنا کردن ندارد.</td></tr>
+      <tr><td>سبد خرید، حساب کاربری، ورود و جستجو</td><td>جدا و بسته نشان داده می‌شوند، چون باید پنهان باشند.</td></tr>
+    </table>
+    <ul>
+      <li>استثنا فقط برای <b>همان آدرس</b> نوشته می‌شود. مثلاً <code>/brand/samsung/?</code> خود صفحه را نشان می‌دهد و فیلترهای همان صفحه پنهان می‌مانند.</li>
+      <li>اگر <a href="#seo-plugins">Yoast یا Rank Math</a> خودش به آن صفحه noindex داده، آنجا هم باید تغییرش بدهید.</li>
+      <li>پشیمان شدید؟ از <a href="#history">تاریخچه تنظیمات</a> برگردانید.</li>
+      <li>عددها تا آپلود بعدی می‌مانند و قانون تازه‌ای که یکی از این صفحه‌ها را پنهان کند، هنگام ذخیره هشدار می‌گیرد. با «حذف این عددها» پاک می‌شوند.</li>
+    </ul>
+    <div class="note warn"><b>محدودیت ۱۰۰۰ آدرس</b>سرچ کنسول در هر خروجی حداکثر ۱۰۰۰ صفحه می‌دهد و پرکلیک‌ها اول هستند. در سایت بزرگ، صفحه‌های کم‌کلیک در فایل نیستند.</div>
+
+    <h3 id="watch">۹-۱۴) بررسی هفتگی noindex (نسخه 1.17)</h3>
+    <p class="use"><b>کاربرد:</b> قالب، افزونه کش یا CDN عوض می‌شود و noindex بی‌سروصدا از بین می‌رود. این بررسی زود خبرتان می‌کند.</p>
+    <h4>مراحل</h4>
+    <ol class="steps">
+      <li>یک خروجی سرچ کنسول در <a href="#cleanup">پاک‌سازی</a> یا <a href="#exports">مقایسه خروجی‌ها</a> آپلود کرده باشید؛ آدرس‌ها از آنجا برداشته می‌شوند.</li>
+      <li>در تب <b>تنظیمات</b>، کارت خودکارسازی، «بررسی هفتگی noindex» را روشن و ذخیره کنید. پیش‌فرض خاموش است.</li>
+      <li>برای نتیجه فوری، در تب <b>ابزارها</b> در همین کارت «همین حالا بررسی کن» را بزنید. این دکمه وقتی سوئیچ خاموش است هم کار می‌کند.</li>
+    </ol>
+    <img class="shot" src="guide/watch.webp" alt="کارت بررسی هفتگی noindex با نتیجه آخرین بررسی" loading="lazy">
+    <ul>
+      <li>هفته‌ای یک بار ۵ آدرس پنهان را تصادفی باز می‌کند. آدرس‌هایی مثل افزودن به سبد هیچ‌وقت باز نمی‌شوند.</li>
+      <li>اگر مشکلی نباشد، چیزی نمی‌بینید. اگر آدرسی بدون noindex باز شود، نوار زرد در <a href="#health">ابزارک پیشخوان</a>، <a href="#automation">گزارش هفتگی</a> (اگر روشن باشد) و سلامت سایت می‌آید.</li>
+      <li>بعد از هشدار، کش صفحه و CDN را پاک کنید و دوباره بررسی کنید. آدرس‌های مشکل‌دار اول بررسی می‌شوند و با درست شدنشان هشدار می‌رود.</li>
+      <li>ریدایرکت یا جواب ندادن سرور هشدار نمی‌سازد، چون درباره noindex چیزی نمی‌گوید؛ فقط تعدادش در کارت نوشته می‌شود.</li>
+    </ul>
+    <p>فرقش با <a href="#check-old">بررسی ۱۰ آدرس قدیمی</a>: آن یکی دستی است و جواب هر آدرس را کامل نشان می‌دهد؛ این یکی خودکار است و فقط مشکل را خبر می‌دهد.</p>
+
+    <h3 id="history">۹-۱۵) تاریخچه تنظیمات (نسخه 1.8)</h3>
     <p class="use"><b>کاربرد:</b> تغییری صفحه اشتباهی را پنهان کرد و می‌خواهید به قبل از آن برگردید.</p>
     <h4>مراحل</h4>
     <ol class="steps">
@@ -844,7 +892,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <img class="shot" src="guide/history.webp" alt="تاریخچه تنظیمات با قانون‌های اضافه و حذف‌شده و دکمه برگرداندن" loading="lazy">
     <div class="note warn"><b>دقت کنید</b>با برگرداندن یک تغییر قدیمی، همه تغییرهای بعد از آن هم برمی‌گردند. خود بازگردانی هم در تاریخچه ثبت می‌شود و می‌شود آن را برگرداند.</div>
 
-    <h3 id="health">۹-۱۴) سلامت سایت و ابزارک پیشخوان (نسخه 1.5)</h3>
+    <h3 id="health">۹-۱۶) سلامت سایت و ابزارک پیشخوان (نسخه 1.5)</h3>
     <p class="use"><b>کاربرد:</b> بدون باز کردن تنظیمات افزونه بفهمید چیزی به توجه شما نیاز دارد یا نه.</p>
     <h4>سلامت سایت</h4>
     <ol class="steps">
@@ -859,6 +907,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td>قانون‌های پیشنهادی فعال نشده‌اند</td><td>«افزودن قوانین پیشنهادی» را بزنید.</td></tr>
       <tr><td>Googlebot شناخته نمی‌شود</td><td>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a></td></tr>
       <tr><td>پاک‌سازی به بررسی نیاز دارد</td><td>نقشه تمام یا متوقف شده، یا گوگل تا ۱۴ روز آن را نخوانده است: <a href="#cleanup">پاک‌سازی</a></td></tr>
+      <tr><td>بعضی آدرس‌های پنهان بدون noindex باز می‌شوند</td><td>فقط وقتی بررسی هفتگی روشن است: کش و CDN را پاک کنید و <a href="#watch">دوباره بررسی کنید</a>.</td></tr>
       <tr><td>robots.txt صفحه‌های پنهان را مسدود کرده</td><td>خط‌های Disallow نام‌برده را بردارید.</td></tr>
       <tr><td>نقشه سایت XML پیدا نمی‌شود</td><td>فقط وقتی اسکن پس‌زمینه روشن است: نقشه سایت وردپرس یا افزونه سئو را روشن کنید.</td></tr>
     </table>
@@ -870,7 +919,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <li>برای جابه‌جا کردن، عنوان ابزارک را بکشید.</li>
     </ol>
 
-    <h3 id="cli">۹-۱۵) دستورهای WP-CLI</h3>
+    <h3 id="cli">۹-۱۷) دستورهای WP-CLI</h3>
     <p class="use"><b>کاربرد:</b> سایت‌های بزرگ یا کار خودکار از ترمینال (SSH). برای استفاده عادی لازم نیست.</p>
     <p>در پوشه وردپرس اجرا کنید. راهنمای کامل هر دستور: <code>wp help wpnl</code> و مثلاً <code>wp help wpnl bgscan</code></p>
     <table>
@@ -883,6 +932,8 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><code>wp wpnl bgscan</code></td><td>اسکن همه صفحه‌ها، بدون محدودیت زمان مرورگر</td></tr>
       <tr><td><code>wp wpnl cleanup export.xlsx</code></td><td>افزودن به پاک‌سازی و دیدن وضعیت</td></tr>
       <tr><td><code>wp wpnl exports file.xlsx</code></td><td>مقایسه خروجی‌های سرچ کنسول؛ بدون فایل، لیست دلیل‌ها</td></tr>
+      <tr><td><code>wp wpnl clicks performance.xlsx</code></td><td>آدرس‌های پنهانی که از گوگل کلیک می‌گیرند</td></tr>
+      <tr><td><code>wp wpnl noindex-check</code></td><td>بررسی noindex پنج آدرس پنهان، همین حالا</td></tr>
       <tr><td><code>wp wpnl access-log site.log.gz</code></td><td>تحلیل لاگ سرور بدون محدودیت آپلود</td></tr>
       <tr><td><code>wp wpnl log</code></td><td>خلاصه قبل و بعد Googlebot</td></tr>
       <tr><td><code>wp wpnl log --suggest</code></td><td>به‌همراه پیشنهاد قانون از خزش ۳۰ روز گذشته</td></tr>
@@ -902,12 +953,12 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>بعد از فعال‌سازی ظاهر برخی لینک‌ها تغییر کرد.</summary><p>بعضی قالب‌ها برای <code>a[href]</code> استایل دارند. در بخش «خروجی» حالت دیگری را امتحان کنید یا یک خط CSS برای <code>[data-wpnl]</code> اضافه کنید.</p></details>
     <details><summary>فیلترهای ایجکسی (بدون رفرش صفحه) هم تبدیل می‌شوند؟</summary><p>بله. پاسخ‌های AJAX سمت سایت (HTML یا JSON) هم تبدیل می‌شوند. اگر افزونه‌ای خروجی را از راه دیگری (مثلاً REST API) می‌فرستد، توسعه‌دهنده می‌تواند آن را از تابع <code>wpnl_convert_html()</code> عبور دهد.</p></details>
     <details><summary>چطور افزونه را موقتاً غیرفعال کنم؟</summary><p>تیک «فعال‌سازی تبدیل لینک‌ها» را بردارید و ذخیره کنید، سپس کش را پاک کنید. با حذف افزونه، تنظیمات آن هم پاک می‌شود.</p></details>
-    <details><summary>کدام بخش‌ها روی سرور بار دارند؟</summary><p>فقط <a href="#bgscan">اسکن پس‌زمینه</a> و تکرار ماهانه آن به‌صورت زمان‌بندی‌شده صفحه می‌خوانند و هر دو پیش‌فرض خاموش‌اند. گزارش هفتگی هم هفته‌ای یک ایمیل است. بررسی‌ها و تحلیل‌ها فقط وقتی اجرا می‌شوند که تب مربوط را باز کنید یا دکمه‌شان را بزنید.</p></details>
+    <details><summary>کدام بخش‌ها روی سرور بار دارند؟</summary><p>فقط <a href="#bgscan">اسکن پس‌زمینه</a> و تکرار ماهانه آن به‌صورت زمان‌بندی‌شده صفحه می‌خوانند و هر دو پیش‌فرض خاموش‌اند. <a href="#watch">بررسی هفتگی noindex</a> هم پیش‌فرض خاموش است و هفته‌ای ۵ درخواست دارد. گزارش هفتگی هم هفته‌ای یک ایمیل است. بررسی‌ها و تحلیل‌ها فقط وقتی اجرا می‌شوند که تب مربوط را باز کنید یا دکمه‌شان را بزنید.</p></details>
     <details><summary>چرا عدد «Not indexed» هنوز کم نشده است؟</summary><p>چون آدرس‌ها اول از «Crawled - currently not indexed» به «Excluded by ‘noindex’ tag» می‌روند و هر دو در همین عدد حساب می‌شوند. عدد کل معمولاً بعد از چند ماه پایین می‌آید. جزئیات: <a href="#gsc-result">بعد از راه‌اندازی</a> و <a href="#moved">آدرس‌ها کجا رفتند؟</a></p></details>
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.16.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.17.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

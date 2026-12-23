@@ -73,6 +73,34 @@ function wpnl_it_run( $group ) {
 		return $out;
 	}
 
+	// On the front end like wp-cron.php, where the classes for the admin area are not loaded.
+	if ( 'cron' === $group ) {
+		$ok( 'cron: not in the admin area', ! is_admin() );
+		wpnl_it_set( array( 'weekly_email' => 1, 'noindex_check' => 1 ) );
+		$ok( 'cron: weekly noindex check is scheduled', (bool) wp_next_scheduled( WPNL_Watch::HOOK ) );
+		WPNL_Cleanup::clear();
+		WPNL_Cleanup::add( array( home_url( '/shop/?orderby=price' ), home_url( '/shop/?orderby=date' ) ) );
+		do_action( WPNL_Watch::HOOK );
+		$r = WPNL_Watch::get();
+		$ok( 'cron: noindex check opens hidden URLs', $r && 2 === $r['n'] && ! $r['bad'], wp_json_encode( $r ) );
+		$mail = '';
+		add_filter(
+			'pre_wp_mail',
+			static function ( $sent, $atts ) use ( &$mail ) {
+				$mail = $atts['message'];
+				return true;
+			},
+			10,
+			2
+		);
+		do_action( WPNL_Report::HOOK );
+		$ok( 'cron: weekly report is sent', '' !== $mail );
+		wpnl_it_set( array( 'weekly_email' => 0, 'noindex_check' => 0 ) );
+		$ok( 'cron: switched off', ! wp_next_scheduled( WPNL_Watch::HOOK ) );
+		WPNL_Cleanup::clear();
+		return $out;
+	}
+
 	// Clean-up of old URLs: the sitemap and Googlebot's visit are checked over HTTP by run.sh.
 	if ( 'cleanup_on' === $group ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -157,6 +185,20 @@ function wpnl_it_run( $group ) {
 		wp_set_current_user( 1 );
 		$info = get_plugins()['wpnoinlink/wpnoinlink.php'] ?? array( 'Description' => '<' );
 		$ok( 'plugin description is plain text', false === strpos( $info['Description'], '<' ), $info['Description'] );
+
+		// Clicks on hidden URLs: the exception survives the sanitizing of the settings, only that page gets visible.
+		$persian = home_url( '/shop/?filter_brand=%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF' );
+		$shop    = home_url( '/tag-x/samsung/' );
+		$before  = WPNL_Settings::get();
+		wpnl_it_set( array( 'custom_rules' => "?filter_*\n/tag-x/*" ) );
+		WPNL_Clicks::record( array( 'from' => '', 'to' => '', 'urls' => array( array( $persian, 7, 70 ), array( $shop, 3, 30 ) ) ) );
+		$ok( 'clicks: card in the tools tab', array() === wpnl_it_missing( 'tools', array( 'id="wpnl-clicks"', 'name="wpnl_keys[]" value="' . WPNL_Cleanup::key( $shop ) . '"', 'id="wpnl-watch"' ) ) );
+		$ok( 'clicks: two exceptions', 2 === WPNL_Clicks::add_exceptions( array( WPNL_Cleanup::key( $persian ), WPNL_Cleanup::key( $shop ) ) ) );
+		$ok( 'clicks: pages are visible', ! WPNL_Rules::instance()->matches( $persian ) && ! WPNL_Rules::instance()->matches( $shop ), WPNL_Settings::value( 'exclude_rules' ) );
+		$ok( 'clicks: others stay hidden', WPNL_Rules::instance()->matches( home_url( '/shop/?filter_brand=lg' ) ) && WPNL_Rules::instance()->matches( $shop . '?filter_color=red' ) );
+		$ok( 'clicks: change is in the history', false !== strpos( wp_json_encode( get_option( 'wpnl_history' ) ), 'clicks' ) );
+		wpnl_it_set( $before );
+		WPNL_Clicks::forget();
 
 		// Search Console exports: two reports of one reason, and the card in Tools.
 		$rep = static function ( $path, $date, $n ) {

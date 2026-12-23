@@ -188,6 +188,8 @@ async function run() {
 	await open( tools );
 	await js( "document.querySelectorAll( '.wpnl-export' )[ 0 ].remove(); document.querySelector( '#wpnl-exports details' ).open = false" );
 	await shot( 'guide/exports.webp', [ '#wpnl-exports' ] );
+	await shot( 'guide/clicks.webp', [ '#wpnl-clicks' ], { pins: [ '#wpnl-clicks input[type=file]', '#wpnl-clicks table', '#wpnl-clicks input[name=wpnl_keep]' ] } );
+	await shot( 'guide/watch.webp', [ '#wpnl-watch' ] );
 	await open( tools );
 	await shot( 'guide/bgscan.webp', [ '#wpnl-bgscan' ] );
 

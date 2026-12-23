@@ -47,6 +47,7 @@ class WPNL_Report {
 	 * @return array
 	 */
 	public static function data() {
+		require_once WPNL_DIR . 'includes/class-wpnl-exports.php'; // Not loaded in WP-Cron.
 		$log   = WPNL_Crawl_Log::get();
 		$days  = (array) $log['days'];
 		$week  = array( 'all' => 0, 'matched' => 0 );
@@ -69,6 +70,7 @@ class WPNL_Report {
 			'dry'     => WPNL_Settings::value( 'dry_run' ) ? WPNL_Stats::dry() : null,
 			'cleanup' => WPNL_Cleanup::status(),
 			'google'  => self::google_problem(),
+			'noindex' => WPNL_Watch::problem(),
 			'exports' => WPNL_Exports::reminder(),
 		);
 	}
@@ -126,6 +128,9 @@ class WPNL_Report {
 		$html .= '</table>';
 		if ( '' !== $d['google'] ) {
 			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html( $d['google'] ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=crawl#wpnl-google' ) ) . '">' . esc_html__( 'Solve this', 'wpnoinlink' ) . '</a></p>';
+		}
+		if ( '' !== $d['noindex'] ) {
+			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html( $d['noindex'] ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-watch' ) ) . '">' . esc_html__( 'Open', 'wpnoinlink' ) . '</a></p>';
 		}
 		$todo  = $d['cleanup'] ? WPNL_Cleanup::message( $d['cleanup']['state'] ) : '';
 		if ( '' !== $todo ) {

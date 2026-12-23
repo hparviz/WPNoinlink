@@ -194,6 +194,7 @@ class WPNL_History {
 		$names = array(
 			'settings' => __( 'Settings saved', 'wpnoinlink' ),
 			'rules'    => __( 'Suggested rules added', 'wpnoinlink' ),
+			'clicks'   => __( 'Exceptions for pages with clicks added', 'wpnoinlink' ),
 			'import'   => __( 'Settings imported', 'wpnoinlink' ),
 			'reset'    => __( 'Recommended settings restored', 'wpnoinlink' ),
 			'restore'  => __( 'Earlier version restored', 'wpnoinlink' ),

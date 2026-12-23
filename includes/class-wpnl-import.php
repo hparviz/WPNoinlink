@@ -105,6 +105,60 @@ class WPNL_Import {
 	}
 
 	/**
+	 * Pages, clicks and impressions of a Performance report (Excel, zip, or its CSV file of pages).
+	 *
+	 * @param string $path File.
+	 * @return array|null urls (list of [url, clicks, impressions]), from, to (dates, '' when unknown); null for any other file.
+	 */
+	public static function performance( $path ) {
+		$zip = "PK\x03\x04" === (string) file_get_contents( $path, false, null, 0, 4 ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- local file.
+		if ( $zip ) {
+			$files = (array) self::unzip( $path );
+		} else {
+			$files = array( 'pages.csv' => (string) file_get_contents( $path, false, null, 0, 5242880 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- local file.
+		}
+		$shared = isset( $files['xl/sharedStrings.xml'] ) ? self::shared( $files['xl/sharedStrings.xml'] ) : array();
+		unset( $files['xl/sharedStrings.xml'] );
+		$urls  = array();
+		$dates = array();
+		foreach ( $files as $name => $body ) {
+			if ( strlen( $body ) > 5242880 ) {
+				continue;
+			}
+			$rows = '.xml' === substr( $name, -4 ) ? self::rows( $body, $shared ) : self::csv( WPNL_Settings::clean_text( $body ) );
+			$head = count( $rows ? array_shift( $rows ) : array() );
+			if ( $head < 5 ) {
+				continue; // Page, clicks, impressions, CTR, position; the page indexing report has two columns.
+			}
+			// Two periods compared: clicks now, clicks before, impressions now ...
+			$second = $head >= 9 ? 3 : 2;
+			foreach ( $rows as $row ) {
+				$a = (string) ( $row[0] ?? '' );
+				if ( preg_match( '~^https?://\S+$~i', $a ) ) {
+					$urls[] = array( $a, self::number( $row[1] ?? '' ), self::number( $row[ $second ] ?? '' ) );
+				} elseif ( preg_match( '~^\d{4}-\d\d-\d\d$~', self::date( $a ) ) ) {
+					$dates[] = self::date( $a );
+				}
+			}
+		}
+		return $urls ? array(
+			'urls' => $urls,
+			'from' => $dates ? min( $dates ) : '',
+			'to'   => $dates ? max( $dates ) : '',
+		) : null;
+	}
+
+	/**
+	 * Whole number of a cell, also with thousands separators.
+	 *
+	 * @param string $value Cell.
+	 * @return int
+	 */
+	private static function number( $value ) {
+		return is_numeric( $value ) ? (int) $value : (int) preg_replace( '~\D~', '', $value );
+	}
+
+	/**
 	 * Date of a cell; Excel may store it as a number of days.
 	 *
 	 * @param string $value Cell.

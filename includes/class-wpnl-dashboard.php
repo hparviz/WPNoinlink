@@ -88,6 +88,9 @@ class WPNL_Dashboard {
 		<?php if ( '' !== $data['google'] ) : ?>
 			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $data['google'] ); ?> <a href="<?php echo esc_url( $base . '&tab=crawl#wpnl-google' ); ?>"><?php esc_html_e( 'Solve this', 'wpnoinlink' ); ?></a></p>
 		<?php endif; ?>
+		<?php if ( '' !== $data['noindex'] ) : ?>
+			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $data['noindex'] ); ?> <a href="<?php echo esc_url( $base . '&tab=tools#wpnl-watch' ); ?>"><?php esc_html_e( 'Open', 'wpnoinlink' ); ?></a></p>
+		<?php endif; ?>
 		<?php if ( '' !== $todo ) : ?>
 			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $todo ); ?> <a href="<?php echo esc_url( $base . '&tab=tools#wpnl-cleanup' ); ?>"><?php esc_html_e( 'Open', 'wpnoinlink' ); ?></a></p>
 		<?php endif; ?>

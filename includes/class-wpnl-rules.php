@@ -93,7 +93,8 @@ class WPNL_Rules {
 			$this->include[] = array( self::OTHER_PARAMS, array( 'other', array_map( array( __CLASS__, 'wildcard' ), self::allowed_params() ) ) );
 		}
 		foreach ( $this->raw_exclude_rules() as $raw ) {
-			$c = self::compile_rule( $raw );
+			// "/brand/samsung/?": this page without parameters. Only for exceptions, where it matched nothing before 1.17.
+			$c = '?' === substr( $raw, -1 ) && preg_match( '~^[/*]~', $raw ) ? array( 'path', self::wildcard( substr( $raw, 0, -1 ) ), true ) : self::compile_rule( $raw );
 			if ( $c ) {
 				$this->exclude[] = array( $raw, $c );
 			}
