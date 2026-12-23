@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.17.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.17.1</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -237,7 +237,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.17.0 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.17.1 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
@@ -329,6 +329,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <li>سوئیچ را روشن کنید و پیش از ذخیره، پیش‌نمایش زنده را برای فروشگاه، صفحه اصلی و یک دسته ببینید.</li>
       <li>ذخیره کنید. از این به بعد هر آدرس سایت با پارامتری بیرون از این فهرست، پنهان می‌شود و noindex می‌گیرد.</li>
     </ol>
+    <p>در این فهرست فقط <b>نام پارامتر</b> را بنویسید؛ یعنی قسمت قبل از <code>=</code>. در <code>?lang=en</code> نام پارامتر <code>lang</code> است. نام فایل یا آدرس کامل اینجا اثری ندارد. فایل‌هایی مثل <code>script.js?ver=7.1</code> صفحه نیستند؛ این سوئیچ کاری با آن‌ها ندارد و لازم نیست برایشان چیزی بنویسید (نسخه 1.17.1).</p>
     <h4 id="classes">بر اساس کلاس CSS</h4>
     <p class="use"><b>کاربرد:</b> وقتی یک دکمه یا ابزارک خاص در قالب همیشه باید پنهان شود، بدون توجه به آدرسش.</p>
     <ol class="steps">
@@ -874,7 +875,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     </ol>
     <img class="shot" src="guide/watch.webp" alt="کارت بررسی هفتگی noindex با نتیجه آخرین بررسی" loading="lazy">
     <ul>
-      <li>هفته‌ای یک بار ۵ آدرس پنهان را تصادفی باز می‌کند. آدرس‌هایی مثل افزودن به سبد هیچ‌وقت باز نمی‌شوند.</li>
+      <li>هفته‌ای یک بار ۵ آدرس پنهان را تصادفی باز می‌کند. آدرس‌هایی مثل افزودن به سبد و فایل‌ها (js، css، تصویر) هیچ‌وقت باز نمی‌شوند.</li>
       <li>اگر مشکلی نباشد، چیزی نمی‌بینید. اگر آدرسی بدون noindex باز شود، نوار زرد در <a href="#health">ابزارک پیشخوان</a>، <a href="#automation">گزارش هفتگی</a> (اگر روشن باشد) و سلامت سایت می‌آید.</li>
       <li>بعد از هشدار، کش صفحه و CDN را پاک کنید و دوباره بررسی کنید. آدرس‌های مشکل‌دار اول بررسی می‌شوند و با درست شدنشان هشدار می‌رود.</li>
       <li>ریدایرکت یا جواب ندادن سرور هشدار نمی‌سازد، چون درباره noindex چیزی نمی‌گوید؛ فقط تعدادش در کارت نوشته می‌شود.</li>
@@ -958,7 +959,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.17.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.17.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

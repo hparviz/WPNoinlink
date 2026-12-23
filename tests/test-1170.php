@@ -30,6 +30,14 @@ if ( class_exists( 'ZipArchive' ) ) {
 	$z->addFromString( 'xl/worksheets/sheet3.xml', "<sheetData>$h<row><c t=\"s\"><v>3</v></c>" . $n( array( 1, 2, 0.5, 1 ) ) . '</row><row><c t="s"><v>2</v></c>' . $n( array( 1, 2, 0.5, 1 ) ) . '</row></sheetData>' );
 	$z->close();
 	check( 'performance: excel with dates', array( 'urls' => array( array( "$site/brand/samsung/", 57, 812 ) ), 'from' => '2026-10-01', 'to' => '2026-12-20' ) === WPNL_Import::performance( $tmp ) );
+	$unzip = new ReflectionMethod( 'WPNL_Import', 'unzip' );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$unzip->setAccessible( true );
+	}
+	$memory = memory_get_usage();
+	$files  = $unzip->invoke( null, $tmp );
+	check( 'performance: a small file needs little memory', 4 === count( $files ) && memory_get_usage() - $memory < 1048576 );
+	unset( $files );
 	check( 'performance: not taken for a page indexing report', null === WPNL_Import::report( $tmp ) );
 }
 unlink( $tmp );
@@ -83,6 +91,26 @@ wpnl_test_reset( array( 'enabled' => 1, 'presets' => array(), 'custom_rules' => 
 check( 'exception: "?" at the end means nothing new in a normal rule', ! $m( '/shop/' ) );
 WPNL_Clicks::forget();
 check( 'clicks: deleted', null === WPNL_Clicks::get() && array() === WPNL_Clicks::visible() );
+
+// ---- Files are no pages (1.17.1) --------------------------------------------------
+$js = "$site/wp-includes/js/wp-emoji-release.min.js?ver=7.1";
+wpnl_test_reset( array( 'enabled' => 1, 'noindex_header' => 1, 'presets' => array(), 'custom_rules' => '', 'exclude_rules' => '', 'other_params' => 1, 'allowed_params' => 'lang' ) );
+check( 'files: other parameters leave them alone', ! $m( '/wp-includes/js/wp-emoji-release.min.js?ver=7.1' ) && ! $m( '/a/b.CSS?x=1' ) && $m( '/shop/?ver=7.1' ) && $m( '/?file=a.js' ) );
+check( 'files: no rule is suggested', false === strpos( wp_json_encode( WPNL_Analyzer::suggest( array( $js ), true ) ), '?ver' ) );
+wpnl_test_reset( array( 'enabled' => 1, 'noindex_header' => 1, 'presets' => array(), 'custom_rules' => '?ver', 'exclude_rules' => '' ) );
+WPNL_Cleanup::clear();
+check( 'files: an own rule still hides them, the clean-up leaves them out', $m( '/a.js?ver=1' ) && 1 === WPNL_Cleanup::add( array( $js, "$site/shop/?ver=1" ) ) );
+$c                                    = WPNL_Cleanup::get();
+$c['urls'][ WPNL_Cleanup::key( $js ) ] = $js; // From a clean-up started before 1.17.1.
+update_option( WPNL_Cleanup::OPTION, $c, false );
+$asked           = array();
+$GLOBALS['http'] = static function ( $url ) use ( &$asked ) {
+	$asked[] = $url;
+	return array( 200, '<p>x</p>' );
+};
+update_option( WPNL_Watch::OPTION, array( 't' => 1, 'n' => 1, 'failed' => 0, 'bad' => array( $js ) ), false );
+check( 'files: an old warning is gone', array() === WPNL_Watch::bad() );
+check( 'files: never opened, not in the sitemap', WPNL_Watch::run( true ) && array( "$site/shop/?ver=1" ) === $asked && array( "$site/shop/?ver=1" ) === array_values( WPNL_Cleanup::pending( $c ) ) );
 
 // ---- Weekly check ----------------------------------------------------------------
 wpnl_test_reset( $on + array( 'noindex_check' => 1 ) );

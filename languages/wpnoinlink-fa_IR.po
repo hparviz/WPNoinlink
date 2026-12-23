@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.17.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.17.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1510,8 +1510,8 @@ msgid "Allowed parameters"
 msgstr "پارامترهای مجاز"
 
 #: includes/class-wpnl-admin.php
-msgid "One parameter per line, * allowed: language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
-msgstr "هر خط یک پارامتر؛ ستاره * هم مجاز است: زبان، شماره صفحه و هر پارامتری که صفحه واقعی باز می‌کند. پارامترهای صفحه خود وردپرس مثل p و page_id و paged همیشه مجازند. اگر آدرس پارامتر غیرمجاز هم داشته باشد، پنهان می‌شود."
+msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
+msgstr "فقط نام پارامتر (قبل از =)، هر خط یکی؛ نام فایل یا آدرس ننویسید. ستاره * هم مجاز است: زبان، شماره صفحه و هر پارامتری که صفحه واقعی باز می‌کند. پارامترهای صفحه خود وردپرس مثل p و page_id و paged همیشه مجازند. اگر آدرس پارامتر غیرمجاز هم داشته باشد، پنهان می‌شود."
 
 #. translators: %s: URL parameter
 #: includes/class-wpnl-rules.php

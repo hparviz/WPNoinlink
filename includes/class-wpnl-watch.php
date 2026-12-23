@@ -89,7 +89,7 @@ class WPNL_Watch {
 			if ( $done >= self::COUNT || time() - $out['t'] >= self::SECONDS ) {
 				break;
 			}
-			if ( WPNL_Cleanup::is_action( $url ) || ! WPNL_Rules::instance()->matches( $url ) ) {
+			if ( WPNL_Cleanup::is_action( $url ) || WPNL_Rules::is_file( $url ) || ! WPNL_Rules::instance()->matches( $url ) ) {
 				continue;
 			}
 			++$done;
@@ -117,7 +117,13 @@ class WPNL_Watch {
 	 */
 	public static function bad() {
 		$r = self::get();
-		return $r ? array_values( array_filter( $r['bad'], array( WPNL_Rules::instance(), 'matches' ) ) ) : array();
+		$out = array();
+		foreach ( $r ? $r['bad'] : array() as $url ) {
+			if ( ! WPNL_Rules::is_file( $url ) && WPNL_Rules::instance()->matches( $url ) ) {
+				$out[] = $url;
+			}
+		}
+		return $out;
 	}
 
 	/**

@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.17.1 =
+* Fixed: reading an Excel export needed about 30 MB of memory for every sheet, so a Performance export could stop with a memory error. A small file now needs about 1 MB.
+* Fixed: the weekly noindex check warned about files such as wp-emoji-release.min.js?ver=7.1. "Hide all other parameters too" now leaves scripts, styles, pictures and other files alone; they are also left out of the clean-up and the rule suggestions.
+* The allowed parameters now say that only the name of a parameter belongs there, not a file or an address.
 
 = 1.17.0 =
 * Fixed: the weekly e-mail report was not sent by itself in 1.16.0 (an error in WP-Cron). "Send a test report now" worked. If you use the weekly report, please update.
