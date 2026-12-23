@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.15.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.16.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2050,3 +2050,90 @@ msgstr "چطور بررسی می‌شود؟"
 #: includes/class-wpnl-admin.php
 msgid "Only visits that call themselves Googlebot are looked at. The first confirmed one of a day is enough: after it this check writes nothing until the next day."
 msgstr "فقط بازدیدهایی بررسی می‌شوند که خودشان را Googlebot معرفی کنند. اولین بازدید تأییدشده هر روز کافی است: بعد از آن، این بررسی تا روز بعد چیزی ذخیره نمی‌کند."
+
+#: includes/class-wpnl-exports.php
+msgid "The clean-up is almost done, but Search Console exports at most 1,000 URLs and the last list was full. Add a new export to the clean-up to go on with the rest."
+msgstr "پاک‌سازی تقریباً تمام شده، ولی سرچ کنسول در هر خروجی حداکثر ۱۰۰۰ آدرس می‌دهد و لیست قبلی پر بود. یک خروجی تازه به پاک‌سازی اضافه کنید تا بقیه آدرس‌ها هم ادامه پیدا کنند."
+
+#: includes/class-wpnl-exports.php
+#, php-format
+msgid "The last Search Console export was uploaded %1$d days ago. Upload new ones of “%2$s” and of the noindex reason to see where the URLs went."
+msgstr "آخرین خروجی سرچ کنسول %1$d روز پیش آپلود شده است. خروجی تازه «%2$s» و دلیل noindex را آپلود کنید تا ببینید آدرس‌ها کجا رفتند."
+
+#: includes/class-wpnl-admin.php
+msgid "The export was remembered. The comparison is below."
+msgstr "خروجی به خاطر سپرده شد. مقایسه را پایین‌تر ببینید."
+
+#: includes/class-wpnl-admin.php
+msgid "This is not the Excel or zip export of a Search Console reason of this site. Open the reason in Search Console → Pages and press Export."
+msgstr "این فایل، خروجی اکسل یا zip یکی از دلیل‌های سرچ کنسول این سایت نیست. در سرچ کنسول، بخش Pages، دلیل را باز کنید و Export را بزنید."
+
+#: includes/class-wpnl-admin.php
+msgid "What happens to the old URLs in Search Console?"
+msgstr "آدرس‌های قدیمی در سرچ کنسول چه می‌شوند؟"
+
+#: includes/class-wpnl-admin.php
+msgid "First they move: Google visits a URL again, sees the noindex and moves it from “Crawled - currently not indexed” to “Excluded by ‘noindex’ tag”. Both belong to “Not indexed”, so the total does not fall yet."
+msgstr "اول جابه‌جا می‌شوند: گوگل آدرس را دوباره می‌بیند، noindex را می‌خواند و آن را از «Crawled - currently not indexed» به «Excluded by ‘noindex’ tag» می‌برد. هر دو زیر «Not indexed» هستند، پس عدد کل هنوز کم نمی‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "Later they leave: without links Google visits them less and less and drops most of them from the report. That usually takes months."
+msgstr "بعد بیرون می‌روند: چون دیگر لینکی به آن‌ها نیست، گوگل کمتر و کمتر سراغشان می‌رود و بیشترشان را از گزارش کنار می‌گذارد. این معمولاً چند ماه طول می‌کشد."
+
+#: includes/class-wpnl-admin.php
+msgid "Some stay under noindex for a long time. That is not an error and does not hurt your other pages."
+msgstr "بعضی‌ها مدت زیادی در بخش noindex می‌مانند. این خطا نیست و به صفحه‌های دیگر شما ضرری نمی‌زند."
+
+#: includes/class-wpnl-admin.php
+msgid "Do not block these URLs in robots.txt: Google could no longer see the noindex and would keep them."
+msgstr "این آدرس‌ها را در robots.txt نبندید؛ گوگل دیگر noindex را نمی‌بیند و ممکن است آن‌ها را نگه دارد."
+
+#: includes/class-wpnl-admin.php
+msgid "Remember this export"
+msgstr "افزودن به مقایسه"
+
+#: includes/class-wpnl-admin.php
+msgid "Only for the comparison: it adds no rules and does not change the clean-up. Upload “Crawled - currently not indexed” and “Excluded by ‘noindex’ tag” one after the other."
+msgstr "فقط برای مقایسه است؛ قانونی اضافه نمی‌کند و پاک‌سازی را تغییر نمی‌دهد. خروجی «Crawled - currently not indexed» و «Excluded by ‘noindex’ tag» را یکی بعد از دیگری آپلود کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "This is the goal for hidden URLs: at first this number rises, after some months it falls."
+msgstr "این بخش مقصد آدرس‌های پنهان است: عددش اول بالا می‌رود و بعد از چند ماه پایین می‌آید."
+
+#: includes/class-wpnl-admin.php
+msgid "Upload the export of “Excluded by ‘noindex’ tag” too, to see where these URLs went."
+msgstr "خروجی «Excluded by ‘noindex’ tag» را هم آپلود کنید تا ببینید این آدرس‌ها کجا رفتند."
+
+#: includes/class-wpnl-admin.php
+msgid "Moved to noindex (the goal)"
+msgstr "به noindex رفته‌اند (هدف ما)"
+
+#: includes/class-wpnl-admin.php
+msgid "Still in this reason"
+msgstr "هنوز در همین دلیل مانده‌اند"
+
+#: includes/class-wpnl-admin.php
+msgid "In neither list: indexed, removed or another reason"
+msgstr "در هیچ‌کدام از دو لیست نیستند: ایندکس شده، حذف شده یا به دلیل دیگری رفته"
+
+#: includes/class-wpnl-admin.php
+msgid "Where did the URLs go?"
+msgstr "آدرس‌ها کجا رفتند؟"
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Out of %s URLs that your exports of this reason had so far."
+msgstr "از %s آدرسی که تا الان در خروجی‌های این دلیل بوده است."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Of those still there, your rules hide %s; only these can move to noindex."
+msgstr "از آن‌هایی که مانده‌اند، قوانین شما %s آدرس را پنهان می‌کنند؛ فقط همین‌ها می‌توانند با این افزونه به noindex بروند."
+
+#: includes/class-wpnl-admin.php
+msgid "At least one list is full (1,000 URLs), so these numbers are a sample; the chart shows the real totals."
+msgstr "دست‌کم یکی از لیست‌ها پر است (۱۰۰۰ آدرس)، پس این عددها نمونه‌اند؛ تعداد واقعی کل را نمودار نشان می‌دهد."
+
+#: includes/class-wpnl-admin.php
+msgid "The two exports are more than a week apart. Upload both on the same day for a fair comparison."
+msgstr "بین تاریخ دو خروجی بیش از یک هفته فاصله است. برای مقایسه درست، هر دو را در یک روز بگیرید و آپلود کنید."

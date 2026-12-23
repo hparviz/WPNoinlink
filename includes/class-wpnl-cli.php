@@ -380,16 +380,22 @@ class WPNL_CLI {
 			WP_CLI::error( 'This is not the Excel or zip export of a Search Console reason of this site.' );
 		}
 		$rows = array();
-		foreach ( WPNL_Exports::all() as $e ) {
+		$all  = WPNL_Exports::all();
+		foreach ( $all as $e ) {
 			$t      = WPNL_Exports::trend( $e );
+			$n      = WPNL_Exports::is_noindex( $e ) ? null : WPNL_Exports::noindex_of( $e, $all );
+			$m      = $n ? WPNL_Exports::moved( $e, $n ) : null;
 			$rows[] = array(
-				'reason' => $e['issue'],
-				'from'   => $t['from'],
-				'to'     => $t['to'],
-				'first'  => $t['first'],
-				'last'   => $t['last'],
-				'left'   => isset( $e['prev'] ) ? count( $e['gone'] ) : '',
-				'new'    => isset( $e['prev'] ) ? count( $e['new'] ) : '',
+				'reason'     => $e['issue'],
+				'from'       => $t['from'],
+				'to'         => $t['to'],
+				'first'      => $t['first'],
+				'last'       => $t['last'],
+				'left'       => isset( $e['prev'] ) ? count( $e['gone'] ) : '',
+				'new'        => isset( $e['prev'] ) ? count( $e['new'] ) : '',
+				'to_noindex' => $m ? $m['moved'] : '',
+				'still'      => $m ? $m['still'] : '',
+				'neither'    => $m ? $m['neither'] : '',
 			);
 		}
 		if ( ! $rows ) {

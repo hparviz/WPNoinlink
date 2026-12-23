@@ -7,6 +7,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The README is written from the guide; both must say the same.
+python3 bin/readme-from-guide.py --check
+
 rm -rf dist && mkdir -p dist/work
 git archive --format=tar --prefix=wpnoinlink/ HEAD | tar -x -C dist/work
 # Kept out of .gitattributes on purpose: OpenSSF Scorecard reads the repository from a GitHub

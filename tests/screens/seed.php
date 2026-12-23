@@ -54,6 +54,12 @@ $report = array(
 WPNL_Exports::record( $report + array( 'chart' => array_slice( $chart, 0, 56, true ), 'urls' => array_slice( $urls, 0, 850 ) ) );
 WPNL_Exports::record( $report + array( 'chart' => $chart, 'urls' => array_merge( array_slice( $urls, 210, 640 ), array( home_url( '/shop/?page_view=grid' ), home_url( '/product/old-phone/' ) ) ) ) );
 
+$excluded = array();
+foreach ( $chart as $day => $n ) {
+	$excluded[ $day ] = 180 + (int) round( ( 1128 - $n ) * 0.8 );
+}
+WPNL_Exports::record( array( 'issue' => 'Excluded by ‘noindex’ tag', 'scope' => $report['scope'], 'chart' => $excluded, 'urls' => array_slice( $urls, 0, 196 ) ) );
+
 // Googlebot: fewer and fewer requests to hidden URLs.
 $log = array( 'days' => array(), 'recent' => array() );
 for ( $d = 44; $d >= 0; $d-- ) {

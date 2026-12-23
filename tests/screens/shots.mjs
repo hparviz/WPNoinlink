@@ -186,6 +186,7 @@ async function run() {
 	await js( "document.querySelectorAll( '.wpnl-check-list li:nth-child(n+4)' ).forEach( ( l ) => l.remove() )" );
 	await shot( 'guide/check-old.webp', [ '#wpnl-check-old' ], { pad: 2 } );
 	await open( tools );
+	await js( "document.querySelectorAll( '.wpnl-export' )[ 0 ].remove(); document.querySelector( '#wpnl-exports details' ).open = false" );
 	await shot( 'guide/exports.webp', [ '#wpnl-exports' ] );
 	await open( tools );
 	await shot( 'guide/bgscan.webp', [ '#wpnl-bgscan' ] );

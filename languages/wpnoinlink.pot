@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.15.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.16.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2058,4 +2058,91 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Only visits that call themselves Googlebot are looked at. The first confirmed one of a day is enough: after it this check writes nothing until the next day."
+msgstr ""
+
+#: includes/class-wpnl-exports.php
+msgid "The clean-up is almost done, but Search Console exports at most 1,000 URLs and the last list was full. Add a new export to the clean-up to go on with the rest."
+msgstr ""
+
+#: includes/class-wpnl-exports.php
+#, php-format
+msgid "The last Search Console export was uploaded %1$d days ago. Upload new ones of “%2$s” and of the noindex reason to see where the URLs went."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The export was remembered. The comparison is below."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "This is not the Excel or zip export of a Search Console reason of this site. Open the reason in Search Console → Pages and press Export."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "What happens to the old URLs in Search Console?"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "First they move: Google visits a URL again, sees the noindex and moves it from “Crawled - currently not indexed” to “Excluded by ‘noindex’ tag”. Both belong to “Not indexed”, so the total does not fall yet."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Later they leave: without links Google visits them less and less and drops most of them from the report. That usually takes months."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Some stay under noindex for a long time. That is not an error and does not hurt your other pages."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Do not block these URLs in robots.txt: Google could no longer see the noindex and would keep them."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Remember this export"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Only for the comparison: it adds no rules and does not change the clean-up. Upload “Crawled - currently not indexed” and “Excluded by ‘noindex’ tag” one after the other."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "This is the goal for hidden URLs: at first this number rises, after some months it falls."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Upload the export of “Excluded by ‘noindex’ tag” too, to see where these URLs went."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Moved to noindex (the goal)"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Still in this reason"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "In neither list: indexed, removed or another reason"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Where did the URLs go?"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Out of %s URLs that your exports of this reason had so far."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Of those still there, your rules hide %s; only these can move to noindex."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "At least one list is full (1,000 URLs), so these numbers are a sample; the chart shows the real totals."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The two exports are more than a week apart. Upload both on the same day for a fair comparison."
 msgstr ""

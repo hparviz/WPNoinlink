@@ -162,7 +162,7 @@ function wpnl_it_run( $group ) {
 		$rep = static function ( $path, $date, $n ) {
 			return array( 'issue' => 'Crawled <b>x</b>', 'scope' => 'All', 'chart' => array( '2026-11-01' => 9, $date => $n ), 'urls' => array( home_url( $path ) ) );
 		};
-		$key = WPNL_Exports::record( $rep( '/shop/?orderby=price', '2026-11-10', 7 ) );
+		WPNL_Exports::record( $rep( '/shop/?orderby=price', '2026-11-10', 7 ) );
 		WPNL_Exports::record( $rep( '/shop/?orderby=date', '2026-11-20', 4 ) );
 		$card = new ReflectionMethod( 'WPNL_Admin', 'render_exports' );
 		if ( PHP_VERSION_ID < 80100 ) {
@@ -172,7 +172,14 @@ function wpnl_it_run( $group ) {
 		$card->invoke( WPNL_Admin::instance() );
 		$html = ob_get_clean();
 		$ok( 'exports: card compares two exports', false !== strpos( $html, '<polyline' ) && false !== strpos( $html, '?orderby × 1' ) && false === strpos( $html, '<b>x' ), substr( wp_strip_all_tags( $html ), 0, 300 ) );
-		WPNL_Exports::forget( $key );
+		WPNL_Exports::record( array_merge( $rep( '/shop/?orderby=price', '2026-11-20', 3 ), array( 'issue' => 'Excluded by noindex' ) ) );
+		ob_start();
+		$card->invoke( WPNL_Admin::instance() );
+		$html = ob_get_clean();
+		$ok( 'exports: where the URLs went', false !== strpos( $html, 'wpnl-split' ) && 3 === substr_count( $html, '<polyline' ) && 2 === substr_count( $html, '1 (50%)' ), substr( wp_strip_all_tags( $html ), 0, 500 ) );
+		foreach ( array_keys( WPNL_Exports::all() ) as $k ) {
+			WPNL_Exports::forget( $k );
+		}
 		$ok( 'exports: deleted', array() === WPNL_Exports::all() );
 		$ok( 'plugin active', defined( 'WPNL_VERSION' ) && class_exists( 'WPNL_Health' ) && class_exists( 'WPNL_Dashboard' ), defined( 'WPNL_VERSION' ) ? WPNL_VERSION : '' );
 		$ok( 'woocommerce active', class_exists( 'WooCommerce' ) );
