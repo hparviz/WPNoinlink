@@ -69,9 +69,9 @@ jobs:
           # the first .zip of the latest release, which must stay the GitHub edition.
           WPORG="wordpress-org-$GITHUB_REF_NAME"
           if gh release view "$WPORG" > /dev/null 2>&1; then
-            gh release upload "$WPORG" dist/noinlink.zip --clobber
+            gh release upload "$WPORG" dist/noinlink.zip dist/noinlink-fa_IR.po --clobber
           else
-            gh release create "$WPORG" dist/noinlink.zip --target "$GITHUB_SHA" --prerelease --latest=false \
+            gh release create "$WPORG" dist/noinlink.zip dist/noinlink-fa_IR.po --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "Noinlink ${GITHUB_REF_NAME#v} (WordPress.org edition of WPNoinlink)" \
               --notes "Same version as $GITHUB_REF_NAME, built for the WordPress.org plugin directory as \"Noinlink\" (slug noinlink): without the GitHub self-updater."
           fi

@@ -18,6 +18,21 @@ function wpnl_ui_language() {
 	return is_array( $s ) && in_array( $s['ui_language'] ?? '', array( 'fa_IR', 'en_US' ), true ) ? $s['ui_language'] : '';
 }
 
+/**
+ * Text direction of the plugin: right to left only when its texts are translated. The WordPress.org edition
+ * gets its translations from translate.wordpress.org, and English texts must stay left to right until then.
+ *
+ * @return string rtl|ltr
+ */
+function wpnl_ui_dir() {
+	$lang = wpnl_ui_language();
+	if ( 'en_US' === $lang || ( '' === $lang && ! is_rtl() ) ) {
+		return 'ltr';
+	}
+	get_translations_for_domain( 'wpnoinlink' ); // Loads the language pack when no text was printed yet.
+	return is_textdomain_loaded( 'wpnoinlink' ) ? 'rtl' : 'ltr';
+}
+
 class WPNL_I18n {
 
 	/** Text domain, used to find language-pack files. */

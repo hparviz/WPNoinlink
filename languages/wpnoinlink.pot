@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.17.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.17.4\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
-#: wpnoinlink.php:224 includes/class-wpnl-admin.php:915
+#: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
 msgstr ""
 
-#: wpnoinlink.php:225 includes/class-wpnl-admin.php:902
+#: includes/plugin.php:225 includes/class-wpnl-admin.php:902
 msgid "Setup guide"
 msgstr ""
 
-#: wpnoinlink.php:237 includes/class-wpnl-admin.php:513 includes/class-wpnl-admin.php:813
+#: includes/plugin.php:237 includes/class-wpnl-admin.php:513 includes/class-wpnl-admin.php:813
 msgid "Settings"
 msgstr ""
 
@@ -2300,4 +2300,10 @@ msgstr ""
 #: includes/class-wpnl-watch.php
 #, php-format
 msgid "%1$s of %2$s checked hidden URLs open without noindex, so Google may index them. Purge the page cache and the CDN, then check again."
+msgstr ""
+
+#. translators: %s: folder and file of the active plugin
+#: includes/other-edition.php
+#, php-format
+msgid "Another edition of this plugin is already active (%s). Both use the same settings, so only one can run. Deactivate that one first, then activate this one: your settings stay."
 msgstr ""

@@ -25,6 +25,7 @@ trap '[ -n "$PID" ] && kill $PID 2>/dev/null' EXIT
 for ATTEMPT in 1 2 3; do
 	"$CLI" server --port="$PORT" ${WPNL_IT_WP:+--wp="$WPNL_IT_WP"} --blueprint="$BLUEPRINT" \
 		--mount="$ROOT:/wordpress/wp-content/plugins/wpnoinlink" \
+		--mount="$ROOT:/wordpress/wp-content/plugins/wpnl-second" \
 		--mount="$(pwd)/mu-plugins:/wordpress/wp-content/mu-plugins" >"$LOG" 2>&1 &
 	PID=$!
 	# The server answers before the blueprint has finished; "Ready!" comes after the last step.
@@ -126,6 +127,7 @@ group cleanup_pause
 group cleanup_off
 
 group admin
+group editions
 group cron /
 group bgscan
 

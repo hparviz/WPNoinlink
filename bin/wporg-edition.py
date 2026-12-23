@@ -6,8 +6,9 @@ match the slug. So the WordPress.org edition is called "Noinlink" (slug and text
 "noinlink"), while the GitHub edition stays "WPNoinlink". Settings, option names and
 admin page slugs are left alone, so both editions share the same settings.
 
-Usage: python3 bin/wporg-edition.py <plugin-folder>
-The self-updater must already be removed from the folder.
+Usage: python3 bin/wporg-edition.py <plugin-folder> [<folder for the .po files>]
+The self-updater must already be removed from the folder. The .po files are for "Import Translations"
+on translate.wordpress.org.
 """
 import json
 import os
@@ -100,7 +101,7 @@ def write_mo(entries, path):
     open(path, 'wb').write(out)
 
 
-def main(root):
+def main(root, po_dir=''):
     for base, _, files in os.walk(root):
         for f in files:
             p = os.path.join(base, f)
@@ -132,11 +133,13 @@ def main(root):
     # WordPress.org hands out translations through translate.wordpress.org, so this edition
     # ships only the .pot template: no .po, .mo or .json translation files.
     for f in os.listdir(lang):
-        if not f.endswith('.pot'):
+        if po_dir and f.endswith('.po'):
+            os.replace(os.path.join(lang, f), os.path.join(po_dir, f))
+        elif not f.endswith('.pot'):
             os.remove(os.path.join(lang, f))
 
     os.rename(os.path.join(root, '%s.php' % OLD), os.path.join(root, '%s.php' % NEW))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

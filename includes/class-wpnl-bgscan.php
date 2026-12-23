@@ -200,7 +200,7 @@ class WPNL_BgScan {
 			return false;
 		}
 		$s    = self::state();
-		$dir  = class_exists( 'WPNL_Admin' ) ? WPNL_Admin::dir() : ( is_rtl() ? 'rtl' : 'ltr' );
+		$dir  = wpnl_ui_dir();
 		$html = '<div dir="' . esc_attr( $dir ) . '" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#1d2327;max-width:560px">';
 		$html .= '<h2 style="margin:0 0 4px">WPNoinlink</h2><p style="margin:0 0 16px;color:#646970">' . esc_html( get_bloginfo( 'name' ) ) . ' — ' . esc_html( home_url( '/' ) ) . '</p>';
 		/* translators: 1: scanned pages, 2: new links */
