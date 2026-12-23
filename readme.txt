@@ -90,6 +90,15 @@ Addresses that only change the view of a page you already have indexed: filters,
 
 Tools > Background scan and the Googlebot report show the effect on your site. In Search Console the number of "Discovered - currently not indexed" pages usually goes down over a few weeks.
 
+== Screenshots ==
+
+1. Settings: rule groups, URL tester and the counter of hidden links.
+2. Ready-made rule groups for WooCommerce, comments, login, search and feeds.
+3. Live preview of unsaved rules, with a warning when an important page would be hidden.
+4. Comparison of Search Console exports over time (example data).
+5. Hidden pages that still get clicks from Google (example data).
+6. Verified Googlebot requests before and after (example data).
+
 == Developer hooks ==
 
 Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_presets`, `wpnl_seo_rules`, `wpnl_language_prefixes`, `wpnl_should_convert` ($bool, $url, $attrs), `wpnl_should_process`, `wpnl_convert_ajax` ($bool, $action), `wpnl_scan_targets`, `wpnl_client_ip`, `wpnl_cloudflare_ranges`, `wpnl_bgscan_sitemaps`.

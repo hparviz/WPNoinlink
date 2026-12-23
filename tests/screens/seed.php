@@ -7,10 +7,13 @@ require_once '/wordpress/wp-load.php';
 require_once WPNL_DIR . 'includes/class-wpnl-exports.php';
 
 $s                 = WPNL_Settings::get();
-$s['ui_language']  = 'fa_IR';
+$s['ui_language']  = defined( 'WPNL_SHOTS_EN' ) ? '' : 'fa_IR';
 $s['bg_scan']      = 1;
 $s['noindex_check'] = 1;
 $s['custom_rules'] = "# رنگ و سایز\n?color\n?size=*\n# برچسب محصول\n/product-tag/*\nregex:/shop/page/\\d+/\\?";
+if ( defined( 'WPNL_SHOTS_EN' ) ) {
+	$s['custom_rules'] = str_replace( array( 'رنگ و سایز', 'برچسب محصول' ), array( 'Colour and size', 'Product tags' ), $s['custom_rules'] );
+}
 $s['exclude_rules'] = "?filter_brand=samsung\n/product-category/*";
 update_option( WPNL_OPTION, $s );
 WPNL_Settings::flush();

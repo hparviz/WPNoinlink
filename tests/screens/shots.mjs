@@ -1,15 +1,18 @@
 // Takes the pictures of docs/ from the plugin as it is now, so that they never show an old version.
 //   node tests/screens/shots.mjs            (Node 22+, Chrome, npm ci in tests/integration)
+//   node tests/screens/shots.mjs <noinlink>  English pictures, banner and icon for .wordpress-org/, from the
+//                                            unpacked dist/noinlink.zip of bin/build.sh
 // docs/guide/*.webp ship with the plugin (guide.html), docs/images/*.webp are for README.md only.
 // CHROME: path of Chrome; SHOTS_URL: a running Playground with seed.php applied, instead of an own one.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname( fileURLToPath( import.meta.url ) );
 const root = join( here, '../..' );
+const wporg = process.argv[ 2 ] ? resolve( process.argv[ 2 ] ) : ''; // Folder of the WordPress.org edition.
 const tmp = mkdtempSync( join( tmpdir(), 'wpnl-shots-' ) );
 const port = 9495;
 const base = process.env.SHOTS_URL || `http://127.0.0.1:${ port }`;
@@ -26,13 +29,14 @@ const until = async ( what, fn, seconds ) => {
 
 async function playground() {
 	const bp = JSON.parse( readFileSync( join( root, 'tests/integration/blueprint.json' ), 'utf8' ) );
+	if ( wporg ) bp.steps = bp.steps.map( ( s ) => ( s.pluginPath ? { ...s, pluginPath: 'noinlink/noinlink.php' } : s ) );
 	bp.steps = bp.steps.filter( ( s ) => s.step !== 'wp-cli' ).concat( [
-		{ step: 'setSiteLanguage', language: 'fa_IR' },
-		{ step: 'runPHP', code: "<?php require '/wordpress/wp-content/plugins/wpnoinlink/tests/screens/seed.php';" },
+		...( wporg ? [] : [ { step: 'setSiteLanguage', language: 'fa_IR' } ] ),
+		{ step: 'runPHP', code: `<?php ${ wporg ? "define( 'WPNL_SHOTS_EN', true );" : '' } require '/wordpress/wp-content/wpnl-shots/seed.php';` },
 		{ step: 'wp-cli', command: 'wp wpnl bgscan' },
 	] );
 	writeFileSync( join( tmp, 'bp.json' ), JSON.stringify( bp ) );
-	const p = spawn( join( root, 'tests/integration/node_modules/.bin/wp-playground-cli' ), [ 'server', `--port=${ port }`, '--login', `--blueprint=${ tmp }/bp.json`, `--mount=${ root }:/wordpress/wp-content/plugins/wpnoinlink` ] );
+	const p = spawn( join( root, 'tests/integration/node_modules/.bin/wp-playground-cli' ), [ 'server', `--port=${ port }`, '--login', `--blueprint=${ tmp }/bp.json`, `--mount=${ wporg || root }:/wordpress/wp-content/plugins/${ wporg ? 'noinlink' : 'wpnoinlink' }`, `--mount=${ here }:/wordpress/wp-content/wpnl-shots` ] );
 	children.push( p );
 	let out = '';
 	p.stdout.on( 'data', ( d ) => ( out += d ) );
@@ -50,7 +54,7 @@ async function playground() {
 
 async function chrome() {
 	const bin = process.env.CHROME || ( process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome' );
-	const p = spawn( bin, [ '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${ tmp }/chrome`, '--no-first-run', '--hide-scrollbars', '--lang=fa', 'about:blank' ] );
+	const p = spawn( bin, [ '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${ tmp }/chrome`, '--no-first-run', '--hide-scrollbars', `--lang=${ wporg ? 'en-US' : 'fa' }`, 'about:blank' ] );
 	children.push( p );
 	let err = '';
 	p.stderr.on( 'data', ( d ) => ( err += d ) );
@@ -112,11 +116,11 @@ async function shot( file, selectors, { pins = [], pad = 12, crop = 0 } = {} ) {
 	})()` );
 	const x = Math.max( 0, clip.x - pad ), y = Math.max( 0, clip.y - pad );
 	const r = await cdp( 'Page.captureScreenshot', {
-		format: 'webp', quality: 72, captureBeyondViewport: true,
+		...( wporg ? { format: 'png' } : { format: 'webp', quality: 72 } ), captureBeyondViewport: true,
 		clip: { x, y, width: clip.width + 2 * pad, height: crop || clip.height + 2 * pad, scale: 1 },
 	} );
 	const data = Buffer.from( r.data, 'base64' );
-	writeFileSync( join( root, 'docs', file ), data );
+	writeFileSync( join( root, wporg ? '.wordpress-org' : 'docs', file ), data );
 	console.log( `${ file }  ${ Math.round( data.length / 1024 ) } KB` );
 }
 
@@ -125,12 +129,50 @@ const has = ( input ) => `.wpnl-main .wpnl-card:has(${ input })`;
 const field = ( name ) => `[name="wpnl_settings[${ name }]"]`;
 const row = ( name ) => `label:has(> ${ field( name ) })`;
 
+// Pictures of the plugin page on WordPress.org (captions: "Screenshots" in readme.txt).
+async function directory() {
+	mkdirSync( join( root, '.wordpress-org' ), { recursive: true } );
+	await cdp( 'Emulation.setDeviceMetricsOverride', { width: 1240, height: 860, deviceScaleFactor: 1.5, mobile: false } );
+	await open( page );
+	await until( 'counter', () => js( "! /…/.test( document.querySelector( '.wpnl-hero-count' )?.innerText || '' )" ), 60 );
+	await shot( 'screenshot-1.png', [ 'body' ], { pad: 0, crop: 860 } );
+	await open( page );
+	await shot( 'screenshot-2.png', [ has( field( 'presets][' ) ) ] );
+	await open( page );
+	await js( "(() => { const t = document.querySelector( '#wpnl_custom' ); t.value += '\\n/sample-page/'; t.dispatchEvent( new Event( 'input', { bubbles: true } ) ); })()" );
+	await sleep( 1000 );
+	await until( 'live preview', () => js( `(() => {
+		if ( document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) ) return false;
+		if ( /[1-9]\\d* (of|\\/)/.test( document.querySelector( '#wpnl-preview-out' ).innerText ) ) return true;
+		document.querySelector( '#wpnl-preview-run' ).click();
+		return false;
+	})()` ), 100 );
+	await shot( 'screenshot-3.png', [ '#wpnl-preview' ] );
+	const tools = `${ page }&tab=tools`;
+	await open( tools );
+	await js( "document.querySelectorAll( '.wpnl-export' )[ 0 ].remove(); document.querySelector( '#wpnl-exports details' ).open = false" );
+	await shot( 'screenshot-4.png', [ '#wpnl-exports' ] );
+	await shot( 'screenshot-5.png', [ '#wpnl-clicks' ] );
+	await open( `${ page }&tab=crawl` );
+	await shot( 'screenshot-6.png', [ '.wpnl-compare', '.wpnl-compare ~ .card' ] );
+
+	for ( const [ source, name, width, height ] of [ [ 'banner.html', 'banner', 1544, 500 ], [ 'icon.svg', 'icon', 256, 256 ] ] ) {
+		await cdp( 'Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false } );
+		await load( () => cdp( 'Page.navigate', { url: pathToFileURL( join( here, source ) ).href } ) );
+		for ( const scale of [ 1, 0.5 ] ) {
+			const r = await cdp( 'Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale } } );
+			writeFileSync( join( root, '.wordpress-org', `${ name }-${ width * scale }x${ height * scale }.png` ), Buffer.from( r.data, 'base64' ) );
+		}
+	}
+}
+
 async function run() {
 	if ( ! process.env.SHOTS_URL ) await playground();
 	cdp = await chrome();
 	await cdp( 'Emulation.setDeviceMetricsOverride', { width: 1160, height: 860, deviceScaleFactor: 1.5, mobile: false } );
 	mkdirSync( join( root, 'docs/guide' ), { recursive: true } );
 	await open( '/' ); // Logs in.
+	if ( wporg ) return directory();
 
 	await open( '/wp-admin/plugin-install.php' );
 	await js( "document.querySelector( '.upload-view-toggle' ).click()" );
