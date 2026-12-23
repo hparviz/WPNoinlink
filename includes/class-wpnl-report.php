@@ -69,6 +69,7 @@ class WPNL_Report {
 			'dry'     => WPNL_Settings::value( 'dry_run' ) ? WPNL_Stats::dry() : null,
 			'cleanup' => WPNL_Cleanup::status(),
 			'google'  => self::google_problem(),
+			'exports' => WPNL_Exports::reminder(),
 		);
 	}
 
@@ -129,6 +130,9 @@ class WPNL_Report {
 		$todo  = $d['cleanup'] ? WPNL_Cleanup::message( $d['cleanup']['state'] ) : '';
 		if ( '' !== $todo ) {
 			$html .= '<p style="padding:10px;background:#fef3c7">' . esc_html__( 'Clean up old URLs in Google', 'wpnoinlink' ) . ': ' . esc_html( $todo ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-cleanup' ) ) . '">' . esc_html__( 'Open', 'wpnoinlink' ) . '</a></p>';
+		}
+		if ( '' !== $d['exports'] ) {
+			$html .= '<p style="padding:10px;background:#e0e7ff">' . esc_html( $d['exports'] ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-exports' ) ) . '">' . esc_html__( 'Open', 'wpnoinlink' ) . '</a></p>';
 		}
 		if ( $d['rules'] ) {
 			$html .= '<h3>' . esc_html__( 'Most frequent rules', 'wpnoinlink' ) . '</h3><ul dir="ltr">';

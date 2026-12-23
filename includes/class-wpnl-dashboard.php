@@ -91,6 +91,9 @@ class WPNL_Dashboard {
 		<?php if ( '' !== $todo ) : ?>
 			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $todo ); ?> <a href="<?php echo esc_url( $base . '&tab=tools#wpnl-cleanup' ); ?>"><?php esc_html_e( 'Open', 'wpnoinlink' ); ?></a></p>
 		<?php endif; ?>
+		<?php if ( '' !== $data['exports'] ) : ?>
+			<p style="padding:8px 10px;border-radius:6px;background:#e0e7ff"><?php echo esc_html( $data['exports'] ); ?> <a href="<?php echo esc_url( $base . '&tab=tools#wpnl-exports' ); ?>"><?php esc_html_e( 'Open', 'wpnoinlink' ); ?></a></p>
+		<?php endif; ?>
 		<p>
 			<a href="<?php echo esc_url( $base . '&tab=crawl' ); ?>"><?php esc_html_e( 'Open the Googlebot crawl report', 'wpnoinlink' ); ?></a>
 			&nbsp;|&nbsp;

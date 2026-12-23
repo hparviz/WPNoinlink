@@ -187,6 +187,11 @@ body:not(.rtl) .wpnl-wrap[dir=rtl] select{background-position:left 5px top 55%;p
 .wpnl-export{border-top:1px solid #e5e7eb;margin-top:14px;padding-top:4px}
 .wpnl-export details{margin:6px 0}
 .wpnl-line{display:block;width:100%;height:120px;direction:ltr;border-bottom:1px solid #c7cbd4}
+.wpnl-remind{padding:10px 14px;border-radius:10px;background:#e0e7ff}
+.wpnl-key{font-size:12px;margin:6px 0 0}
+.wpnl-key i,.wpnl-moved li i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.wpnl-moved h4{margin:14px 0 6px}
+.wpnl-split{display:flex;gap:2px;height:12px;border-radius:8px;overflow:hidden;max-width:560px}
 .wpnl-wrap .wpnl-check-list{margin:8px 0;max-height:360px;overflow:auto}
 .wpnl-wrap .wpnl-check-list li{padding:8px 0;border-bottom:1px solid #eef0f4;margin:0}
 .wpnl-wrap .wpnl-check-url{unicode-bidi:isolate;overflow-wrap:anywhere;font-family:monospace;font-size:12px}

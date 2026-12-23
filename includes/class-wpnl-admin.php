@@ -29,6 +29,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_wpnl_restore', array( $this, 'handle_restore' ) );
 		add_action( 'admin_post_wpnl_cleanup', array( $this, 'handle_cleanup' ) );
+		add_action( 'admin_post_wpnl_export_add', array( $this, 'handle_export_add' ) );
 		add_action( 'admin_post_wpnl_export_forget', array( $this, 'handle_export_forget' ) );
 		add_action( 'admin_post_wpnl_ip', array( $this, 'handle_ip' ) );
 		add_action( 'admin_post_wpnl_clear_log', array( $this, 'handle_clear_log' ) );
@@ -373,6 +374,16 @@ class WPNL_Admin {
 		WPNL_Cleanup::add( $urls );
 		WPNL_Exports::record( WPNL_Import::report( $path ) );
 		$this->back( 'tools', 'cleanup_started', '#wpnl-cleanup' );
+	}
+
+	/** Remember a Search Console export only for the comparison. */
+	public function handle_export_add() {
+		$this->guard( 'wpnl_export_add' );
+		$path = self::upload( 'wpnl_export' );
+		if ( $path && '' !== WPNL_Exports::record( WPNL_Import::report( $path ) ) ) {
+			$this->back( 'tools', 'export_added', '#wpnl-exports' );
+		}
+		$this->back( 'tools', self::upload_refused() ? 'upload_large' : 'export_unknown', '#wpnl-exports' );
 	}
 
 	/** Delete the numbers of one Search Console reason. */
@@ -853,6 +864,8 @@ class WPNL_Admin {
 			'restore_failed' => array( 'error', __( 'That version is no longer in the history.', 'wpnoinlink' ) ),
 			'cleanup_started' => array( 'success', __( 'The list was read. Submit the sitemap address below in Search Console.', 'wpnoinlink' ) ),
 			'cleanup_deleted' => array( 'success', __( 'The clean-up and its sitemap were deleted.', 'wpnoinlink' ) ),
+			'export_added'    => array( 'success', __( 'The export was remembered. The comparison is below.', 'wpnoinlink' ) ),
+			'export_unknown'  => array( 'error', __( 'This is not the Excel or zip export of a Search Console reason of this site. Open the reason in Search Console → Pages and press Export.', 'wpnoinlink' ) ),
 			'export_forgotten' => array( 'success', __( 'The numbers of this reason were deleted.', 'wpnoinlink' ) ),
 			'cleanup_empty'   => array( 'error', __( 'No URLs of this site were found in the file. Use the export of a Search Console report: Excel, CSV or the zip file.', 'wpnoinlink' ) ),
 			/* translators: %s: size, for example 64 MB */
@@ -1702,6 +1715,64 @@ class WPNL_Admin {
 		<?php
 	}
 
+	/**
+	 * Where the URLs of a reason went, compared with the noindex report.
+	 *
+	 * @param array      $e Reason of WPNL_Exports.
+	 * @param array|null $n Its noindex report.
+	 */
+	private function render_moved( array $e, $n ) {
+		if ( WPNL_Exports::is_noindex( $e ) ) {
+			echo '<p class="description">' . esc_html__( 'This is the goal for hidden URLs: at first this number rises, after some months it falls.', 'wpnoinlink' ) . '</p>';
+			return;
+		}
+		if ( ! $n ) {
+			echo '<p class="description">' . esc_html__( 'Upload the export of “Excluded by ‘noindex’ tag” too, to see where these URLs went.', 'wpnoinlink' ) . '</p>';
+			return;
+		}
+		$m     = WPNL_Exports::moved( $e, $n );
+		$parts = array(
+			array( 'moved', '#059669', __( 'Moved to noindex (the goal)', 'wpnoinlink' ) ),
+			array( 'still', '#4f46e5', __( 'Still in this reason', 'wpnoinlink' ) ),
+			array( 'neither', '#9ca3af', __( 'In neither list: indexed, removed or another reason', 'wpnoinlink' ) ),
+		);
+		?>
+		<div class="wpnl-moved">
+			<p class="wpnl-key" dir="ltr"><i style="background:#4f46e5"></i> <?php echo esc_html( $e['issue'] ); ?> &nbsp; <i style="background:#059669"></i> <?php echo esc_html( $n['issue'] ); ?></p>
+			<h4><?php esc_html_e( 'Where did the URLs go?', 'wpnoinlink' ); ?></h4>
+			<div class="wpnl-split" aria-hidden="true">
+				<?php foreach ( $parts as $p ) : ?>
+					<?php if ( $m[ $p[0] ] ) : ?>
+						<span style="flex:<?php echo (int) $m[ $p[0] ]; ?>;background:<?php echo esc_attr( $p[1] ); ?>"></span>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</div>
+			<ul>
+				<?php foreach ( $parts as $p ) : ?>
+					<li><i style="background:<?php echo esc_attr( $p[1] ); ?>"></i> <?php echo esc_html( $p[2] ); ?>:
+						<strong><?php echo esc_html( number_format_i18n( $m[ $p[0] ] ) . ' (' . number_format_i18n( 100 * $m[ $p[0] ] / max( 1, $m['total'] ), 0 ) . '%)' ); ?></strong></li>
+				<?php endforeach; ?>
+			</ul>
+			<p class="description">
+				<?php
+				/* translators: %s: number of URLs */
+				echo esc_html( sprintf( __( 'Out of %s URLs that your exports of this reason had so far.', 'wpnoinlink' ), number_format_i18n( $m['total'] ) ) );
+				if ( $m['still'] ) {
+					/* translators: %s: number of URLs */
+					echo ' ' . esc_html( sprintf( __( 'Of those still there, your rules hide %s; only these can move to noindex.', 'wpnoinlink' ), number_format_i18n( $m['hidden'] ) ) );
+				}
+				if ( ! $m['exact'] ) {
+					echo ' ' . esc_html__( 'At least one list is full (1,000 URLs), so these numbers are a sample; the chart shows the real totals.', 'wpnoinlink' );
+				}
+				if ( $m['stale'] ) {
+					echo ' ' . esc_html__( 'The two exports are more than a week apart. Upload both on the same day for a fair comparison.', 'wpnoinlink' );
+				}
+				?>
+			</p>
+		</div>
+		<?php
+	}
+
 	/** Card: Search Console exports of the same reason compared over time. */
 	private function render_exports() {
 		$all = WPNL_Exports::all();
@@ -1709,18 +1780,40 @@ class WPNL_Admin {
 		<div class="card" id="wpnl-exports">
 			<h2 class="title"><?php esc_html_e( 'Compare Search Console exports', 'wpnoinlink' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Every Excel or zip export you upload on this page is remembered. Upload a newer export of the same reason after a few weeks to see which URLs left the report and which are new. (A single CSV file has neither the name of the reason nor the chart.)', 'wpnoinlink' ); ?></p>
+			<?php $remind = WPNL_Exports::reminder(); ?>
+			<?php if ( '' !== $remind ) : ?>
+				<p class="wpnl-remind"><?php echo esc_html( $remind ); ?></p>
+			<?php endif; ?>
+			<details>
+				<summary><?php esc_html_e( 'What happens to the old URLs in Search Console?', 'wpnoinlink' ); ?></summary>
+				<ol>
+					<li><?php esc_html_e( 'First they move: Google visits a URL again, sees the noindex and moves it from “Crawled - currently not indexed” to “Excluded by ‘noindex’ tag”. Both belong to “Not indexed”, so the total does not fall yet.', 'wpnoinlink' ); ?></li>
+					<li><?php esc_html_e( 'Later they leave: without links Google visits them less and less and drops most of them from the report. That usually takes months.', 'wpnoinlink' ); ?></li>
+					<li><?php esc_html_e( 'Some stay under noindex for a long time. That is not an error and does not hurt your other pages.', 'wpnoinlink' ); ?></li>
+					<li><?php esc_html_e( 'Do not block these URLs in robots.txt: Google could no longer see the noindex and would keep them.', 'wpnoinlink' ); ?></li>
+				</ol>
+			</details>
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'wpnl_export_add' ); ?>
+				<input type="hidden" name="action" value="wpnl_export_add">
+				<p><input type="file" name="wpnl_export" accept=".xlsx,.zip" required>
+				<?php submit_button( __( 'Remember this export', 'wpnoinlink' ), 'secondary', 'wpnl_export_submit', false ); ?></p>
+				<p class="description"><?php esc_html_e( 'Only for the comparison: it adds no rules and does not change the clean-up. Upload “Crawled - currently not indexed” and “Excluded by ‘noindex’ tag” one after the other.', 'wpnoinlink' ); ?></p>
+			</form>
 			<?php foreach ( $all as $key => $e ) : ?>
 				<?php
 				$t      = WPNL_Exports::trend( $e );
 				$change = null === $t['change'] ? '' : ' (' . ( $t['change'] > 0 ? '+' : '' ) . number_format_i18n( $t['change'], 0 ) . '%)';
 				/* translators: 1: date, 2: date */
 				$period = sprintf( __( '%1$s to %2$s', 'wpnoinlink' ), "\u{2066}{$t['from']}\u{2069}", "\u{2066}{$t['to']}\u{2069}" );
+				$target = WPNL_Exports::is_noindex( $e ) ? null : WPNL_Exports::noindex_of( $e, $all );
 				?>
 				<div class="wpnl-export">
 					<h3><bdi dir="ltr"><?php echo esc_html( $e['issue'] ); ?></bdi></h3>
 					<p><strong><bdi dir="ltr"><?php echo esc_html( number_format_i18n( $t['first'] ) . ' → ' . number_format_i18n( $t['last'] ) . $change ); ?></bdi></strong>
 						<span class="description"><?php echo esc_html( $period ); ?></span></p>
-					<?php echo WPNL_Exports::svg( $e['chart'], $e['issue'] . ', ' . $period ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- numbers, and texts escaped in svg(). ?>
+					<?php echo WPNL_Exports::svg( $e['chart'], $e['issue'] . ', ' . $period, $target ? $target['chart'] : array() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- numbers, and texts escaped in svg(). ?>
+					<?php $this->render_moved( $e, $target ); ?>
 					<?php if ( empty( $e['prev'] ) ) : ?>
 						<p class="description"><?php esc_html_e( 'This is the first export of this reason. The comparison starts with the next one.', 'wpnoinlink' ); ?></p>
 					<?php else : ?>

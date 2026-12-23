@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.15.1
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,12 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.16.0 =
+* New in "Compare Search Console exports": where did the URLs go? Upload the export of "Crawled - currently not indexed" and of "Excluded by 'noindex' tag" and see how many URLs moved to noindex, how many are still there and how many are in neither list.
+* The chart shows both reasons on one scale. An upload form of its own adds exports only to the comparison.
+* A reminder after four weeks, or when the clean-up is almost done and the last list was full, in the Tools tab, the dashboard widget and the weekly e-mail. It stops after twelve weeks.
+* The card and the guide explain what happens to old URLs in Search Console, step by step. The README on GitHub now has the complete guide.
 
 = 1.15.1 =
 * The guide now explains every section step by step: what it is for, which buttons to press, how to read the result and what to do about a warning. It covers the settings that had no explanation, Site Health, the dashboard widget, the settings history and WP-CLI, with five new pictures.
