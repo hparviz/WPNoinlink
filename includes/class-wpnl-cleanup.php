@@ -39,7 +39,16 @@ class WPNL_Cleanup {
 	 */
 	public static function get() {
 		$c = get_option( self::OPTION );
-		return is_array( $c ) && isset( $c['urls'], $c['token'] ) ? $c : null;
+		if ( ! is_array( $c ) || ! isset( $c['urls'], $c['token'] ) ) {
+			return null;
+		}
+		// Clean-ups started before 1.17.1 may hold files, which never get noindex: do not count them.
+		foreach ( $c['urls'] as $key => $url ) {
+			if ( WPNL_Rules::is_file( $url ) ) {
+				unset( $c['urls'][ $key ] );
+			}
+		}
+		return $c;
 	}
 
 	/**

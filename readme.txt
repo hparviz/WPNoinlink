@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.1
+Stable tag: 1.17.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.17.2 =
+* Fixed: on WordPress 7.2 the live preview showed 0 of 0 links for many pages. Only the number in the preview was wrong, the links of the site were hidden as before.
+* Fixed: a clean-up started before 1.17.1 still counted files such as wp-emoji-release.min.js among the old URLs.
+* Fixed: the live preview now also counts hidden links that are buttons (element type "button").
 
 = 1.17.1 =
 * Fixed: reading an Excel export needed about 30 MB of memory for every sheet, so a Performance export could stop with a memory error. A small file now needs about 1 MB.

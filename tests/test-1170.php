@@ -112,6 +112,8 @@ update_option( WPNL_Watch::OPTION, array( 't' => 1, 'n' => 1, 'failed' => 0, 'ba
 check( 'files: an old warning is gone', array() === WPNL_Watch::bad() );
 check( 'files: never opened, not in the sitemap', WPNL_Watch::run( true ) && array( "$site/shop/?ver=1" ) === $asked && array( "$site/shop/?ver=1" ) === array_values( WPNL_Cleanup::pending( $c ) ) );
 
+check( 'files: not counted in an older clean-up', 1 === count( WPNL_Cleanup::get()['urls'] ) && 1 === WPNL_Cleanup::status()['total'] );
+
 // ---- Weekly check ----------------------------------------------------------------
 wpnl_test_reset( $on + array( 'noindex_check' => 1 ) );
 WPNL_Cleanup::clear();

@@ -54,6 +54,13 @@ function wpnl_it_run( $group ) {
 		$out[] = array( $name, (bool) $cond, $detail );
 	};
 
+	// Live preview: a whole page keeps its links (wp_kses() of WordPress 7.2 drops everything inside other tags).
+	if ( 'params_on' === $group ) {
+		$page = '<!DOCTYPE html><html><head><script>"<a href=\"/no/\">"</script><!-- x --></head><body><div><main><ul><li><a href="/a/" onclick="x()">A</a></li></ul><p><span class="wpnl-mark"><a href="/b/">B</a></span> <button data-wpnl="L2Mv" class="k">C</button></p></main></div></body></html>';
+		$html = WPNL_Converter::unconvert( WPNL_Admin::preview_html( $page ) );
+		$ok( 'preview keeps the links of a page', 3 === preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html ) && false !== strpos( $html, '"/c/"' ) && false !== strpos( $html, 'wpnl-mark' ) && false === strpos( $html, 'onclick' ) && false === strpos( $html, '/no/' ), $html );
+	}
+
 	// "Hide all other parameters too": switched on, checked over HTTP by run.sh, switched off.
 	if ( 'params_on' === $group || 'params_off' === $group ) {
 		wpnl_it_set( array( 'other_params' => 'params_on' === $group ? 1 : 0 ) );
