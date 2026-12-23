@@ -2,6 +2,7 @@
 # Builds the two editions of the plugin from the current commit:
 #   dist/wpnoinlink.zip                  GitHub edition (updates itself from GitHub releases)
 #   dist/noinlink.zip                    WordPress.org edition "Noinlink" (no self-updater, updates from WordPress.org)
+#   dist/noinlink-fa_IR.po               its Persian translation, to import on translate.wordpress.org
 # Files marked export-ignore in .gitattributes (tests, README, screenshots) and the repository-only files
 # listed below (workflows, security policy, coding-standard rules) are left out.
 set -euo pipefail
@@ -24,7 +25,7 @@ git archive --format=tar --prefix=wpnoinlink/ HEAD | tar -x -C dist/work
 rm dist/work/wpnoinlink/includes/class-wpnl-updater.php
 sed -i.bak '/^ \* Update URI:/d' dist/work/wpnoinlink/wpnoinlink.php && rm dist/work/wpnoinlink/wpnoinlink.php.bak
 mv dist/work/wpnoinlink dist/work/noinlink
-python3 bin/wporg-edition.py dist/work/noinlink
+python3 bin/wporg-edition.py dist/work/noinlink dist
 (cd dist/work && zip -qr ../noinlink.zip noinlink)
 
 rm -rf dist/work

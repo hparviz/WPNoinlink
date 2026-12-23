@@ -95,8 +95,8 @@ class WPNL_Report {
 	 */
 	public static function body() {
 		$d    = self::data();
-		$rtl  = class_exists( 'WPNL_Admin' ) ? 'rtl' === WPNL_Admin::dir() : is_rtl();
-		$dir  = $rtl ? 'rtl' : 'ltr';
+		$dir  = wpnl_ui_dir();
+		$rtl  = 'rtl' === $dir;
 		$rows = array(
 			__( 'Googlebot requests in the last 7 days', 'wpnoinlink' ) => number_format_i18n( $d['week']['all'] ),
 			__( 'of them to hidden URLs', 'wpnoinlink' )               => number_format_i18n( $d['week']['matched'] ),

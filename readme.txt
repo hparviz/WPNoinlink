@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.3
+Stable tag: 1.17.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,10 @@ No, it works before them: Google cannot crawl or report an address it never disc
 
 Addresses that only change the view of a page you already have indexed: filters, sorting, pagination parameters of filters, add-to-cart, wishlist, compare, login and `replytocom`. Never hide your products, categories, posts or pages; the plugin warns you if a rule would.
 
+= I use the GitHub edition of this plugin. Can I switch? =
+
+Yes. Update both editions to 1.17.4 or newer, deactivate the old one, activate the new one, then delete the old one. Both editions use the same settings, so nothing is lost. Only one of them can be active.
+
 = How do I see the result? =
 
 Tools > Background scan and the Googlebot report show the effect on your site. In Search Console the number of "Discovered - currently not indexed" pages usually goes down over a few weeks.
@@ -106,6 +110,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.17.4 =
+* The plugin exists in two editions, on WordPress.org (Noinlink) and on GitHub (WPNoinlink), which share their settings. Activating one while the other is active now shows a clear message instead of a fatal error.
+* Deleting one edition keeps the settings and reports while the other one is still installed.
+* Fixed: with the plugin language set to Persian and no Persian translation installed, the English texts were shown right to left.
 
 = 1.17.3 =
 * Fixed: the live preview said "The page could not be loaded" on hosts whose firewall refuses requests that contain HTML. The server now opens the page itself in that case.

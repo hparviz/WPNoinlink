@@ -223,11 +223,7 @@ class WPNL_Admin {
 	 * @return string rtl|ltr
 	 */
 	public static function dir() {
-		$lang = wpnl_ui_language();
-		if ( '' === $lang ) {
-			return is_rtl() && is_textdomain_loaded( 'wpnoinlink' ) ? 'rtl' : 'ltr';
-		}
-		return 'fa_IR' === $lang ? 'rtl' : 'ltr';
+		return wpnl_ui_dir();
 	}
 
 	/**

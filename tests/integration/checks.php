@@ -45,7 +45,7 @@ function wpnl_it_missing( $tab, array $texts ) {
 /**
  * Run one group of checks.
  *
- * @param string $group admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | bgscan.
+ * @param string $group admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -286,6 +286,31 @@ function wpnl_it_run( $group ) {
 		$ok( 'history shows the added rule', in_array( array( 'add', 'Rule added: ?wpnl_it_rule' ), WPNL_History::diff( $last['old'], $last['new'] ), true ) );
 		$ok( 'history restore works', WPNL_History::restore( $last['t'] ) && $before === WPNL_Settings::get()['custom_rules'] && ! WPNL_Rules::instance()->matches( home_url( '/?wpnl_it_rule=1' ) ) );
 		$ok( 'history records the restore', 'restore' === WPNL_History::get()[0]['source'] );
+	}
+
+	// The other edition of the plugin (here a second copy) next to the active one.
+	if ( 'editions' === $group ) {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		$second = 'wpnl-second/wpnoinlink.php';
+		$die    = static function () {
+			return static function ( $message ) {
+				throw new RuntimeException( $message );
+			};
+		};
+		add_filter( 'wp_die_handler', $die );
+		$message = '';
+		try {
+			activate_plugin( $second );
+		} catch ( RuntimeException $e ) {
+			$message = $e->getMessage();
+		}
+		remove_filter( 'wp_die_handler', $die );
+		$ok( 'editions: the second one is refused with a message', false !== strpos( $message, 'wpnoinlink/wpnoinlink.php' ), $message );
+		$ok( 'editions: the second one is not active', ! is_plugin_active( $second ) && is_plugin_active( 'wpnoinlink/wpnoinlink.php' ) );
+		$before = get_option( WPNL_OPTION );
+		uninstall_plugin( $second );
+		wp_cache_flush();
+		$ok( 'editions: deleting one keeps the settings of the other', $before && get_option( WPNL_OPTION ) === $before );
 	}
 
 	if ( 'bgscan' === $group ) {

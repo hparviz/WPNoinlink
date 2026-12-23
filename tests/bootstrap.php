@@ -90,7 +90,9 @@ function get_bloginfo( $k = '' ) { return 'Test shop'; }
 function wp_specialchars_decode( $s, $q = 0 ) { return $s; }
 function is_email( $e ) { return filter_var( $e, FILTER_VALIDATE_EMAIL ) ? $e : false; }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
-if ( ! function_exists( 'is_rtl' ) ) { function is_rtl() { return false; } }
+if ( ! function_exists( 'is_rtl' ) ) { function is_rtl() { return ! empty( $GLOBALS['is_rtl'] ); } }
+function get_translations_for_domain( $d ) { return null; }
+function is_textdomain_loaded( $d ) { return ! empty( $GLOBALS['td_loaded'] ); }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { $f = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">'; if ( $echo ) { echo $f; } return $f; }
 
 // Sanitizing (simplified versions of the WordPress functions).
