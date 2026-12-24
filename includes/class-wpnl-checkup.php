@@ -145,9 +145,12 @@ class WPNL_Checkup {
 		if ( ! get_option( 'blog_public' ) ) {
 			$rows[] = array( 'bad', __( '“Discourage search engines from indexing this site” is ticked in Settings › Reading. Google then drops the whole site.', 'wpnoinlink' ) );
 		}
-		$risky = WPNL_Guard::risky();
-		if ( $risky ) {
-			$rows[] = array( 'bad', WPNL_Guard::message( $risky ) );
+		$guard = WPNL_Guard::check();
+		if ( $guard['risky'] ) {
+			$rows[] = array( 'bad', WPNL_Guard::message( $guard['risky'] ) );
+		}
+		if ( $guard['seo'] ) {
+			$rows[] = array( 'info', WPNL_Guard::seo_message( $guard['seo'] ) );
 		}
 		return $rows;
 	}
@@ -365,6 +368,7 @@ class WPNL_Checkup {
 
 		// Index or noindex.
 		$rule = WPNL_Rules::instance()->matched_rule( $page['url'] );
+		$by   = null !== $rule && ! $page['hidden'] ? WPNL_SEO::noindexed( $page['url'] ) : null;
 		if ( $page['hidden'] ) {
 			if ( self::moved( $page, $f ) ) {
 				/* translators: %s: address */
@@ -377,6 +381,9 @@ class WPNL_Checkup {
 				$rows[] = array( 'bad', __( 'Has no noindex, so Google may show it.', 'wpnoinlink' ) );
 				$rows[] = array( 'warn', $past && $past['noindex'] ? $old : __( 'Another plugin, the server or the CDN removes the noindex.', 'wpnoinlink' ) );
 			}
+		} elseif ( $by ) {
+			/* translators: 1: SEO plugin, 2: name of a section, for example Categories */
+			$rows[] = array( 'info', sprintf( __( 'Google does not show this page, because “%2$s” is set to noindex in %1$s. If that is on purpose, all is well.', 'wpnoinlink' ), $by['name'], $by['label'] ) );
 		} elseif ( null !== $rule ) {
 			/* translators: %s: rule */
 			$rows[] = array( 'bad', sprintf( __( 'Your rule %s hides this page and gives it noindex. Add an exception for it.', 'wpnoinlink' ), $rule ) );

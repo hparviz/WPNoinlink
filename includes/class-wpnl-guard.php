@@ -109,12 +109,22 @@ class WPNL_Guard {
 	}
 
 	/**
-	 * Important URLs the rules would hide.
+	 * Important URLs the rules would hide, without the sections that the SEO plugin keeps out of Google.
 	 *
 	 * @param array|null $fields Unsaved settings to test (null = saved settings).
-	 * @return array List of [url, label, rule].
+	 * @return array List of [url, label, rule, source].
 	 */
 	public static function risky( $fields = null ) {
+		return self::check( $fields )['risky'];
+	}
+
+	/**
+	 * Important URLs the rules would hide: by accident, or because the SEO plugin has them on noindex.
+	 *
+	 * @param array|null $fields Unsaved settings to test (null = saved settings).
+	 * @return array risky: list of [url, label, rule, source]. seo: name of the SEO plugin => names of its sections.
+	 */
+	public static function check( $fields = null ) {
 		$urls = self::important_urls();
 		if ( null !== $fields ) {
 			// Pages with clicks from Google count only when the new rules hide them, not when they are hidden already.
@@ -129,16 +139,26 @@ class WPNL_Guard {
 		}
 		WPNL_Rules::reset();
 		$rules = WPNL_Rules::instance();
-		$out   = array();
+		$out   = array(
+			'risky' => array(),
+			'seo'   => array(),
+		);
 		foreach ( $urls as $url => $label ) {
 			$rule = $rules->matched_rule( $url );
-			if ( null !== $rule ) {
-				$out[] = array(
-					'url'   => $url,
-					'label' => $label,
-					'rule'  => $rule,
-				);
+			if ( null === $rule ) {
+				continue;
 			}
+			$seo = WPNL_SEO::noindexed( $url );
+			if ( $seo ) {
+				$out['seo'][ $seo['name'] ][ $seo['label'] ] = $seo['label'];
+				continue;
+			}
+			$out['risky'][] = array(
+				'url'    => $url,
+				'label'  => $label,
+				'rule'   => $rule,
+				'source' => implode( ', ', WPNL_Rules::sources( $rule ) ),
+			);
 		}
 		if ( null !== $fields ) {
 			WPNL_Settings::flush();
@@ -246,7 +266,8 @@ class WPNL_Guard {
 	public static function message( array $risky ) {
 		$parts = array();
 		foreach ( array_slice( $risky, 0, 5 ) as $r ) {
-			$parts[] = $r['label'] . ' (' . $r['rule'] . ')';
+			// Isolated: a rule keeps its direction in right-to-left text.
+			$parts[] = $r['label'] . " (\u{2068}" . $r['rule'] . "\u{2069})";
 		}
 		/* translators: %s: list of pages and the rules that hide them */
 		$msg = sprintf( __( 'Warning: these rules also hide important pages: %s. Check your custom rules or add an exception.', 'wpnoinlink' ), implode( '; ', $parts ) );
@@ -254,6 +275,26 @@ class WPNL_Guard {
 			/* translators: %d: number of other pages */
 			$msg .= ' ' . sprintf( __( '(and %d more)', 'wpnoinlink' ), count( $risky ) - 5 );
 		}
+		$from = array_unique( array_filter( array_column( $risky, 'source' ) ) );
+		if ( $from ) {
+			/* translators: %s: names of boxes and presets on the settings page */
+			$msg .= ' ' . sprintf( __( 'These rules are in: %s', 'wpnoinlink' ), implode( '; ', $from ) );
+		}
 		return $msg;
+	}
+
+	/**
+	 * Calm note about sections that are hidden because the SEO plugin has them on noindex.
+	 *
+	 * @param array $seo Item "seo" of check().
+	 * @return string Empty when there are none.
+	 */
+	public static function seo_message( array $seo ) {
+		$out = array();
+		foreach ( $seo as $name => $sections ) {
+			/* translators: 1: SEO plugin, 2: names of sections, for example Categories */
+			$out[] = sprintf( __( 'In %1$s these sections are set to noindex, so links to them are hidden too: %2$s. If that is on purpose, there is nothing to do.', 'wpnoinlink' ), $name, implode( ', ', $sections ) );
+		}
+		return implode( ' ', $out );
 	}
 }

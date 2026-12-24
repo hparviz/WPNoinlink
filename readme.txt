@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.19.0
+Stable tag: 1.19.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.19.1 =
+* The warning about important pages no longer counts sections that Yoast SEO or Rank Math itself has set to noindex, such as categories. A calm note says that their links are hidden too. A category, post or product that is set to index on its own still gives the warning.
+* The warning says where the rule is set: your custom rules or the name of the preset.
+* "The settings were saved" is shown next to these messages.
 
 = 1.19.0 =
 * New: "Check the site" in the Tools tab. One button opens the home page, the shop, a category, a few products, the cart and a sorted page like a visitor who is not logged in. It says whether the links are hidden, which cache still shows an old copy, whether the right pages have noindex (and whether another plugin set it) and whether the server is slow, with what to do.

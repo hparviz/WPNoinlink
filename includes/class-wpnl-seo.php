@@ -38,7 +38,7 @@ class WPNL_SEO {
 	 * followed by rules (posts and pages have no URL prefix and are left out).
 	 *
 	 * @param string $plugin Only this plugin: 'yoast' or 'rankmath' ('' = both).
-	 * @return array List of [plugin, label, rules[]].
+	 * @return array List of [plugin, label, rules[], kind, object].
 	 */
 	public static function sections( $plugin = '' ) {
 		$out = array();
@@ -48,12 +48,12 @@ class WPNL_SEO {
 			$t = (array) get_option( 'wpseo_titles', array() );
 			foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tax ) {
 				if ( ! empty( $t[ 'noindex-tax-' . $tax->name ] ) ) {
-					$out[] = self::section( 'yoast', $tax->labels->name, self::tax_rules( $tax ) );
+					$out[] = self::section( 'yoast', $tax->labels->name, self::tax_rules( $tax ), 'tax', $tax->name );
 				}
 			}
 			foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
 				if ( ! empty( $t[ 'noindex-' . $pt->name ] ) ) {
-					$out[] = self::section( 'yoast', $pt->labels->name, self::post_type_rules( $pt ) );
+					$out[] = self::section( 'yoast', $pt->labels->name, self::post_type_rules( $pt ), 'post', $pt->name );
 				}
 			}
 			if ( ! empty( $t['noindex-author-wpseo'] ) || ! empty( $t['disable-author'] ) ) {
@@ -66,12 +66,12 @@ class WPNL_SEO {
 			$t = (array) get_option( 'rank-math-options-titles', array() );
 			foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tax ) {
 				if ( self::rm_noindex( $t, 'tax_' . $tax->name ) ) {
-					$out[] = self::section( 'rankmath', $tax->labels->name, self::tax_rules( $tax ) );
+					$out[] = self::section( 'rankmath', $tax->labels->name, self::tax_rules( $tax ), 'tax', $tax->name );
 				}
 			}
 			foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
 				if ( self::rm_noindex( $t, 'pt_' . $pt->name ) ) {
-					$out[] = self::section( 'rankmath', $pt->labels->name, self::post_type_rules( $pt ) );
+					$out[] = self::section( 'rankmath', $pt->labels->name, self::post_type_rules( $pt ), 'post', $pt->name );
 				}
 			}
 			if ( ( isset( $t['disable_author_archives'] ) && 'on' === $t['disable_author_archives'] ) || self::rm_noindex( $t, 'author' ) ) {
@@ -98,10 +98,59 @@ class WPNL_SEO {
 	 * @param string   $plugin Plugin key.
 	 * @param string   $label  Section name.
 	 * @param string[] $rules  Rules.
+	 * @param string   $kind   'tax', 'post' or '' (author archives).
+	 * @param string   $object Name of the taxonomy or post type.
 	 * @return array|null
 	 */
-	private static function section( $plugin, $label, array $rules ) {
-		return $rules ? array( 'plugin' => $plugin, 'label' => (string) $label, 'rules' => $rules ) : null;
+	private static function section( $plugin, $label, array $rules, $kind = '', $object = '' ) {
+		return $rules ? array( 'plugin' => $plugin, 'label' => (string) $label, 'rules' => $rules, 'kind' => $kind, 'object' => $object ) : null;
+	}
+
+	/**
+	 * The section that the SEO plugin keeps out of Google and that this address belongs to.
+	 * Null for a page that is set to "index" there itself: it is meant to be in Google.
+	 *
+	 * @param string $url URL.
+	 * @return array|null name (of the SEO plugin) and label (of the section).
+	 */
+	public static function noindexed( $url ) {
+		foreach ( self::sections() as $s ) {
+			if ( WPNL_Rules::matches_any( $url, $s['rules'] ) && ! self::own_index( $url, $s ) ) {
+				return array(
+					'name'  => 'rankmath' === $s['plugin'] ? 'Rank Math' : 'Yoast SEO',
+					'label' => $s['label'],
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Is this one page set to "index", against the setting of its section?
+	 *
+	 * @param string $url     URL.
+	 * @param array  $section Item of sections().
+	 * @return bool
+	 */
+	private static function own_index( $url, array $section ) {
+		if ( 'tax' === $section['kind'] ) {
+			$term = get_term_by( 'slug', basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ), $section['object'] );
+			if ( ! $term instanceof WP_Term ) {
+				return false;
+			}
+			if ( 'rankmath' === $section['plugin'] ) {
+				return in_array( 'index', (array) get_term_meta( $term->term_id, 'rank_math_robots', true ), true );
+			}
+			$meta = get_option( 'wpseo_taxonomy_meta' );
+			return 'index' === ( $meta[ $section['object'] ][ $term->term_id ]['wpseo_noindex'] ?? '' );
+		}
+		$id = 'post' === $section['kind'] ? url_to_postid( $url ) : 0;
+		if ( ! $id ) {
+			return false;
+		}
+		return 'rankmath' === $section['plugin']
+			? in_array( 'index', (array) get_post_meta( $id, 'rank_math_robots', true ), true )
+			: '2' === (string) get_post_meta( $id, '_yoast_wpseo_meta-robots-noindex', true );
 	}
 
 	/**
