@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.1
+Stable tag: 1.18.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,9 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.18.2 =
+* Fixed: on very large pages, such as a product page with more than 1 MB of structured data (JSON-LD), no links were hidden. The live preview, the site scan and links with very long content read such pages completely too. Clear the page cache once after this update.
 
 = 1.18.1 =
 * Fixed: with Elementor on WordPress 6.9 or newer no links were hidden, and the dry run counted none. Elementor switches off the output buffer of WordPress that the plugin used; the plugin now uses its own buffer in that case. Clear the page cache once after this update.
