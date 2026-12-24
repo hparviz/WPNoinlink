@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.18.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.19.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2338,10 +2338,6 @@ msgid "Start the setup"
 msgstr ""
 
 #: includes/class-wpnl-admin.php
-msgid "The plugin is on. Open your site: the counter in the admin bar shows how many links of each page are hidden."
-msgstr ""
-
-#: includes/class-wpnl-admin.php
 msgid "Dry run is on: nothing changes on the site. Look at the numbers here after a few days, then switch dry run off."
 msgstr ""
 
@@ -2460,3 +2456,205 @@ msgid "Careful: “Hide all other parameters too” hides the only link to %1$d 
 msgid_plural "Careful: “Hide all other parameters too” hides the only links to %1$d products on the home page, for example %2$s. To keep them visible for Google, add this to the allowed parameters: %3$s"
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/plugin.php
+msgid "Instagram"
+msgstr ""
+
+#. translators: 1: number of links, 2: address
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%1$d link that should be hidden is still visible for Google: %2$s"
+msgid_plural "%1$d links that should be hidden are still visible for Google, for example %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%d link is hidden from Google, and none was missed."
+msgid_plural "%d links are hidden from Google, and none was missed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%d link on this page matches the rules."
+msgid_plural "%d links on this page match the rules."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: names of caches
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "An old copy from a cache is the cause: without the cache all is well. Purge it: %s. The cache of a host or CDN is purged in its own panel."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Another plugin, the server or the CDN removes the noindex."
+msgstr ""
+
+#. translators: %s: names of caches
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Came from the cache: %s"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Cart"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Check the site"
+msgstr ""
+
+#. translators: 1: number of the page, 2: number of pages
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Checking page %1$d of %2$d …"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Dry run is on: the plugin only counts, and Google still sees all links."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Fine"
+msgstr ""
+
+#. translators: 1: checked items without a problem, 2: checked items
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Finished: %1$d of %2$d are fine."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Google may show this page (no noindex)."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Has no noindex, because the plugin is off, in dry run, or its noindex is switched off in the settings."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Has no noindex, so Google may show it."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Has noindex, as it should: Google does not show it."
+msgstr ""
+
+#. translators: %s: SEO plugin
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Has noindex, so Google does not show it. It does not come from WPNoinlink: look in %s, at the settings of this page and of its content type. If it is on purpose, all is well."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Have a look"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "It is not the cache: another plugin or the theme is in the way. Ask for help with “Information for support” at the bottom of this tab."
+msgstr ""
+
+#. translators: %s: address
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Leads to %s, so there is no noindex to check."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "No link on this page matches the rules."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Opens the home page, the shop, a category, a few products, the cart and a sorted page like a visitor who is not logged in. Then you see whether the links are hidden, a cache still shows an old copy, the right pages have noindex and the server is quick enough. Nothing is changed."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Problem"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Purge all caches and check again. If it stays like this, another plugin or the theme is in the way: ask for help with “Information for support” at the bottom of this tab."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Save the settings first and purge the cache. On a slow server the check takes a minute or two; keep this page open."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Search results"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "Sorted shop"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The answer of the server could not be read."
+msgstr ""
+
+#. translators: %d: HTTP status code, for example 503
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "The page answers with error %d instead of opening. If you see the page normally, a firewall or a password stops visitors who are not logged in, and perhaps Google."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "The plugin is on."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The plugin is on. Press “Check the site” in the Tools tab to see whether everything works; the counter in the admin bar shows how many links of each page are hidden."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "The plugin is switched off, so no link is hidden."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "The server did not answer in time. Try again in a minute, or choose another page."
+msgstr ""
+
+#. translators: %d: HTTP status code, for example 403
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The server refused the request (error %d). The usual cause is a firewall: ask your host to allow admin-ajax.php for administrators."
+msgstr ""
+
+#. translators: %d: HTTP status code, for example 500
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The server reported an error (%d). The error log of your host says more."
+msgstr ""
+
+#. translators: %s: seconds
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "The server took %s seconds to answer. Google opens fewer pages of a slow site: ask your host, or use a page cache."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "This page has been open for too long. Reload it and try again."
+msgstr ""
+
+#. translators: %s: rule
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Your rule %s hides this page and gives it noindex. Add an exception for it."
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "cache of the host or CDN"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "your SEO plugin"
+msgstr ""
+
+#: includes/class-wpnl-checkup.php
+msgid "“Discourage search engines from indexing this site” is ticked in Settings › Reading. Google then drops the whole site."
+msgstr ""

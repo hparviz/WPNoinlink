@@ -39,6 +39,7 @@ if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-guard.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-robots.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-setup.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-checkup.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-support.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-admin.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-health.php';
@@ -175,6 +176,7 @@ add_filter(
 		if ( plugin_basename( WPNL_FILE ) === $file ) {
 			$meta[] = '<a href="https://github.com/' . esc_attr( WPNL_GITHUB_REPO ) . '" target="_blank" rel="noopener">GitHub</a>';
 			$meta[] = '<a href="https://t.me/hparvizir" target="_blank" rel="noopener">' . esc_html__( 'Telegram channel', 'wpnoinlink' ) . '</a>';
+			$meta[] = '<a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">' . esc_html__( 'Instagram', 'wpnoinlink' ) . '</a>';
 			$meta[] = '<a href="' . esc_url( WPNL_URL . 'docs/guide.html' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Setup guide', 'wpnoinlink' ) . '</a>';
 		}
 		return $meta;

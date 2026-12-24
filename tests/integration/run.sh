@@ -138,6 +138,7 @@ group cleanup_pause
 group cleanup_off
 
 group admin
+group checkup
 group editions
 group cron /
 group bgscan

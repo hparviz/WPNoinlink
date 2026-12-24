@@ -265,6 +265,11 @@ async function run() {
 
 	await open( tools );
 	await shot( 'guide/support.webp', [ '#wpnl-support' ] );
+	await open( tools );
+	// Playground logs every visitor in by a redirect that a request without cookies never leaves.
+	await js( "{ const f = window.fetch; window.fetch = ( u, o ) => f( u, { ...o, credentials: 'same-origin' } ); document.querySelector( '#wpnl-checkup-run' ).click(); } 1" );
+	await until( 'site check', () => js( "document.querySelectorAll( '#wpnl-checkup-list > li' ).length > 4 && ! document.querySelector( '#wpnl-checkup-run' ).disabled" ), 150 );
+	await shot( 'guide/checkup.webp', [ '#wpnl-checkup' ] );
 	await open( `${ page }&tab=setup&step=2` );
 	await until( 'setup', () => js( `(() => {
 		if ( document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) ) return false;

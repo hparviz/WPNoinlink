@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.18.3</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.19.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -255,7 +255,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <table>
       <tr><th style="width:190px">تب</th><th>چه چیزی آنجاست؟</th></tr>
       <tr><td><b>تنظیمات</b></td><td><a href="#test">تست آدرس</a>، روشن و خاموش کردن، <a href="#dry-run">حالت آزمایشی</a>، <a href="#detected">شناسایی قالب و افزونه‌ها</a>، <a href="#presets">قوانین آماده</a>، <a href="#custom">قوانین شما</a>، <a href="#preview">پیش‌نمایش زنده</a>، <a href="#output">خروجی</a>، <a href="#automation">خودکارسازی</a></td></tr>
-      <tr><td><b>ابزارها</b></td><td><a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a>، <a href="#support">اطلاعات برای پشتیبانی</a></td></tr>
+      <tr><td><b>ابزارها</b></td><td><a href="#checkup">بررسی سلامت سایت</a>، <a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a>، <a href="#support">اطلاعات برای پشتیبانی</a></td></tr>
       <tr><td><b>گزارش خزش Googlebot</b></td><td><a href="#google-check">گوگل شناخته می‌شود؟</a>، <a href="#crawl">قبل و بعد و نمودار</a>، <a href="#crawl-suggest">پیشنهاد قانون از خزش</a></td></tr>
       <tr><td><b>بیرون از این صفحه</b></td><td><a href="#health">سلامت سایت و ابزارک پیشخوان</a>، <a href="#adminbar">نوار مدیریت</a>، <a href="#editor">ویرایشگر</a></td></tr>
     </table>
@@ -526,6 +526,8 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <a href="#history"><span>۹-۱۵</span>تاریخچه تنظیمات</a>
       <a href="#health"><span>۹-۱۶</span>سلامت سایت و ابزارک</a>
       <a href="#cli"><span>۹-۱۷</span>دستورهای WP-CLI</a>
+      <a href="#support"><span>۹-۱۸</span>اطلاعات برای پشتیبانی</a>
+      <a href="#checkup"><span>۹-۱۹</span>بررسی سلامت سایت</a>
     </nav>
 
     <h3 id="analyzer">۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
@@ -680,6 +682,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <li>اگر هشدار قرمز صفحه‌های مهم را دیدید، ذخیره نکنید و قانون را دقیق‌تر بنویسید.</li>
     </ol>
     <img class="shot" src="guide/preview.webp" alt="هشدار صفحه‌های مهم در پیش‌نمایش زنده" loading="lazy">
+    <p>اگر «صفحه بارگذاری نشد» را دیدید، علتش هم کنارش نوشته می‌شود؛ مثلاً فایروال هاست یا سرور کند (نسخه 1.19).</p>
     <p>در این تصویر قانون <code>/shop*</code> هنوز ذخیره نشده و صفحه فروشگاه را هم مخفی می‌کند.</p>
     <h4 id="dry-run">حالت آزمایشی (فقط شمارش)</h4>
     <p class="use"><b>کاربرد:</b> روی سایت بزرگ یا حساس، چند روز ببینید افزونه چه چیزی را پنهان می‌کرد، بدون هیچ تغییری در سایت.</p>
@@ -969,6 +972,24 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     </ol>
     <img class="shot" src="guide/support.webp" alt="کارت اطلاعات برای پشتیبانی با دکمه کپی" loading="lazy">
     <p>آدرس سایت، ایمیل، رمز، آی‌پی و آدرس مخفی نقشه سایت در متن نیست. قوانین خودتان هست؛ پیش از گذاشتن در جای عمومی یک بار متن را بخوانید.</p>
+
+    <h3 id="checkup">۹-۱۹) بررسی سلامت سایت (نسخه 1.19)</h3>
+    <p class="use"><b>کاربرد:</b> بعد از نصب، بروزرسانی یا تغییر قالب و کش، با یک دکمه ببینید همه چیز درست کار می‌کند یا نه.</p>
+    <ol class="steps">
+      <li>تنظیمات را ذخیره و کش سایت را پاک کنید.</li>
+      <li>در تب <b>ابزارها</b>، بالای صفحه، در کارت «بررسی سلامت سایت» دکمه «همین حالا بررسی کن» را بزنید و صفحه را باز نگه دارید.</li>
+      <li>نتیجه هر صفحه را بخوانید. زیر هر مورد نوشته شده علت چیست و چه کار کنید.</li>
+    </ol>
+    <img class="shot" src="guide/checkup.webp" alt="نتیجه بررسی سلامت سایت برای صفحه اصلی، فروشگاه و محصول" loading="lazy">
+    <p>افزونه صفحه اصلی، فروشگاه، یک دسته، تا سه محصول، سبد خرید و فروشگاه مرتب‌شده را مثل بازدیدکننده‌ای که وارد سایت نشده باز می‌کند و این‌ها را می‌سنجد:</p>
+    <table>
+      <tr><th style="width:190px">چه چیزی؟</th><th>اگر مشکل داشت</th></tr>
+      <tr><td><b>لینک‌ها</b></td><td>لینکی که باید پنهان باشد ولی دیده می‌شود. افزونه صفحه را یک بار هم بدون کش باز می‌کند تا بگوید علت کش است یا قالب و افزونه‌ای دیگر.</td></tr>
+      <tr><td><b>کش</b></td><td>نام کشی که نسخه قدیمی را نشان می‌دهد، مثل LiteSpeed، nginx، Cloudflare یا ArvanCloud. کش هاست و CDN را باید از پنل خودشان پاک کنید.</td></tr>
+      <tr><td><b>noindex</b></td><td>سبد خرید و فروشگاه مرتب‌شده باید noindex داشته باشند و صفحه‌های اصلی نه. اگر افزونه سئو محصولی را noindex کرده باشد هم می‌گوید؛ شاید عمدی باشد.</td></tr>
+      <tr><td><b>سرعت</b></td><td>صفحه‌ای که سرور بعد از ۴ ثانیه یا بیشتر جواب می‌دهد. گوگل از سایت کند صفحه‌های کمتری باز می‌کند.</td></tr>
+    </table>
+    <p>این بررسی چیزی را عوض نمی‌کند. نتیجه آخر، بدون آدرس سایت، در <a href="#support">اطلاعات برای پشتیبانی</a> هم می‌آید.</p>
   </section>
 
   <!-- FAQ -->
@@ -985,7 +1006,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.18.3 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.19.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.3
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ On shops and blogs, Google finds thousands of low-value addresses through ordina
 
 WPNoinlink stops the problem where it starts. Links that match your rules are printed without an `href`, so search engines have nothing to discover. For visitors nothing changes: a small script keeps every converted link working on click, with the keyboard and with a middle click. Visitors and search engines get the same HTML (no cloaking).
 
-Author: Hamid Parviz - [hparviz.ir](https://hparviz.ir) - [Telegram](https://t.me/hparvizir)
+Author: Hamid Parviz - [hparviz.ir](https://hparviz.ir) - [Telegram](https://t.me/hparvizir) - [Instagram](https://www.instagram.com/hparvizir/)
 Source code: [github.com/hparviz/WPNoinlink](https://github.com/hparviz/WPNoinlink)
 
 = How it works =
@@ -41,6 +41,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * noindex (meta robots and `X-Robots-Tag`) for matching URLs that are opened directly, and removal of matching URLs from the WordPress, Yoast SEO and Rank Math sitemaps.
 * Follows the noindex settings of Yoast SEO and Rank Math.
 * Three-step setup for new sites: rules for your theme and plugins, a look at a real page, then switch on or start with a dry run.
+* Site check: one button opens the main pages like a visitor and says whether the links are hidden, a cache shows an old copy, the right pages have noindex and the server is quick enough.
 * Dry run: counts what would be hidden without changing anything.
 * Live preview of unsaved rule changes on a real page.
 * Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
@@ -67,7 +68,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 2. Activate it on the Plugins screen.
 3. Open Settings > WPNoinlink. The recommended WooCommerce rules are on by default. On a new site a setup in three short steps opens: it suggests rules for your theme and plugins and shows what is hidden on a real page. You can skip it.
 4. In the last step choose "Switch on" or "Dry run first". In a dry run the plugin only counts the links it would hide, so you can check the numbers before going live.
-5. Open a shop or blog page and check the counter in the admin bar, or use "URL tester" and the live preview in the settings.
+5. Press "Check now" in the card "Check the site" of the Tools tab: it says whether everything works, and what to do if not. You can also check the counter in the admin bar, or use "URL tester" and the live preview in the settings.
 6. Clear your page cache once after changing the rules (the plugin does this for the common cache plugins).
 
 == Frequently Asked Questions ==
@@ -112,6 +113,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.19.0 =
+* New: "Check the site" in the Tools tab. One button opens the home page, the shop, a category, a few products, the cart and a sorted page like a visitor who is not logged in. It says whether the links are hidden, which cache still shows an old copy, whether the right pages have noindex (and whether another plugin set it) and whether the server is slow, with what to do.
+* The live preview works on hosts whose firewall refused it and on very large pages: the browser sends only a short list of links, not the whole page. When it still fails, it says why.
+* The author card and the plugin list link to Instagram.
 
 = 1.18.3 =
 * "Hide all other parameters too" no longer hides links to a chosen variation of a WooCommerce product (`attribute_*`, for example color and size). To hide them on purpose, add the rule `?attribute_*`.

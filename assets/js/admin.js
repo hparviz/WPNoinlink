@@ -36,6 +36,146 @@
 	}
 
 	/* ------------------------------------------------------------------
+	 * Pages of the site, read in the browser as a guest. Only a list of links goes to the server.
+	 * ---------------------------------------------------------------- */
+
+	function decode(el) {
+		var v = el.getAttribute('data-wpnl') || '';
+		if (el.hasAttribute('data-wpnl-raw')) return v;
+		try {
+			return new TextDecoder().decode(Uint8Array.from(atob(v), function (c) { return c.charCodeAt(0); }));
+		} catch (e) { return ''; }
+	}
+
+	// Links as [address, how many times, classes that matter]. Hidden links count as links only for the preview.
+	function readLinks(doc, classes, withHidden) {
+		var want = String(classes || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+		var home = new URL(cfg.home).origin + '/';
+		var found = {};
+		var out = [];
+		Array.prototype.forEach.call(doc.querySelectorAll('a[href]' + (withHidden ? ',[data-wpnl]' : '')), function (a) {
+			var has = function (c) { return a.classList.contains(c); };
+			var href = a.hasAttribute('data-wpnl') ? decode(a) : (a.getAttribute('href') || '').trim();
+			// Links inside the page and script links say nothing, and firewalls dislike the latter.
+			if (!href || /^(#|javascript:|data:)/i.test(href)) href = '#';
+			else if (0 === href.indexOf(home)) href = href.slice(home.length - 1);
+			var cls = [];
+			if (has('wpnl-keep') || has('ab-item')) cls.push('wpnl-keep');
+			else if (has('wpnl') || a.hasAttribute('data-wpnl-hide') || a.querySelector('.wpnl-mark') || (a.parentElement && a.parentElement.classList.contains('wpnl-mark'))) cls.push('wpnl');
+			else if (want.length) a.classList.forEach(function (c) { if (want.indexOf(c.toLowerCase()) >= 0) cls.push(c); });
+			if ('#' === href && !cls.length && !withHidden) return;
+			var key = href + ' ' + cls.join(' ');
+			if (found[key]) { found[key][1]++; return; }
+			found[key] = [href, 1, cls.join(' ')];
+			out.push(found[key]);
+		});
+		return out;
+	}
+
+	function parse(html) { return new DOMParser().parseFromString(html, 'text/html'); }
+
+	// POST to admin-ajax.php; a failure is an Error whose text says why.
+	function post(action, nonce, fields, ms) {
+		var body = new FormData();
+		body.append('action', action);
+		body.append('nonce', nonce);
+		Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
+		return fetchTimeout(cfg.ajax, { method: 'POST', body: body, credentials: 'same-origin' }, ms)
+			.catch(function () { throw new Error(cfg.i18n.err_time); })
+			.then(function (r) {
+				return r.text().then(function (t) {
+					var j = null;
+					try { j = JSON.parse(t); } catch (e) {}
+					if (j && j.success) return j.data;
+					if ('-1' === t.trim() || '0' === t.trim() || (j && 'forbidden' === j.data)) throw new Error(cfg.i18n.err_login);
+					if (j && 'string' === typeof j.data) throw new Error(j.data);
+					if (r.status >= 500) throw new Error(fmt(cfg.i18n.err_server, r.status));
+					if (r.status >= 400) throw new Error(fmt(cfg.i18n.err_block, r.status));
+					throw new Error(cfg.i18n.err_answer);
+				});
+			});
+	}
+
+	/* ------------------------------------------------------------------
+	 * Site check: one page after another, so a slow server is not flooded.
+	 * ---------------------------------------------------------------- */
+	(function checkup() {
+		var btn = document.getElementById('wpnl-checkup-run');
+		if (!btn) return;
+		var state = document.getElementById('wpnl-checkup-state');
+		var list = document.getElementById('wpnl-checkup-list');
+
+		// What a guest gets; null when the browser cannot open the page (then the server does).
+		function look(url) {
+			var start = performance.now();
+			var sec;
+			return fetchTimeout(url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' }, 60000).then(function (r) {
+				sec = (performance.now() - start) / 1000;
+				var headers = {};
+				r.headers.forEach(function (v, k) { headers[k] = v; });
+				return r.text().then(function (html) {
+					var doc = parse(html);
+					var robots = Array.prototype.map.call(doc.querySelectorAll('meta[name="robots" i],meta[name="googlebot" i]'), function (m) { return m.content; });
+					return JSON.stringify({ code: r.status, sec: sec, url: r.url, headers: headers, robots: robots.join(', '), hidden: doc.querySelectorAll('[data-wpnl]').length, links: readLinks(doc, cfg.classes, false) });
+				});
+			}).catch(function () { return null; });
+		}
+
+		function ask(fields) { return post('wpnl_checkup', cfg.checkup, fields, 90000); }
+
+		function checkPage(p) {
+			var byServer = function () { return ask({ key: p.key }); };
+			return look(p.url).then(function (page) {
+				if (!page) return byServer();
+				return ask({ key: p.key, page: page }).then(function (d) {
+					if (!d.fresh) return d;
+					return look(d.fresh).then(function (copy) {
+						return copy ? ask({ key: p.key, page: page, copy: copy }) : byServer();
+					});
+				}, byServer);
+			});
+		}
+
+		function add(label, url, d) {
+			var li = document.createElement('li');
+			var badge = document.createElement('span');
+			badge.className = 'wpnl-badge ' + d.state;
+			badge.textContent = cfg.i18n['cu_' + d.state];
+			var name = document.createElement(url ? 'a' : 'strong');
+			name.textContent = label;
+			if (url) { name.href = url; name.target = '_blank'; name.rel = 'noopener'; }
+			var ul = document.createElement('ul');
+			d.rows.forEach(function (r) {
+				var row = document.createElement('li');
+				row.className = r[0];
+				row.textContent = r[1];
+				ul.append(row);
+			});
+			li.append(badge, ' ', name, ul);
+			list.append(li);
+			return 'ok' === d.state ? 1 : 0;
+		}
+
+		btn.addEventListener('click', function () {
+			btn.disabled = true;
+			list.textContent = '';
+			list.hidden = false;
+			state.textContent = '…';
+			ask({ key: '' }).then(function (d) {
+				var fine = add(d.site.label, '', d.site);
+				return d.pages.reduce(function (chain, p, i) {
+					return chain.then(function () {
+						state.textContent = fmt(cfg.i18n.cu_running, i + 1, d.pages.length);
+						return checkPage(p).catch(function (e) { return { state: 'bad', rows: [['bad', e.message]] }; });
+					}).then(function (r) { fine += add(p.label, p.url, r); });
+				}, Promise.resolve()).then(function () {
+					state.textContent = fmt(cfg.i18n.cu_done, fine, d.pages.length + 1);
+				});
+			}).catch(function (e) { state.textContent = e.message; }).then(function () { btn.disabled = false; });
+		});
+	})();
+
+	/* ------------------------------------------------------------------
 	 * Clean-up: open ten old URLs, one after another.
 	 * ---------------------------------------------------------------- */
 	(function checkOld() {
@@ -153,7 +293,7 @@
 		// The page as a guest sees it; null when the browser cannot load it (the server then fetches it).
 		function pageHtml(url) {
 			if (cache[url] !== undefined) return Promise.resolve(cache[url]);
-			return fetchTimeout(url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' }, 8000)
+			return fetchTimeout(url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' }, 25000)
 				.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
 				.catch(function () { return null; })
 				.then(function (html) { cache[url] = html; return html; });
@@ -231,28 +371,23 @@
 			out.textContent = cfg.i18n.pv_loading;
 			box.classList.add('is-loading');
 			function ask(html) {
-				var body = new FormData();
-				body.append('action', 'wpnl_preview');
-				body.append('nonce', cfg.preview);
-				body.append('url', url);
-				body.append('form', JSON.stringify(formData()));
-				if (html) body.append('html', html);
-				return fetchTimeout(cfg.ajax, { method: 'POST', body: body, credentials: 'same-origin' }, 30000)
-					.then(function (r) { return r.json(); });
+				var form = formData();
+				var fields = { url: url, form: JSON.stringify(form) };
+				if (html) fields.links = JSON.stringify(readLinks(parse(html), cfg.classes + ' ' + (form.classes || ''), true));
+				return post('wpnl_preview', cfg.preview, fields, 60000);
 			}
 			pageHtml(url).then(function (html) {
 				if (!html) return ask('');
-				// Firewalls of some hosts refuse a request that contains HTML: then the server opens the page itself.
+				// Refused all the same: then the server opens the page itself.
 				return ask(html).catch(function () { cache[url] = ''; return ask(''); });
-			}).then(function (j) {
+			}).then(function (d) {
 				if (my !== seq) return;
 				box.classList.remove('is-loading');
-				if (!j || !j.success) throw new Error('preview');
-				render(j.data);
-			}).catch(function () {
+				render(d);
+			}).catch(function (e) {
 				if (my !== seq) return;
 				box.classList.remove('is-loading');
-				out.textContent = cfg.i18n.pv_error;
+				out.textContent = cfg.i18n.pv_error + ' ' + e.message;
 			});
 		}
 

@@ -110,6 +110,7 @@ a.wpnl-pill.on{background:#f59e0b}
 .wpnl-social a:focus{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--wpnl-a)}
 .wpnl-s-site{background:linear-gradient(90deg,var(--wpnl-a),var(--wpnl-b))}
 .wpnl-s-telegram{background:#229ed9}
+.wpnl-s-instagram{background:linear-gradient(90deg,#833ab4,#c13584)}
 .wpnl-s-linkedin{background:#0a66c2}
 .wpnl-s-github{background:#24292f}
 .wpnl-update h3{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px}
@@ -196,6 +197,17 @@ body:not(.rtl) .wpnl-wrap[dir=rtl] select{background-position:left 5px top 55%;p
 .wpnl-wrap .wpnl-check-list{margin:8px 0;max-height:360px;overflow:auto}
 .wpnl-wrap .wpnl-check-list li{padding:8px 0;border-bottom:1px solid #eef0f4;margin:0}
 .wpnl-wrap .wpnl-check-url{unicode-bidi:isolate;overflow-wrap:anywhere;font-family:monospace;font-size:12px}
+
+/* 1.19.0: site check */
+.wpnl-wrap .wpnl-badge.bad{background:#fcf0f1;color:#b32d2e}
+.wpnl-wrap .wpnl-cu-list{margin:12px 0}
+.wpnl-wrap .wpnl-cu-list>li{padding:10px 0;margin:0;border-top:1px solid #eef0f4}
+.wpnl-wrap .wpnl-cu-list ul{margin:6px 0 0;padding:0}
+.wpnl-wrap .wpnl-cu-list ul li{margin:2px 0;padding-inline-start:20px;position:relative;overflow-wrap:anywhere}
+.wpnl-wrap .wpnl-cu-list ul li::before{content:"•";position:absolute;inset-inline-start:4px;color:#646970}
+.wpnl-wrap .wpnl-cu-list ul li.ok::before{content:"✓";color:#00762d}
+.wpnl-wrap .wpnl-cu-list ul li.warn::before{content:"!";font-weight:700;color:#8a4b00}
+.wpnl-wrap .wpnl-cu-list ul li.bad::before{content:"✕";color:#b32d2e}
 
 /* 1.18.0: setup and help */
 .wpnl-setup{max-width:900px}

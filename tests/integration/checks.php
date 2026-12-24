@@ -45,7 +45,7 @@ function wpnl_it_missing( $tab, array $texts ) {
 /**
  * Run one group of checks.
  *
- * @param string $group setup | admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
+ * @param string $group setup | admin | checkup | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -86,11 +86,20 @@ function wpnl_it_run( $group ) {
 		return $out;
 	}
 
-	// Live preview: a whole page keeps its links (wp_kses() of WordPress 7.2 drops everything inside other tags).
-	if ( 'params_on' === $group ) {
-		$page = '<!DOCTYPE html><html><head><script>"<a href=\"/no/\">"</script><!-- x --></head><body><div><main><ul><li><a href="/a/" onclick="x()">A</a></li></ul><p><span class="wpnl-mark"><a href="/b/">B</a></span> <button data-wpnl="L2Mv" class="k">C</button></p></main></div></body></html>';
-		$html = WPNL_Converter::unconvert( WPNL_Admin::preview_html( $page ) );
-		$ok( 'preview keeps the links of a page', 3 === preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html ) && false !== strpos( $html, '"/c/"' ) && false !== strpos( $html, 'wpnl-mark' ) && false === strpos( $html, 'onclick' ) && false === strpos( $html, '/no/' ), $html );
+	// Site check: the pages of the list, opened by the server.
+	if ( 'checkup' === $group ) {
+		$pages = WPNL_Checkup::pages();
+		$ok( 'checkup: pages', ! array_diff( array( 'home', 'shop', 'category', 'single1', 'sort', 'cart' ), array_keys( $pages ) ), implode( ' ', array_keys( $pages ) ) );
+		$start = WPNL_Checkup::start( $pages );
+		$ok( 'checkup: plugin is on', 'ok' === $start['site']['rows'][0][0] && count( $pages ) === count( $start['pages'] ), wp_json_encode( $start['site'] ) );
+		foreach ( array( 'shop', 'single1', 'sort' ) as $key ) {
+			$r = WPNL_Checkup::check( $key, $pages[ $key ] );
+			$ok( 'checkup: ' . $key . ' has no problem', 'bad' !== $r['state'] && 'ok' === $r['rows'][0][0], wp_json_encode( $r ) );
+		}
+		$ok( 'checkup: noindex of the sorted shop seen', in_array( array( 'ok', __( 'Has noindex, as it should: Google does not show it.', 'wpnoinlink' ) ), $r['rows'], true ), wp_json_encode( $r ) );
+		$sum = implode( ' ', WPNL_Checkup::summary() );
+		$ok( 'checkup: in the support text, without an address', false !== strpos( WPNL_Support::text(), 'single1: ' ) && false === strpos( $sum, 'http://' ), $sum );
+		$ok( 'checkup: card in the tools tab', ! wpnl_it_missing( 'tools', array( 'id="wpnl-checkup-run"' ) ) );
 	}
 
 	// "Hide all other parameters too": switched on, checked over HTTP by run.sh, switched off.
