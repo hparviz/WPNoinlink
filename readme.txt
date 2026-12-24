@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.2
+Stable tag: 1.18.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,10 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.18.3 =
+* "Hide all other parameters too" no longer hides links to a chosen variation of a WooCommerce product (`attribute_*`, for example color and size). To hide them on purpose, add the rule `?attribute_*`.
+* New: a warning when this option hides the only link to a product. The live preview and the setup show it for the chosen page, the settings page and the dashboard widget for the home page, with the parameter to allow.
 
 = 1.18.2 =
 * Fixed: on very large pages, such as a product page with more than 1 MB of structured data (JSON-LD), no links were hidden. The live preview, the site scan and links with very long content read such pages completely too. Clear the page cache once after this update.

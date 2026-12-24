@@ -101,6 +101,12 @@ function wpnl_it_run( $group ) {
 		if ( 'params_on' === $group ) {
 			$product = wc_get_products( array( 'limit' => 1 ) )[0];
 			$ok( 'params_on: ?p= of a product stays', ! WPNL_Rules::instance()->matches( home_url( '/?p=' . $product->get_id() ) ) );
+			$link = $product->get_permalink();
+			$html = '<a href="' . esc_url( add_query_arg( 'brandx', '1', $link ) ) . '">x</a>';
+			$ok( 'params_on: variation of a product stays', ! WPNL_Rules::instance()->matches( add_query_arg( 'attribute_pa_size', 'm', $link ) ) );
+			$lost = WPNL_Guard::hidden_products( $html, array( add_query_arg( 'brandx', '1', $link ) ) );
+			$ok( 'params_on: hidden product reported', 1 === count( $lost ) && array( 'brandx' ) === $lost[0]['params'], wp_json_encode( $lost ) );
+			$ok( 'params_on: not with a normal link', array() === WPNL_Guard::hidden_products( $html . '<a href="' . esc_url( $link ) . '">x</a>', array( add_query_arg( 'brandx', '1', $link ) ) ) );
 			$structure = get_option( 'permalink_structure' );
 			update_option( 'permalink_structure', '' );
 			WPNL_Rules::reset();
