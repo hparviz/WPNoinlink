@@ -76,6 +76,28 @@ class WPNL_Analyzer {
 	}
 
 	/**
+	 * Append rules to the custom rules and save.
+	 *
+	 * @param string[] $new    Rules.
+	 * @param string   $source Source for the settings history.
+	 * @return int Number of rules added.
+	 */
+	public static function add_rules( array $new, $source ) {
+		$s   = WPNL_Settings::get();
+		$add = array_diff( array_filter( $new, array( __CLASS__, 'valid_rule' ) ), WPNL_Settings::lines( $s['custom_rules'] ) );
+		if ( $add ) {
+			$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# " . __( 'Added from the analyzer', 'wpnoinlink' ) . ' ' . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
+
+			WPNL_History::$source = $source;
+			update_option( WPNL_OPTION, $s );
+			WPNL_History::$source = 'settings';
+			WPNL_Settings::flush();
+			WPNL_Rules::reset();
+		}
+		return count( $add );
+	}
+
+	/**
 	 * Build suggestions.
 	 *
 	 * @param string[] $urls            URLs.

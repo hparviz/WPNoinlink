@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.17.4</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.18.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -213,7 +213,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     </ol>
     <h4>بعد از فعال‌سازی</h4>
     <ol class="steps">
-      <li>اعلان خوشامد بالای پیشخوان را ببینید. اگر قالب یا افزونه شناخته‌شده‌ای داشته باشید، نامش آنجاست؛ «بررسی تنظیمات» را بزنید.</li>
+      <li>در اعلان خوشامد بالای پیشخوان «شروع راه‌اندازی» را بزنید و <a href="#setup">سه مرحله کوتاه</a> را جلو بروید.</li>
       <li>یک آدرس فیلتر و یک آدرس محصول را <a href="#test">تست کنید</a>.</li>
       <li>کش سایت و CDN را یک بار پاک کنید و نتیجه را <a href="#verify">روی سایت ببینید</a>.</li>
     </ol>
@@ -237,16 +237,25 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
           <div class="wp-card">
             <b>WPNoinlink</b><br>
             <span class="hl" style="position:relative;color:var(--wp-blue)"><span class="pin">2</span>تنظیمات</span> | <span style="color:var(--wp-blue)">غیرفعال کردن</span>
-            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.17.4 | توسط حمید پرویز</p>
+            <p style="margin:6px 0 0;color:#50575e">جلوی «کشف» شدن آدرس‌های بی‌ارزش توسط گوگل را می‌گیرد… &nbsp; نگارش 1.18.0 | توسط حمید پرویز</p>
           </div>
         </div>
       </div>
     </div>
+    <h4 id="setup">راه‌اندازی سه‌مرحله‌ای (نسخه 1.18)</h4>
+    <p class="use"><b>کاربرد:</b> روی سایت تازه، در یک دقیقه مطمئن شوید تنظیمات پیشنهادی برای سایت شما مناسب است.</p>
+    <ol class="steps">
+      <li><b>قالب و افزونه‌های شما:</b> اگر قالب یا افزونه‌ای قانون جداگانه بخواهد، با دکمه «افزودن این قوانین و ادامه» اضافه می‌شود.</li>
+      <li><b>دیدن یک صفحه واقعی:</b> می‌بینید چند لینک آن صفحه پنهان می‌شود و آیا صفحه مهمی بین آن‌ها هست یا نه.</li>
+      <li><b>شروع:</b> «روشن کن» یا «اول آزمایشی» را انتخاب کنید. در <a href="#dry-run">حالت آزمایشی</a> چیزی در سایت تغییر نمی‌کند.</li>
+    </ol>
+    <img class="shot" src="guide/setup.webp" alt="مرحله دوم راه‌اندازی: تعداد لینک‌های پنهان یک صفحه واقعی" loading="lazy">
+    <p>فقط روی سایت تازه خودش باز می‌شود و هر وقت خواستید می‌توانید رد کنید. روی سایتی که از قبل تنظیم شده، از کارت «کمک» کنار صفحه تنظیمات بازش کنید؛ تا دکمه‌ای را نزنید تنظیمی عوض نمی‌شود.</p>
     <h4>هر چیزی در کدام تب است؟</h4>
     <table>
       <tr><th style="width:190px">تب</th><th>چه چیزی آنجاست؟</th></tr>
       <tr><td><b>تنظیمات</b></td><td><a href="#test">تست آدرس</a>، روشن و خاموش کردن، <a href="#dry-run">حالت آزمایشی</a>، <a href="#detected">شناسایی قالب و افزونه‌ها</a>، <a href="#presets">قوانین آماده</a>، <a href="#custom">قوانین شما</a>، <a href="#preview">پیش‌نمایش زنده</a>، <a href="#output">خروجی</a>، <a href="#automation">خودکارسازی</a></td></tr>
-      <tr><td><b>ابزارها</b></td><td><a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a></td></tr>
+      <tr><td><b>ابزارها</b></td><td><a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a>، <a href="#support">اطلاعات برای پشتیبانی</a></td></tr>
       <tr><td><b>گزارش خزش Googlebot</b></td><td><a href="#google-check">گوگل شناخته می‌شود؟</a>، <a href="#crawl">قبل و بعد و نمودار</a>، <a href="#crawl-suggest">پیشنهاد قانون از خزش</a></td></tr>
       <tr><td><b>بیرون از این صفحه</b></td><td><a href="#health">سلامت سایت و ابزارک پیشخوان</a>، <a href="#adminbar">نوار مدیریت</a>، <a href="#editor">ویرایشگر</a></td></tr>
     </table>
@@ -950,6 +959,15 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><code>wp wpnl purge</code> / <code>report</code></td><td>پاک کردن کش / ارسال گزارش ایمیلی</td></tr>
     </table>
 
+
+    <h3 id="support">۹-۱۸) اطلاعات برای پشتیبانی (نسخه 1.18)</h3>
+    <p class="use"><b>کاربرد:</b> وقتی سؤال یا مشکلی دارید، نسخه‌ها و تنظیمات را یکجا کپی کنید و در پیام خود بگذارید.</p>
+    <ol class="steps">
+      <li>در تب <b>ابزارها</b>، پایین صفحه، کارت «اطلاعات برای پشتیبانی» را پیدا کنید.</li>
+      <li>«کپی» را بزنید و متن را در پیام خود بچسبانید.</li>
+    </ol>
+    <img class="shot" src="guide/support.webp" alt="کارت اطلاعات برای پشتیبانی با دکمه کپی" loading="lazy">
+    <p>آدرس سایت، ایمیل، رمز، آی‌پی و آدرس مخفی نقشه سایت در متن نیست. قوانین خودتان هست؛ پیش از گذاشتن در جای عمومی یک بار متن را بخوانید.</p>
   </section>
 
   <!-- FAQ -->
@@ -966,7 +984,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.17.4 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.18.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

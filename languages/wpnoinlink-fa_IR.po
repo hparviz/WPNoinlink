@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.17.4\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.18.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1375,7 +1375,7 @@ msgstr "آدرس‌های پنهان که هنوز بیرون از لینک‌ه
 
 #: includes/class-wpnl-admin.php
 msgid "WPNoinlink changes links (<a href>). Google can also pick up addresses from other places in the HTML: a sorting drop-down (option value), data-* attributes of a filter widget, <link rel> tags in the head or structured data (JSON-LD). These addresses still get noindex, so they are not indexed, but Google may spend crawl budget on them."
-msgstr "این افزونه فقط لینک‌ها، یعنی تگ‌های a، را تغییر می‌دهد. گوگل گاهی آدرس‌ها را از جاهای دیگر HTML هم برمی‌دارد: منوی کشویی مرتب‌سازی (option value)، ویژگی‌های data-* ابزارک فیلتر، تگ‌های <link rel> در head یا داده ساختاریافته (JSON-LD). این آدرس‌ها همچنان noindex می‌گیرند و ایندکس نمی‌شوند، ولی ممکن است بودجه خزش گوگل صرفشان شود."
+msgstr "این افزونه فقط لینک‌ها (<a href>) را تغییر می‌دهد. گوگل گاهی آدرس‌ها را از جاهای دیگر HTML هم برمی‌دارد: منوی کشویی مرتب‌سازی (option value)، ویژگی‌های data-* ابزارک فیلتر، تگ‌های <link rel> در head یا داده ساختاریافته (JSON-LD). این آدرس‌ها همچنان noindex می‌گیرند و ایندکس نمی‌شوند، ولی ممکن است بودجه خزش گوگل صرفشان شود."
 
 #: includes/class-wpnl-admin.php
 msgid "They usually come from the theme or a filter plugin: look for a setting that turns them off, or ask its developer whether the widget can work without full addresses. A feed address in <link rel=alternate> goes away with “Remove feed links from head” in the settings."
@@ -2298,3 +2298,148 @@ msgstr "از %2$s آدرس پنهانی که بررسی شد، %1$s آدرس ب�
 #, php-format
 msgid "Another edition of this plugin is already active (%s). Both use the same settings, so only one can run. Deactivate that one first, then activate this one: your settings stay."
 msgstr "نسخه دیگری از همین افزونه فعال است (%s). هر دو از یک تنظیمات استفاده می‌کنند و فقط یکی می‌تواند کار کند. اول آن یکی را غیرفعال کنید و بعد این را فعال کنید؛ تنظیمات شما می‌ماند."
+
+#: includes/class-wpnl-admin.php
+msgid "Hidden addresses on this page, for example"
+msgstr "نمونه آدرس‌های پنهان در این صفحه"
+
+#: includes/class-wpnl-admin.php
+msgid "None of the checked important pages (home, shop, categories, products, posts) is hidden."
+msgstr "هیچ‌کدام از صفحه‌های مهمی که بررسی شد (صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها) پنهان نیست."
+
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "%1$d of %2$d links on this page are hidden"
+msgstr "%1$d لینک از %2$d لینک این صفحه پنهان است"
+
+#: includes/class-wpnl-admin.php
+msgid "Add an exception for them in the settings, or choose “Dry run first” in the next step."
+msgstr "در تنظیمات برایشان استثنا بگذارید، یا در مرحله بعد «اول آزمایشی» را انتخاب کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Copied."
+msgstr "کپی شد."
+
+#: includes/class-wpnl-admin.php
+msgid "The text is selected; copy it with Ctrl+C (⌘C on a Mac)."
+msgstr "متن انتخاب شده است؛ با Ctrl+C (در مک ⌘C) کپی کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Start the setup"
+msgstr "شروع راه‌اندازی"
+
+#: includes/class-wpnl-admin.php
+msgid "The plugin is on. Open your site: the counter in the admin bar shows how many links of each page are hidden."
+msgstr "افزونه روشن است. سایت را باز کنید: شمارنده نوار مدیریت نشان می‌دهد چند لینک هر صفحه پنهان شده است."
+
+#: includes/class-wpnl-admin.php
+msgid "Dry run is on: nothing changes on the site. Look at the numbers here after a few days, then switch dry run off."
+msgstr "حالت آزمایشی روشن است و چیزی در سایت تغییر نمی‌کند. بعد از چند روز عددها را همین‌جا ببینید و حالت آزمایشی را خاموش کنید."
+
+#: includes/class-wpnl-admin.php
+msgid "Help"
+msgstr "کمک"
+
+#: includes/class-wpnl-admin.php
+msgid "Open the three-step setup"
+msgstr "باز کردن راه‌اندازی سه‌مرحله‌ای"
+
+#: includes/class-wpnl-admin.php
+msgid "Copy the information for support"
+msgstr "کپی اطلاعات برای پشتیبانی"
+
+#: includes/class-wpnl-history.php
+msgid "Three-step setup"
+msgstr "راه‌اندازی سه‌مرحله‌ای"
+
+#: includes/class-wpnl-setup.php
+msgid "Your theme and plugins"
+msgstr "قالب و افزونه‌های شما"
+
+#: includes/class-wpnl-setup.php
+msgid "A look at a real page"
+msgstr "دیدن یک صفحه واقعی"
+
+#: includes/class-wpnl-setup.php
+msgid "Start"
+msgstr "شروع"
+
+#: includes/class-wpnl-setup.php
+msgid "Setup in three steps"
+msgstr "راه‌اندازی در سه مرحله"
+
+#: includes/class-wpnl-setup.php
+msgid "The recommended settings are in place already. These steps check that they fit this site; you can skip them at any time."
+msgstr "تنظیمات پیشنهادی از قبل فعال است. این سه مرحله بررسی می‌کند که برای سایت شما مناسب باشد؛ هر وقت خواستید می‌توانید رد کنید."
+
+#: includes/class-wpnl-setup.php
+msgid "Add these rules and continue"
+msgstr "افزودن این قوانین و ادامه"
+
+#: includes/class-wpnl-setup.php
+msgid "Continue without them"
+msgstr "ادامه بدون آن‌ها"
+
+#: includes/class-wpnl-setup.php
+msgid "Continue"
+msgstr "ادامه"
+
+#: includes/class-wpnl-setup.php
+msgid "Back"
+msgstr "برگشت"
+
+#: includes/class-wpnl-setup.php
+msgid "Skip and open the settings"
+msgstr "رد کردن و باز کردن تنظیمات"
+
+#: includes/class-wpnl-setup.php
+msgid "No theme or plugin was found that needs rules of its own. The ready-made rules for WooCommerce and WordPress are on; links they miss can be found later with “Scan the site” in the Tools tab."
+msgstr "قالب یا افزونه‌ای که قانون جداگانه بخواهد پیدا نشد. قوانین آماده ووکامرس و وردپرس روشن است؛ اگر لینکی جا ماند، بعداً با «اسکن سایت» در تب ابزارها پیدا می‌شود."
+
+#: includes/class-wpnl-setup.php
+msgid "The suggested rules hide the filter, wishlist and compare links that these make."
+msgstr "قوانین پیشنهادی، لینک‌های فیلتر، علاقه‌مندی و مقایسه‌ای را که این‌ها می‌سازند پنهان می‌کند."
+
+#: includes/class-wpnl-setup.php
+msgid "The rules that are on already cover all of them."
+msgstr "قوانین روشن، همه این‌ها را پوشش می‌دهد."
+
+#: includes/class-wpnl-setup.php
+msgid "Choose a page of your site to see how many of its links are hidden from Google, and whether an important page is among them."
+msgstr "یک صفحه از سایت را انتخاب کنید تا ببینید چند لینک آن از گوگل پنهان می‌شود و آیا صفحه مهمی بین آن‌ها هست یا نه."
+
+#: includes/class-wpnl-setup.php
+msgid "Switch on"
+msgstr "روشن کن"
+
+#: includes/class-wpnl-setup.php
+msgid "Matching links are hidden from Google and their pages get noindex. Visitors notice nothing. Purge the cache of your CDN afterwards, if you use one."
+msgstr "لینک‌های مطابق قوانین از گوگل پنهان می‌شوند و صفحه آن‌ها noindex می‌گیرد. بازدیدکننده تفاوتی نمی‌بیند. اگر CDN دارید، بعد از این کار کش آن را پاک کنید."
+
+#: includes/class-wpnl-setup.php
+msgid "Dry run first"
+msgstr "اول آزمایشی"
+
+#: includes/class-wpnl-setup.php
+msgid "Nothing changes on the site: the plugin only counts what it would hide. After a few days, look at the numbers on the settings page and switch dry run off."
+msgstr "چیزی در سایت تغییر نمی‌کند و افزونه فقط می‌شمارد چه چیزی را پنهان می‌کرد. بعد از چند روز عددها را در صفحه تنظیمات ببینید و حالت آزمایشی را خاموش کنید."
+
+#: includes/class-wpnl-support.php
+msgid "Information for support"
+msgstr "اطلاعات برای پشتیبانی"
+
+#: includes/class-wpnl-support.php
+msgid "Do you have a question or a problem? Copy this text into your message, so the versions and settings do not have to be asked for. It holds no site address, e-mail address, password, IP address or secret sitemap address."
+msgstr "سؤال یا مشکلی دارید؟ این متن را در پیام خود بگذارید تا لازم نباشد نسخه‌ها و تنظیمات را جداگانه بپرسند. آدرس سایت، ایمیل، رمز، آی‌پی و آدرس مخفی نقشه سایت در آن نیست."
+
+#: includes/class-wpnl-support.php
+msgid "Copy"
+msgstr "کپی"
+
+#: includes/class-wpnl-support.php
+msgid "Ask a question"
+msgstr "پرسیدن سؤال"
+
+#: includes/class-wpnl-support.php
+msgid "Your own rules are in the text. Read it before you post it in public."
+msgstr "قوانین خودتان در این متن هست. پیش از گذاشتن در جای عمومی یک بار آن را بخوانید."

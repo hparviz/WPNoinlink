@@ -21,8 +21,9 @@ BRAND_OLD, BRAND_NEW = 'WPNoinlink', 'Noinlink'
 
 # 'wpnoinlink' that is NOT the text domain: admin page slug, admin-bar node ids, export marker.
 KEEP = re.compile(r"(=>\s*|'manage_options',\s*)'wpnoinlink'")
-# Brand name in text, but not inside URLs such as github.com/hparviz/WPNoinlink.
-BRAND = re.compile(r'(?<![/\w.-])WPNoinlink(?![\w/])')
+# Brand name in text, but not inside URLs such as github.com/hparviz/WPNoinlink, and not where the
+# changelog names the other edition: "GitHub (WPNoinlink)".
+BRAND = re.compile(r'(?<!GitHub \()(?<![/\w.-])WPNoinlink(?![\w/])')
 
 
 def brand(text):

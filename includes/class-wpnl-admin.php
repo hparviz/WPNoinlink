@@ -24,6 +24,7 @@ class WPNL_Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_init', array( $this, 'register' ) );
+		add_action( 'admin_post_wpnl_setup', array( $this, 'handle_setup' ) );
 		add_action( 'admin_post_wpnl_add_rules', array( $this, 'handle_add_rules' ) );
 		add_action( 'admin_post_wpnl_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_wpnl_import', array( $this, 'handle_import' ) );
@@ -99,6 +100,13 @@ class WPNL_Admin {
 					'pv_saved'   => __( 'saved settings: %d', 'wpnoinlink' ),
 					'pv_added'   => __( 'Newly hidden', 'wpnoinlink' ),
 					'pv_removed' => __( 'No longer hidden', 'wpnoinlink' ),
+					'pv_hidden'  => __( 'Hidden addresses on this page, for example', 'wpnoinlink' ),
+					'pv_safe'    => __( 'None of the checked important pages (home, shop, categories, products, posts) is hidden.', 'wpnoinlink' ),
+					/* translators: 1: hidden links, 2: links on the page */
+					'pv_setup'   => __( '%1$d of %2$d links on this page are hidden', 'wpnoinlink' ),
+					'pv_fix'     => __( 'Add an exception for them in the settings, or choose “Dry run first” in the next step.', 'wpnoinlink' ),
+					'copied'     => __( 'Copied.', 'wpnoinlink' ),
+					'copy_hand'  => __( 'The text is selected; copy it with Ctrl+C (⌘C on a Mac).', 'wpnoinlink' ),
 					'pv_error'   => __( 'The page could not be loaded.', 'wpnoinlink' ),
 					'pv_risky'   => __( 'Careful: these important pages would be hidden too', 'wpnoinlink' ),
 					'scanning' => __( 'Scanning', 'wpnoinlink' ),
@@ -435,22 +443,23 @@ class WPNL_Admin {
 		$this->back( 'tools', WPNL_Watch::run( true ) ? 'watch_done' : 'watch_empty', '#wpnl-watch' );
 	}
 
+	/** Buttons of the setup. */
+	public function handle_setup() {
+		$this->guard( 'wpnl_setup' );
+		$msg = WPNL_Setup::apply( isset( $_POST['wpnl_do'] ) ? sanitize_key( wp_unslash( $_POST['wpnl_do'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- checked in guard().
+		if ( 'step' === $msg ) {
+			wp_safe_redirect( WPNL_Setup::url( 2 ) );
+			exit;
+		}
+		$this->back( 'settings', $msg );
+	}
+
 	/** Append suggested rules to the custom rules. */
 	public function handle_add_rules() {
 		$this->can_manage();
 		check_admin_referer( 'wpnl_add_rules' );
 		$new = isset( $_POST['rules'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['rules'] ) ) : array();
-		$new = array_filter( $new, array( 'WPNL_Analyzer', 'valid_rule' ) );
-		if ( $new ) {
-			$s        = WPNL_Settings::get();
-			$existing = WPNL_Settings::lines( $s['custom_rules'] );
-			$add      = array_diff( $new, $existing );
-			if ( $add ) {
-				$s['custom_rules'] = rtrim( $s['custom_rules'] ) . "\n\n# " . __( 'Added from the analyzer', 'wpnoinlink' ) . ' ' . gmdate( 'Y-m-d' ) . "\n" . implode( "\n", $add );
-				WPNL_History::$source = 'rules';
-				update_option( WPNL_OPTION, $s );
-			}
-		}
+		WPNL_Analyzer::add_rules( $new, 'rules' );
 		$this->back( 'settings', 'rules_added' );
 	}
 
@@ -650,7 +659,7 @@ class WPNL_Admin {
 			?>
 			</p>
 			<p>
-				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink' ) ); ?>"><?php esc_html_e( 'Review the settings', 'wpnoinlink' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink' ) ); ?>"><?php echo WPNL_Setup::pending() ? esc_html__( 'Start the setup', 'wpnoinlink' ) : esc_html__( 'Review the settings', 'wpnoinlink' ); ?></a>
 				<a class="button" href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'Dismiss', 'wpnoinlink' ); ?></a>
 			</p>
 		</div>
@@ -672,6 +681,8 @@ class WPNL_Admin {
 		// Unsaved settings form: decoded, then every value is cleaned and only the rule fields are used.
 		$form = isset( $_POST['form'] ) ? json_decode( WPNL_Settings::clean_text( wp_unslash( $_POST['form'] ) ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by clean_text().
 		$form = is_array( $form ) ? map_deep( $form, array( 'WPNL_Settings', 'clean_text' ) ) : array();
+		// The setup has no form: it shows what the saved settings do.
+		$fields = $form ? self::rule_fields( $form ) : null;
 		if ( '' === $html ) {
 			if ( ! WPNL_Rules::is_internal( $url ) ) {
 				wp_send_json_error( 'url' );
@@ -686,7 +697,7 @@ class WPNL_Admin {
 		$total = preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html );
 
 		$saved = self::preview_run( $html, null );
-		$draft = self::preview_run( $html, self::rule_fields( is_array( $form ) ? $form : array() ) );
+		$draft = null === $fields ? $saved : self::preview_run( $html, $fields );
 
 		arsort( $draft['rules'] );
 		wp_send_json_success(
@@ -697,7 +708,8 @@ class WPNL_Admin {
 				'rules'   => array_slice( $draft['rules'], 0, 12, true ),
 				'added'   => array_slice( array_values( array_diff( $draft['hrefs'], $saved['hrefs'] ) ), 0, 8 ),
 				'removed' => array_slice( array_values( array_diff( $saved['hrefs'], $draft['hrefs'] ) ), 0, 8 ),
-				'risky'   => WPNL_Settings::value( 'risk_warning' ) ? array_slice( WPNL_Guard::risky( self::rule_fields( is_array( $form ) ? $form : array() ) ), 0, 8 ) : array(),
+				'hidden'  => null === $fields ? array_slice( $saved['hrefs'], 0, 8 ) : array(),
+				'risky'   => null === $fields || WPNL_Settings::value( 'risk_warning' ) ? array_slice( WPNL_Guard::risky( $fields ), 0, 8 ) : array(),
 			)
 		);
 	}
@@ -892,6 +904,8 @@ class WPNL_Admin {
 	/** Show notice from ?wpnl_msg=. */
 	private function notice() {
 		$msgs = array(
+			'setup_on'      => array( 'success', __( 'The plugin is on. Open your site: the counter in the admin bar shows how many links of each page are hidden.', 'wpnoinlink' ) ),
+			'setup_dry'     => array( 'success', __( 'Dry run is on: nothing changes on the site. Look at the numbers here after a few days, then switch dry run off.', 'wpnoinlink' ) ),
 			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ( WPNL_Settings::value( 'auto_purge' ) ? '' : ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ) ),
 			'report_sent'   => array( 'success', __( 'The report was sent.', 'wpnoinlink' ) . ' ' . WPNL_Report::recipient() ),
 			'report_failed' => array( 'error', __( 'The e-mail could not be sent. Check the e-mail settings of the site (for example with an SMTP plugin).', 'wpnoinlink' ) ),
@@ -947,11 +961,14 @@ class WPNL_Admin {
 			'crawl'    => __( 'Googlebot crawl report', 'wpnoinlink' ),
 		);
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification
-		$tab  = isset( $tabs[ $tab ] ) ? $tab : 'settings';
+		$setup = 'setup' === $tab;
+		$tab   = isset( $tabs[ $tab ] ) ? $tab : 'settings';
+		$setup = $setup || ( 'settings' === $tab && WPNL_Setup::pending() );
 		?>
 		<div class="wrap wpnl-wrap" dir="<?php echo esc_attr( self::dir() ); ?>">
 			<?php $this->render_hero(); ?>
 			<h1 class="screen-reader-text">WPNoinlink</h1>
+			<hr class="wp-header-end"><?php // WordPress moves the notices here, otherwise into the banner. ?>
 			<?php $this->notice(); ?>
 			<nav class="nav-tab-wrapper wpnl-tabs">
 				<?php foreach ( $tabs as $key => $label ) : ?>
@@ -959,7 +976,9 @@ class WPNL_Admin {
 				<?php endforeach; ?>
 			</nav>
 			<?php
-			if ( 'tools' === $tab ) {
+			if ( $setup ) {
+				WPNL_Setup::render( isset( $_GET['step'] ) ? absint( $_GET['step'] ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification
+			} elseif ( 'tools' === $tab ) {
 				$this->render_tools();
 			} elseif ( 'crawl' === $tab ) {
 				$this->render_crawl();
@@ -1438,8 +1457,8 @@ class WPNL_Admin {
 		return wp_nonce_url( admin_url( 'admin-post.php?action=wpnl_bgscan_csv' ), 'wpnl_bgscan_csv' );
 	}
 
-	/** Live preview card (filled by admin.js). */
-	private function render_preview() {
+	/** Choice of a page and the place for its result (filled by admin.js). */
+	public static function preview_picker() {
 		$pages = array();
 		if ( function_exists( 'wc_get_page_permalink' ) ) {
 			$pages[ wc_get_page_permalink( 'shop' ) ] = __( 'Shop', 'wpnoinlink' );
@@ -1453,18 +1472,25 @@ class WPNL_Admin {
 			}
 		}
 		?>
+		<p>
+			<label for="wpnl-preview-page"><?php esc_html_e( 'Page', 'wpnoinlink' ); ?></label>
+			<select id="wpnl-preview-page">
+				<?php foreach ( $pages as $url => $label ) : ?>
+					<option value="<?php echo esc_attr( $url ); ?>"><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<button type="button" class="button" id="wpnl-preview-run"><?php esc_html_e( 'Refresh', 'wpnoinlink' ); ?></button>
+		</p>
+		<div id="wpnl-preview-out" aria-live="polite"></div>
+		<?php
+	}
+
+	/** Live preview card (filled by admin.js). */
+	private function render_preview() {
+		?>
 		<section class="wpnl-card wpnl-preview" id="wpnl-preview">
 			<?php $this->card_head( 'dashicons-visibility', __( 'Live preview', 'wpnoinlink' ), __( 'While you change presets and rules, see how many links of a real page would be hidden — before saving.', 'wpnoinlink' ) ); ?>
-			<p>
-				<label for="wpnl-preview-page"><?php esc_html_e( 'Page', 'wpnoinlink' ); ?></label>
-				<select id="wpnl-preview-page">
-					<?php foreach ( $pages as $url => $label ) : ?>
-						<option value="<?php echo esc_attr( $url ); ?>"><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<button type="button" class="button" id="wpnl-preview-run"><?php esc_html_e( 'Refresh', 'wpnoinlink' ); ?></button>
-			</p>
-			<div id="wpnl-preview-out" aria-live="polite"></div>
+			<?php self::preview_picker(); ?>
 		</section>
 		<?php
 	}
@@ -1476,7 +1502,7 @@ class WPNL_Admin {
 	 * @param string $title Title.
 	 * @param string $desc  Description.
 	 */
-	private function card_head( $icon, $title, $desc = '' ) {
+	public static function card_head( $icon, $title, $desc = '' ) {
 		printf(
 			'<header class="wpnl-card-head"><span class="dashicons %1$s" aria-hidden="true"></span><div><h2>%2$s</h2>%3$s</div></header>',
 			esc_attr( $icon ),
@@ -1543,6 +1569,11 @@ class WPNL_Admin {
 						<li><a class="wpnl-s-<?php echo esc_attr( $l[3] ); ?>" href="<?php echo esc_url( $l[0] ); ?>" target="_blank" rel="noopener"><span class="dashicons <?php echo esc_attr( $l[1] ); ?>" aria-hidden="true"></span><span><?php echo esc_html( $l[2] ); ?></span></a></li>
 					<?php endforeach; ?>
 				</ul>
+			</div>
+			<div class="wpnl-card wpnl-help">
+				<h3><span class="dashicons dashicons-sos" aria-hidden="true"></span> <?php esc_html_e( 'Help', 'wpnoinlink' ); ?></h3>
+				<p><a href="<?php echo esc_url( WPNL_Setup::url() ); ?>"><?php esc_html_e( 'Open the three-step setup', 'wpnoinlink' ); ?></a></p>
+				<p><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-support' ) ); ?>"><?php esc_html_e( 'Copy the information for support', 'wpnoinlink' ); ?></a></p>
 			</div>
 			<?php if ( ! class_exists( 'WPNL_Updater' ) ) : ?>
 			<div class="wpnl-card wpnl-update">
@@ -1764,6 +1795,7 @@ class WPNL_Admin {
 		</div>
 
 		<?php $this->render_history(); ?>
+		<?php WPNL_Support::render(); ?>
 		<?php
 	}
 

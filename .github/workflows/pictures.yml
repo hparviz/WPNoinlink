@@ -11,6 +11,8 @@ on:
       - tests/screens/**
       - .github/workflows/pictures.yml
       - includes/class-wpnl-admin.php
+      - includes/class-wpnl-setup.php
+      - includes/class-wpnl-support.php
       - assets/css/admin.css
 
 permissions:

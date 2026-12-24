@@ -45,7 +45,7 @@ function wpnl_it_missing( $tab, array $texts ) {
 /**
  * Run one group of checks.
  *
- * @param string $group admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
+ * @param string $group setup | admin | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -53,6 +53,38 @@ function wpnl_it_run( $group ) {
 	$ok  = static function ( $name, $cond, $detail = '' ) use ( &$out ) {
 		$out[] = array( $name, (bool) $cond, $detail );
 	};
+
+	// The first group: settings as they are right after the activation.
+	if ( 'setup' === $group ) {
+		$ok( 'setup: waits on a new site', WPNL_Setup::pending() );
+		$ok( 'setup: opens instead of the settings', ! wpnl_it_missing( 'settings', array( 'id="wpnl-setup"', 'value="skip"' ) ) && wpnl_it_missing( 'settings', array( 'id="wpnl_custom"' ) ) );
+		$ok( 'setup: other tabs stay as they are', ! wpnl_it_missing( 'tools', array( 'id="wpnl-support-text"' ) ) );
+		foreach ( array( 1 => 'aria-current', 2 => 'id="wpnl-preview-page"', 3 => 'value="dry"' ) as $step => $text ) {
+			$_GET['step'] = $step;
+			$ok( 'setup: step ' . $step, ! wpnl_it_missing( 'setup', array( $text ) ) );
+		}
+		unset( $_GET['step'] );
+		$theme = static function () {
+			return array( 'woocommerce-products-filter' => 'plugin' );
+		};
+		add_filter( 'wpnl_detected', $theme );
+		$missing = WPNL_Detector::missing_rules();
+		$ok( 'setup: step 1 suggests rules for a known plugin', $missing && ! wpnl_it_missing( 'setup', array( 'value="rules"', esc_html( $missing[0] ) ) ), wp_json_encode( $missing ) );
+		$ok( 'setup: step 1 adds them and goes on', 'step' === WPNL_Setup::apply( 'rules' ) && ! WPNL_Detector::missing_rules() && in_array( $missing[0], WPNL_Settings::lines( get_option( WPNL_OPTION )['custom_rules'] ), true ) && WPNL_Setup::pending() );
+		remove_filter( 'wpnl_detected', $theme );
+		$ok( 'setup: dry run is saved', 'setup_dry' === WPNL_Setup::apply( 'dry' ) && 1 === (int) get_option( WPNL_OPTION )['dry_run'] && 'setup' === WPNL_History::get()[0]['source'] );
+		$ok( 'setup: does not come back', ! WPNL_Setup::pending() && ! wpnl_it_missing( 'settings', array( 'id="wpnl_custom"', 'tab=setup' ) ) );
+		$ok( 'setup: switched on', 'setup_on' === WPNL_Setup::apply( 'on' ) && 0 === (int) get_option( WPNL_OPTION )['dry_run'] );
+		wpnl_install_site();
+		$ok( 'setup: activating again does not bring it back', ! WPNL_Setup::pending() );
+
+		wpnl_it_set( array( 'report_email' => 'someone@example.net' ) );
+		$text = WPNL_Support::text();
+		wpnl_it_set( array( 'report_email' => '' ) );
+		$ok( 'support: versions', false !== strpos( $text, WPNL_VERSION ) && false !== strpos( $text, 'WordPress: ' . get_bloginfo( 'version' ) ) && false !== strpos( $text, 'WooCommerce: ' . WC_VERSION ), $text );
+		$ok( 'support: nothing private', false === strpos( $text, 'someone@' ) && false === strpos( $text, (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) && false === strpos( $text, (string) get_option( 'admin_email' ) ) && false !== strpos( $text, 'report_email: set' ), $text );
+		return $out;
+	}
 
 	// Live preview: a whole page keeps its links (wp_kses() of WordPress 7.2 drops everything inside other tags).
 	if ( 'params_on' === $group ) {

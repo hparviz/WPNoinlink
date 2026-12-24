@@ -98,12 +98,35 @@
 	})();
 
 	/* ------------------------------------------------------------------
+	 * Information for support: copy. Browsers offer the clipboard only over https.
+	 * ---------------------------------------------------------------- */
+	(function support() {
+		var btn = document.getElementById('wpnl-support-copy');
+		if (!btn) return;
+		var text = document.getElementById('wpnl-support-text');
+		var state = document.getElementById('wpnl-support-state');
+
+		function byHand() {
+			var ok = false;
+			text.focus();
+			text.select();
+			try { ok = document.execCommand('copy'); } catch (e) {}
+			state.textContent = ok ? cfg.i18n.copied : cfg.i18n.copy_hand;
+		}
+
+		btn.addEventListener('click', function () {
+			if (!navigator.clipboard) return byHand();
+			navigator.clipboard.writeText(text.value).then(function () { state.textContent = cfg.i18n.copied; }, byHand);
+		});
+	})();
+
+	/* ------------------------------------------------------------------
 	 * Live preview: count the links of a real page that the unsaved form would hide.
 	 * ---------------------------------------------------------------- */
 	(function preview() {
 		var box = document.getElementById('wpnl-preview');
 		var form = document.querySelector('.wpnl-form');
-		if (!box || !form) return;
+		if (!box) return; // The setup shows a page without the settings form.
 		var select = document.getElementById('wpnl-preview-page');
 		var out = document.getElementById('wpnl-preview-out');
 		var cache = {};
@@ -111,6 +134,7 @@
 		var seq = 0;
 
 		function formData() {
+			if (!form) return {};
 			var data = { presets: [] };
 			Array.prototype.forEach.call(form.elements, function (el) {
 				var m = /\[(presets|custom_rules|exclude_rules|other_params|allowed_params|classes|external)\]/.exec(el.name || '');
@@ -160,12 +184,12 @@
 		function render(d) {
 			out.textContent = '';
 			var head = el('p', 'wpnl-pv-head');
-			head.appendChild(el('strong', '', fmt(cfg.i18n.pv_result, d.draft, d.total)));
+			head.appendChild(el('strong', '', fmt(form ? cfg.i18n.pv_result : cfg.i18n.pv_setup, d.draft, d.total)));
 			if (d.saved !== d.draft) {
 				var diff = d.draft - d.saved;
 				head.appendChild(el('span', 'wpnl-pill ' + (diff > 0 ? 'on' : 'off'), (diff > 0 ? '+' : '') + diff));
 			}
-			head.appendChild(el('span', 'wpnl-muted', ' (' + fmt(cfg.i18n.pv_saved, d.saved) + ')'));
+			if (form) head.appendChild(el('span', 'wpnl-muted', ' (' + fmt(cfg.i18n.pv_saved, d.saved) + ')'));
 			out.appendChild(head);
 			var chips = el('div', 'wpnl-chips');
 			chips.setAttribute('dir', 'ltr');
@@ -176,6 +200,8 @@
 				chips.appendChild(c);
 			});
 			if (chips.childNodes.length) out.appendChild(chips);
+			var h = list(cfg.i18n.pv_hidden, d.hidden, 'hidden-now');
+			if (h) out.appendChild(h);
 			var a = list(cfg.i18n.pv_added, d.added, 'added');
 			var b = list(cfg.i18n.pv_removed, d.removed, 'removed');
 			if (a) out.appendChild(a);
@@ -192,7 +218,10 @@
 					ul.appendChild(li);
 				});
 				rb.appendChild(ul);
+				if (!form) rb.appendChild(el('p', '', cfg.i18n.pv_fix));
 				out.appendChild(rb);
+			} else if (!form) {
+				out.appendChild(el('p', 'wpnl-pv-safe', '✔ ' + cfg.i18n.pv_safe));
 			}
 		}
 
@@ -232,8 +261,8 @@
 			timer = setTimeout(run, 700);
 		}
 
-		form.addEventListener('input', function (e) { if (/\[(custom_rules|exclude_rules|allowed_params|classes)\]/.test(e.target.name || '')) later(); });
-		form.addEventListener('change', function (e) { if (/\[(presets|other_params|external)\]/.test(e.target.name || '')) later(); });
+		if (form) form.addEventListener('input', function (e) { if (/\[(custom_rules|exclude_rules|allowed_params|classes)\]/.test(e.target.name || '')) later(); });
+		if (form) form.addEventListener('change', function (e) { if (/\[(presets|other_params|external)\]/.test(e.target.name || '')) later(); });
 		select.addEventListener('change', run);
 		document.getElementById('wpnl-preview-run').addEventListener('click', function () { delete cache[select.value]; run(); });
 		run();

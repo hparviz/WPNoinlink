@@ -94,6 +94,9 @@ group() { # group name, address (default: admin area)
 }
 robots() { curl -sfIL "$URL$1" | grep -qi '^x-robots-tag: noindex'; }
 
+# A new site opens with the setup (before anything else changes the settings).
+group setup
+
 # "Hide all other parameters too": any parameter that is not allowed gets noindex, over HTTP.
 robots "/sample-page/?brandx=1"; [ $? -ne 0 ]; check "other parameters: off, unknown parameter untouched" $? ""
 group params_on

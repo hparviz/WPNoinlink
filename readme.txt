@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.4
+Stable tag: 1.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Rule syntax: `?param`, `?param=value`, `?filter_*`, `/path/*`, `*/feed/` and `regex:...`
 * noindex (meta robots and `X-Robots-Tag`) for matching URLs that are opened directly, and removal of matching URLs from the WordPress, Yoast SEO and Rank Math sitemaps.
 * Follows the noindex settings of Yoast SEO and Rank Math.
+* Three-step setup for new sites: rules for your theme and plugins, a look at a real page, then switch on or start with a dry run.
 * Dry run: counts what would be hidden without changing anything.
 * Live preview of unsaved rule changes on a real page.
 * Detects your theme and filter, wishlist, compare and cache plugins and suggests rules.
@@ -55,6 +56,7 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 * Automation, each with its own switch: page-cache purge after saving rules, warning when rules would hide important pages, robots.txt conflict check, weekly e-mail report.
 * Site Health checks, dashboard widget and admin-bar counter of hidden links.
 * Block-editor format "Hide from crawlers" and the Elementor attribute `data-wpnl-hide|1`.
+* Information for support: versions and settings as text to copy, without site address, e-mail or IP addresses.
 * WPML and Polylang language prefixes, multisite, JSON import / export.
 * English and Persian interface.
 * WP-CLI: `wp wpnl status | test | enable | disable | dry-run | export | import | reset | analyze | cleanup | exports | clicks | access-log | bgscan | noindex-check | log | purge | robots | risky | report`
@@ -63,8 +65,8 @@ The address is kept in the `data-wpnl` attribute and opened by the script when t
 
 1. Install the plugin from Plugins > Add New, or upload the plugin folder to `/wp-content/plugins/`.
 2. Activate it on the Plugins screen.
-3. Open Settings > WPNoinlink. The recommended WooCommerce rules are on by default; the "Detected on your site" card suggests rules for your theme and plugins.
-4. Optional: switch on "Dry run" first. The plugin then only counts the links it would hide, so you can check the numbers before going live.
+3. Open Settings > WPNoinlink. The recommended WooCommerce rules are on by default. On a new site a setup in three short steps opens: it suggests rules for your theme and plugins and shows what is hidden on a real page. You can skip it.
+4. In the last step choose "Switch on" or "Dry run first". In a dry run the plugin only counts the links it would hide, so you can check the numbers before going live.
 5. Open a shop or blog page and check the counter in the admin bar, or use "URL tester" and the live preview in the settings.
 6. Clear your page cache once after changing the rules (the plugin does this for the common cache plugins).
 
@@ -110,6 +112,12 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.18.0 =
+* New: setup in three short steps. It suggests rules for your theme and plugins, shows on a real page of your site how many links are hidden and whether an important page is among them, and lets you switch on or start with a dry run. It opens by itself only on a new site and can be skipped; on other sites open it from "Help" on the settings page.
+* New in the Tools tab: information for support. One button copies the versions, theme, cache plugin and changed settings, without site address, e-mail addresses, IP addresses or the secret sitemap address.
+* Messages such as "Settings saved" are shown below the banner of the settings page instead of inside it.
+* The Persian translation of the note about addresses outside links names `<a href>` correctly.
 
 = 1.17.4 =
 * The plugin exists in two editions, on WordPress.org (Noinlink) and on GitHub (WPNoinlink), which share their settings. Activating one while the other is active now shows a clear message instead of a fatal error.

@@ -38,6 +38,8 @@ if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-detector.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-guard.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-robots.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-setup.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-support.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-admin.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-health.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-dashboard.php';
@@ -128,6 +130,7 @@ register_deactivation_hook(
 function wpnl_install_site() {
 	if ( false === get_option( WPNL_OPTION ) ) {
 		add_option( WPNL_OPTION, WPNL_Settings::defaults() );
+		update_option( 'wpnl_setup', 1, false ); // A new site: the settings page opens with the setup.
 	}
 }
 

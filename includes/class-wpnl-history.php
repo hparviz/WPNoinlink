@@ -14,7 +14,7 @@ class WPNL_History {
 	const KEEP   = 10;
 
 	/**
-	 * Where the next change comes from: settings | rules | import | reset | restore | cli.
+	 * Where the next change comes from: settings | setup | rules | import | reset | restore | cli.
 	 *
 	 * @var string
 	 */
@@ -194,6 +194,7 @@ class WPNL_History {
 		$names = array(
 			'settings' => __( 'Settings saved', 'wpnoinlink' ),
 			'rules'    => __( 'Suggested rules added', 'wpnoinlink' ),
+			'setup'    => __( 'Three-step setup', 'wpnoinlink' ),
 			'clicks'   => __( 'Exceptions for pages with clicks added', 'wpnoinlink' ),
 			'import'   => __( 'Settings imported', 'wpnoinlink' ),
 			'reset'    => __( 'Recommended settings restored', 'wpnoinlink' ),
