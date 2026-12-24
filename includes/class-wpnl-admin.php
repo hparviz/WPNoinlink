@@ -46,6 +46,7 @@ class WPNL_Admin {
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'wp_ajax_wpnl_bgscan_step', array( $this, 'ajax_bgscan_step' ) );
+		add_action( 'wp_ajax_wpnl_checkup', array( $this, 'ajax_checkup' ) );
 		add_action( 'wp_ajax_wpnl_check_old', array( $this, 'ajax_check_old' ) );
 		add_action( 'wp_ajax_wpnl_home_count', array( $this, 'ajax_home_count' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 999 );
@@ -92,6 +93,8 @@ class WPNL_Admin {
 				'home'    => home_url( '/' ),
 				'nonce'   => wp_create_nonce( 'wpnl_scan' ),
 				'preview' => wp_create_nonce( 'wpnl_preview' ),
+				'checkup' => wp_create_nonce( 'wpnl_checkup' ),
+				'classes' => (string) WPNL_Settings::value( 'classes' ),
 				'i18n'    => array(
 					'pv_loading' => __( 'Checking the page …', 'wpnoinlink' ),
 					/* translators: 1: links hidden with the form as it is now, 2: links on the page */
@@ -108,6 +111,20 @@ class WPNL_Admin {
 					'copied'     => __( 'Copied.', 'wpnoinlink' ),
 					'copy_hand'  => __( 'The text is selected; copy it with Ctrl+C (⌘C on a Mac).', 'wpnoinlink' ),
 					'pv_error'   => __( 'The page could not be loaded.', 'wpnoinlink' ),
+					'err_time'   => __( 'The server did not answer in time. Try again in a minute, or choose another page.', 'wpnoinlink' ),
+					/* translators: %d: HTTP status code, for example 403 */
+					'err_block'  => __( 'The server refused the request (error %d). The usual cause is a firewall: ask your host to allow admin-ajax.php for administrators.', 'wpnoinlink' ),
+					/* translators: %d: HTTP status code, for example 500 */
+					'err_server' => __( 'The server reported an error (%d). The error log of your host says more.', 'wpnoinlink' ),
+					'err_login'  => __( 'This page has been open for too long. Reload it and try again.', 'wpnoinlink' ),
+					'err_answer' => __( 'The answer of the server could not be read.', 'wpnoinlink' ),
+					/* translators: 1: number of the page, 2: number of pages */
+					'cu_running' => __( 'Checking page %1$d of %2$d …', 'wpnoinlink' ),
+					/* translators: 1: checked items without a problem, 2: checked items */
+					'cu_done'    => __( 'Finished: %1$d of %2$d are fine.', 'wpnoinlink' ),
+					'cu_ok'      => __( 'Fine', 'wpnoinlink' ),
+					'cu_warn'    => __( 'Have a look', 'wpnoinlink' ),
+					'cu_bad'     => __( 'Problem', 'wpnoinlink' ),
 					'pv_risky'   => __( 'Careful: these important pages would be hidden too', 'wpnoinlink' ),
 					'scanning' => __( 'Scanning', 'wpnoinlink' ),
 					'none'     => __( 'No suspicious links found; all parameter links are converted.', 'wpnoinlink' ),
@@ -245,50 +262,6 @@ class WPNL_Admin {
 		if ( function_exists( 'add_settings_error' ) ) {
 			add_settings_error( WPNL_OPTION, $code, $message, $type );
 		}
-	}
-
-	/**
-	 * Tags and attributes kept from the page HTML sent for the live preview.
-	 *
-	 * @return array
-	 */
-	private static function preview_tags() {
-		$attrs = array(
-			'href'     => true,
-			'class'    => true,
-			'id'       => true,
-			'rel'      => true,
-			'role'     => true,
-			'tabindex' => true,
-			'target'   => true,
-			'title'    => true,
-			'data-*'   => true,
-		);
-		return array(
-			'a'      => $attrs,
-			'button' => $attrs,
-			'span'   => array(
-				'class'  => true,
-				'data-*' => true,
-			),
-		);
-	}
-
-	/**
-	 * Links of a page and the marks around them, sanitized. Only these tags go through wp_kses():
-	 * since WordPress 7.2 it drops everything inside a tag that is not allowed, so a whole page
-	 * would come out without links.
-	 *
-	 * @param string $page Page HTML.
-	 * @return string
-	 */
-	public static function preview_html( $page ) {
-		$html = '';
-		foreach ( WPNL_Converter::split_blocks( substr( $page, 0, 4 * MB_IN_BYTES ) ) as $i => $chunk ) {
-			$html .= 0 === $i % 2 ? $chunk : '';
-		}
-		preg_match_all( '~<(?:a|span|button)\s[^>]*>|</(?:a|span|button)\s*>~i', $html, $m );
-		return wp_kses( implode( '', $m[0] ), self::preview_tags() );
 	}
 
 	/**
@@ -679,20 +652,22 @@ class WPNL_Admin {
 		}
 		check_ajax_referer( 'wpnl_preview', 'nonce' );
 		$url = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
-		// Page HTML read by the browser: only the links (and the marks around them) are kept.
-		$html = isset( $_POST['html'] ) ? self::preview_html( (string) wp_unslash( $_POST['html'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by wp_kses() in preview_html().
+		// Links of the page as the browser read them. Without them the server opens the page itself.
+		$html = isset( $_POST['links'] ) ? WPNL_Converter::links_html( self::posted_json( 'links' ) ) : '';
 		// Unsaved settings form: decoded, then every value is cleaned and only the rule fields are used.
-		$form = isset( $_POST['form'] ) ? json_decode( WPNL_Settings::clean_text( wp_unslash( $_POST['form'] ) ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by clean_text().
-		$form = is_array( $form ) ? map_deep( $form, array( 'WPNL_Settings', 'clean_text' ) ) : array();
+		$form = self::posted_json( 'form' );
 		// The setup has no form: it shows what the saved settings do.
 		$fields = $form ? self::rule_fields( $form ) : null;
-		if ( '' === $html ) {
+		if ( ! isset( $_POST['links'] ) ) {
 			if ( ! WPNL_Rules::is_internal( $url ) ) {
 				wp_send_json_error( 'url' );
 			}
-			$res = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
+			$res = wp_remote_get( $url, array( 'timeout' => 30, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter.
 			if ( is_wp_error( $res ) ) {
-				wp_send_json_error( $res->get_error_message() );
+				wp_send_json_error( __( 'The server could not open the page:', 'wpnoinlink' ) . ' ' . $res->get_error_message() );
+			}
+			if ( 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+				wp_send_json_error( __( 'The server could not open the page:', 'wpnoinlink' ) . ' HTTP ' . (int) wp_remote_retrieve_response_code( $res ) );
 			}
 			$html = (string) wp_remote_retrieve_body( $res );
 		}
@@ -742,6 +717,37 @@ class WPNL_Admin {
 			'hrefs'    => $hrefs,
 			'products' => $products,
 		);
+	}
+
+	/**
+	 * A JSON object or list sent by admin.js. Every value is cleaned.
+	 *
+	 * @param string $name Name of the field.
+	 * @return array
+	 */
+	private static function posted_json( $name ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the callers check the nonce; sanitized by clean_text().
+		$data = isset( $_POST[ $name ] ) ? json_decode( WPNL_Settings::clean_text( wp_unslash( $_POST[ $name ] ) ), true ) : array();
+		return is_array( $data ) ? map_deep( $data, array( 'WPNL_Settings', 'clean_text' ) ) : array();
+	}
+
+	/** AJAX: the site check. Without a page the list of pages, with one its result. */
+	public function ajax_checkup() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		check_ajax_referer( 'wpnl_checkup', 'nonce' );
+		$pages = WPNL_Checkup::pages();
+		$key   = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
+		if ( '' === $key ) {
+			wp_send_json_success( WPNL_Checkup::start( $pages ) );
+		}
+		if ( ! isset( $pages[ $key ] ) ) {
+			wp_send_json_error( 'unknown' ); // Only pages of the list are opened.
+		}
+		$page = isset( $_POST['page'] ) ? WPNL_Checkup::from_browser( self::posted_json( 'page' ) ) : null;
+		$copy = isset( $_POST['copy'] ) ? WPNL_Checkup::from_browser( self::posted_json( 'copy' ) ) : null;
+		wp_send_json_success( WPNL_Checkup::check( $key, $pages[ $key ], $page, $copy ) );
 	}
 
 	/** AJAX: one step of the background scan, driven by the "Scan now" button. */
@@ -912,7 +918,7 @@ class WPNL_Admin {
 	/** Show notice from ?wpnl_msg=. */
 	private function notice() {
 		$msgs = array(
-			'setup_on'      => array( 'success', __( 'The plugin is on. Open your site: the counter in the admin bar shows how many links of each page are hidden.', 'wpnoinlink' ) ),
+			'setup_on'      => array( 'success', __( 'The plugin is on. Press “Check the site” in the Tools tab to see whether everything works; the counter in the admin bar shows how many links of each page are hidden.', 'wpnoinlink' ) ),
 			'setup_dry'     => array( 'success', __( 'Dry run is on: nothing changes on the site. Look at the numbers here after a few days, then switch dry run off.', 'wpnoinlink' ) ),
 			'rules_added'   => array( 'success', __( 'The selected rules were added to “Custom rules”.', 'wpnoinlink' ) . ( WPNL_Settings::value( 'auto_purge' ) ? '' : ' ' . __( 'Purge the page cache so visitors get the new rules.', 'wpnoinlink' ) ) ),
 			'report_sent'   => array( 'success', __( 'The report was sent.', 'wpnoinlink' ) . ' ' . WPNL_Report::recipient() ),
@@ -1563,6 +1569,7 @@ class WPNL_Admin {
 		$links  = array(
 			array( 'https://hparviz.ir', 'dashicons-admin-site-alt3', 'hparviz.ir', 'site' ),
 			array( 'https://t.me/hparvizir', 'dashicons-megaphone', __( 'Telegram channel', 'wpnoinlink' ), 'telegram' ),
+			array( 'https://www.instagram.com/hparvizir/', 'dashicons-instagram', __( 'Instagram', 'wpnoinlink' ), 'instagram' ),
 			array( 'https://www.linkedin.com/in/hparviz/', 'dashicons-linkedin', 'LinkedIn', 'linkedin' ),
 			array( 'https://github.com/' . WPNL_GITHUB_REPO, 'dashicons-editor-code', 'GitHub', 'github' ),
 		);
@@ -1581,6 +1588,7 @@ class WPNL_Admin {
 			</div>
 			<div class="wpnl-card wpnl-help">
 				<h3><span class="dashicons dashicons-sos" aria-hidden="true"></span> <?php esc_html_e( 'Help', 'wpnoinlink' ); ?></h3>
+				<p><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-checkup' ) ); ?>"><?php esc_html_e( 'Check the site', 'wpnoinlink' ); ?></a></p>
 				<p><a href="<?php echo esc_url( WPNL_Setup::url() ); ?>"><?php esc_html_e( 'Open the three-step setup', 'wpnoinlink' ); ?></a></p>
 				<p><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-support' ) ); ?>"><?php esc_html_e( 'Copy the information for support', 'wpnoinlink' ); ?></a></p>
 			</div>
@@ -1679,6 +1687,8 @@ class WPNL_Admin {
 		}
 		// phpcs:enable
 		?>
+		<?php WPNL_Checkup::render(); ?>
+
 		<div class="card">
 			<h2 class="title"><?php esc_html_e( '1) Build rules from a Search Console export', 'wpnoinlink' ); ?></h2>
 			<p><?php esc_html_e( 'In Search Console: Pages → click one of the reasons (for example Excluded by noindex tag or Crawled - currently not indexed) → Export → Excel or CSV. Upload the file here or paste the URLs.', 'wpnoinlink' ); ?></p>

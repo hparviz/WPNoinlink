@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.18.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.19.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2329,10 +2329,6 @@ msgid "Start the setup"
 msgstr "شروع راه‌اندازی"
 
 #: includes/class-wpnl-admin.php
-msgid "The plugin is on. Open your site: the counter in the admin bar shows how many links of each page are hidden."
-msgstr "افزونه روشن است. سایت را باز کنید: شمارنده نوار مدیریت نشان می‌دهد چند لینک هر صفحه پنهان شده است."
-
-#: includes/class-wpnl-admin.php
 msgid "Dry run is on: nothing changes on the site. Look at the numbers here after a few days, then switch dry run off."
 msgstr "حالت آزمایشی روشن است و چیزی در سایت تغییر نمی‌کند. بعد از چند روز عددها را همین‌جا ببینید و حالت آزمایشی را خاموش کنید."
 
@@ -2450,3 +2446,202 @@ msgstr "قوانین خودتان در این متن هست. پیش از گذا�
 msgid "Careful: “Hide all other parameters too” hides the only link to %1$d product on the home page: %2$s. To keep it visible for Google, add this to the allowed parameters: %3$s"
 msgid_plural "Careful: “Hide all other parameters too” hides the only links to %1$d products on the home page, for example %2$s. To keep them visible for Google, add this to the allowed parameters: %3$s"
 msgstr[0] "مواظب باشید: گزینه «همه پارامترهای دیگر را هم پنهان کن» تنها لینک %1$d محصول در صفحه اصلی را پنهان می‌کند؛ مثلاً %2$s. برای اینکه گوگل آن‌ها را ببیند، این را به پارامترهای مجاز اضافه کنید: %3$s"
+
+#: includes/plugin.php
+msgid "Instagram"
+msgstr "اینستاگرام"
+
+#. translators: 1: number of links, 2: address
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%1$d link that should be hidden is still visible for Google: %2$s"
+msgid_plural "%1$d links that should be hidden are still visible for Google, for example %2$s"
+msgstr[0] "%1$d لینک که باید پنهان باشد هنوز برای گوگل دیده می‌شود؛ مثلاً %2$s"
+
+#. translators: %d: number of links
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%d link is hidden from Google, and none was missed."
+msgid_plural "%d links are hidden from Google, and none was missed."
+msgstr[0] "%d لینک از گوگل پنهان است و هیچ‌کدام جا نمانده."
+
+#. translators: %d: number of links
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "%d link on this page matches the rules."
+msgid_plural "%d links on this page match the rules."
+msgstr[0] "%d لینک این صفحه با قوانین مطابق است."
+
+#. translators: %s: names of caches
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "An old copy from a cache is the cause: without the cache all is well. Purge it: %s. The cache of a host or CDN is purged in its own panel."
+msgstr "علت، نسخه قدیمی در کش است؛ بدون کش همه چیز درست است. این کش را پاک کنید: %s. کش هاست یا CDN از پنل خودش پاک می‌شود."
+
+#: includes/class-wpnl-checkup.php
+msgid "Another plugin, the server or the CDN removes the noindex."
+msgstr "افزونه دیگر، سرور یا CDN آن noindex را حذف می‌کند."
+
+#. translators: %s: names of caches
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Came from the cache: %s"
+msgstr "از کش آمد: %s"
+
+#: includes/class-wpnl-checkup.php
+msgid "Cart"
+msgstr "سبد خرید"
+
+#: includes/class-wpnl-admin.php
+msgid "Check the site"
+msgstr "بررسی سلامت سایت"
+
+#. translators: 1: number of the page, 2: number of pages
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Checking page %1$d of %2$d …"
+msgstr "بررسی صفحه %1$d از %2$d …"
+
+#: includes/class-wpnl-checkup.php
+msgid "Dry run is on: the plugin only counts, and Google still sees all links."
+msgstr "حالت آزمایشی روشن است: افزونه فقط می‌شمارد و گوگل هنوز همه لینک‌ها را می‌بیند."
+
+#: includes/class-wpnl-admin.php
+msgid "Fine"
+msgstr "خوب"
+
+#. translators: 1: checked items without a problem, 2: checked items
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "Finished: %1$d of %2$d are fine."
+msgstr "تمام شد: %1$d مورد از %2$d مورد خوب است."
+
+#: includes/class-wpnl-checkup.php
+msgid "Google may show this page (no noindex)."
+msgstr "گوگل می‌تواند این صفحه را نشان دهد (noindex ندارد)."
+
+#: includes/class-wpnl-checkup.php
+msgid "Has no noindex, because the plugin is off, in dry run, or its noindex is switched off in the settings."
+msgstr "noindex ندارد، چون افزونه خاموش یا در حالت آزمایشی است، یا noindex آن در تنظیمات خاموش شده."
+
+#: includes/class-wpnl-checkup.php
+msgid "Has no noindex, so Google may show it."
+msgstr "noindex ندارد، پس گوگل ممکن است آن را نشان دهد."
+
+#: includes/class-wpnl-checkup.php
+msgid "Has noindex, as it should: Google does not show it."
+msgstr "همان‌طور که باید، noindex دارد و گوگل آن را نشان نمی‌دهد."
+
+#. translators: %s: SEO plugin
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Has noindex, so Google does not show it. It does not come from WPNoinlink: look in %s, at the settings of this page and of its content type. If it is on purpose, all is well."
+msgstr "noindex دارد، پس گوگل آن را نشان نمی‌دهد. این از WPNoinlink نیست: در %s تنظیمات همین صفحه و نوع محتوای آن را ببینید. اگر عمدی است، مشکلی نیست."
+
+#: includes/class-wpnl-admin.php
+msgid "Have a look"
+msgstr "نگاه کنید"
+
+#: includes/class-wpnl-checkup.php
+msgid "It is not the cache: another plugin or the theme is in the way. Ask for help with “Information for support” at the bottom of this tab."
+msgstr "علت کش نیست؛ افزونه دیگر یا قالب جلوی کار را می‌گیرد. با «اطلاعات برای پشتیبانی» در پایین همین تب کمک بخواهید."
+
+#. translators: %s: address
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Leads to %s, so there is no noindex to check."
+msgstr "به %s می‌رود، پس noindex برای بررسی ندارد."
+
+#: includes/class-wpnl-checkup.php
+msgid "No link on this page matches the rules."
+msgstr "هیچ لینکی در این صفحه با قوانین مطابق نیست."
+
+#: includes/class-wpnl-checkup.php
+msgid "Opens the home page, the shop, a category, a few products, the cart and a sorted page like a visitor who is not logged in. Then you see whether the links are hidden, a cache still shows an old copy, the right pages have noindex and the server is quick enough. Nothing is changed."
+msgstr "صفحه اصلی، فروشگاه، یک دسته، چند محصول، سبد خرید و یک صفحه مرتب‌شده را مثل بازدیدکننده‌ای که وارد سایت نشده باز می‌کند. بعد می‌بینید لینک‌ها پنهان شده‌اند یا نه، کش هنوز نسخه قدیمی نشان می‌دهد یا نه، صفحه‌های درست noindex دارند یا نه و سرور به اندازه کافی سریع است یا نه. چیزی عوض نمی‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "Problem"
+msgstr "مشکل"
+
+#: includes/class-wpnl-checkup.php
+msgid "Purge all caches and check again. If it stays like this, another plugin or the theme is in the way: ask for help with “Information for support” at the bottom of this tab."
+msgstr "همه کش‌ها را پاک کنید و دوباره بررسی کنید. اگر همین‌طور ماند، افزونه دیگر یا قالب جلوی کار را می‌گیرد؛ با «اطلاعات برای پشتیبانی» در پایین همین تب کمک بخواهید."
+
+#: includes/class-wpnl-checkup.php
+msgid "Save the settings first and purge the cache. On a slow server the check takes a minute or two; keep this page open."
+msgstr "اول تنظیمات را ذخیره و کش را پاک کنید. روی سرور کند، بررسی یکی دو دقیقه طول می‌کشد؛ این صفحه را باز نگه دارید."
+
+#: includes/class-wpnl-checkup.php
+msgid "Search results"
+msgstr "نتیجه جستجو"
+
+#: includes/class-wpnl-checkup.php
+msgid "Sorted shop"
+msgstr "فروشگاه مرتب‌شده"
+
+#: includes/class-wpnl-admin.php
+msgid "The answer of the server could not be read."
+msgstr "پاسخ سرور قابل خواندن نبود."
+
+#. translators: %d: HTTP status code, for example 503
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "The page answers with error %d instead of opening. If you see the page normally, a firewall or a password stops visitors who are not logged in, and perhaps Google."
+msgstr "صفحه باز نمی‌شود و خطای %d می‌دهد. اگر خودتان صفحه را عادی می‌بینید، فایروال یا رمز جلوی بازدیدکننده‌های واردنشده و شاید گوگل را می‌گیرد."
+
+#: includes/class-wpnl-checkup.php
+msgid "The plugin is on."
+msgstr "افزونه روشن است."
+
+#: includes/class-wpnl-admin.php
+msgid "The plugin is on. Press “Check the site” in the Tools tab to see whether everything works; the counter in the admin bar shows how many links of each page are hidden."
+msgstr "افزونه روشن است. در تب ابزارها، کارت «بررسی سلامت سایت» نشان می‌دهد همه چیز درست کار می‌کند یا نه؛ شمارنده نوار مدیریت هم تعداد لینک‌های پنهان هر صفحه را نشان می‌دهد."
+
+#: includes/class-wpnl-checkup.php
+msgid "The plugin is switched off, so no link is hidden."
+msgstr "افزونه خاموش است، پس هیچ لینکی پنهان نمی‌شود."
+
+#: includes/class-wpnl-admin.php
+msgid "The server did not answer in time. Try again in a minute, or choose another page."
+msgstr "سرور به‌موقع جواب نداد. یک دقیقه دیگر دوباره امتحان کنید یا صفحه دیگری انتخاب کنید."
+
+#. translators: %d: HTTP status code, for example 403
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The server refused the request (error %d). The usual cause is a firewall: ask your host to allow admin-ajax.php for administrators."
+msgstr "سرور درخواست را رد کرد (خطای %d). علت معمولاً فایروال است: از هاست بخواهید admin-ajax.php را برای مدیران سایت باز بگذارد."
+
+#. translators: %d: HTTP status code, for example 500
+#: includes/class-wpnl-admin.php
+#, php-format
+msgid "The server reported an error (%d). The error log of your host says more."
+msgstr "سرور خطا داد (%d). گزارش خطای هاست توضیح بیشتری دارد."
+
+#. translators: %s: seconds
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "The server took %s seconds to answer. Google opens fewer pages of a slow site: ask your host, or use a page cache."
+msgstr "سرور بعد از %s ثانیه جواب داد. گوگل از سایت کند صفحه‌های کمتری باز می‌کند: از هاست پیگیری کنید یا کش صفحه بگذارید."
+
+#: includes/class-wpnl-admin.php
+msgid "This page has been open for too long. Reload it and try again."
+msgstr "این صفحه مدت زیادی باز مانده است. آن را دوباره بارگذاری و امتحان کنید."
+
+#. translators: %s: rule
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Your rule %s hides this page and gives it noindex. Add an exception for it."
+msgstr "قانون %s این صفحه را پنهان می‌کند و به آن noindex می‌دهد. برایش استثنا اضافه کنید."
+
+#: includes/class-wpnl-checkup.php
+msgid "cache of the host or CDN"
+msgstr "کش هاست یا CDN"
+
+#: includes/class-wpnl-checkup.php
+msgid "your SEO plugin"
+msgstr "افزونه سئوی سایت"
+
+#: includes/class-wpnl-checkup.php
+msgid "“Discourage search engines from indexing this site” is ticked in Settings › Reading. Google then drops the whole site."
+msgstr "در تنظیمات › خواندن، گزینه «از موتورهای جستجو درخواست کن تا محتوای سایت را بررسی نکنند» تیک دارد. با این کار گوگل کل سایت را حذف می‌کند."

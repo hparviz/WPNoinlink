@@ -70,6 +70,8 @@ function wp_remote_get( $url, $args = array() ) {
 }
 function wp_remote_retrieve_response_code( $r ) { return $r['response']['code'] ?? 0; }
 function wp_remote_retrieve_body( $r ) { return $r['body'] ?? ''; }
+function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . $k . '=' . $v; }
+function wp_rand( $a = 0, $b = 0 ) { return random_int( $a, $b ); }
 
 // Translations: calls are recorded with all their arguments.
 function load_textdomain( ...$args ) { $GLOBALS['i18n'][] = array_merge( array( 'load' ), $args ); return true; }
@@ -124,6 +126,7 @@ require WPNL_DIR . 'includes/class-wpnl-access-log.php';
 require WPNL_DIR . 'includes/class-wpnl-frontend.php';
 require WPNL_DIR . 'includes/class-wpnl-cache.php';
 require WPNL_DIR . 'includes/class-wpnl-guard.php';
+require WPNL_DIR . 'includes/class-wpnl-checkup.php';
 require WPNL_DIR . 'includes/class-wpnl-robots.php';
 require WPNL_DIR . 'includes/class-wpnl-report.php';
 require WPNL_DIR . 'includes/class-wpnl-bgscan.php';

@@ -93,6 +93,7 @@ class WPNL_Support {
 				'Background scan'           => WPNL_BgScan::state()['status'],
 				'Last noindex check'        => $watch ? $watch['n'] . ' checked, ' . count( $watch['bad'] ) . ' without noindex' : 'none',
 			),
+			'Last site check' => WPNL_Checkup::summary(),
 			'Settings that differ from the recommended ones' => self::changes( $s ),
 		);
 	}

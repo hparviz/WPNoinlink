@@ -278,6 +278,26 @@ class WPNL_Converter {
 	}
 
 	/**
+	 * HTML with the links of a page that admin.js read in the browser. The browser sends them as data:
+	 * firewalls of hosts refuse a request that contains a whole page, and large pages take too long.
+	 *
+	 * @param array $links List of [address, how many times, classes].
+	 * @return string
+	 */
+	public static function links_html( array $links ) {
+		$html = '';
+		foreach ( array_slice( $links, 0, 3000 ) as $l ) {
+			if ( ! is_array( $l ) || ! isset( $l[0] ) || ! is_scalar( $l[0] ) ) {
+				continue;
+			}
+			$class = isset( $l[2] ) && is_scalar( $l[2] ) ? (string) $l[2] : '';
+			$times = isset( $l[1] ) && is_scalar( $l[1] ) ? max( 1, min( 300, (int) $l[1] ) ) : 1;
+			$html .= str_repeat( '<a href="' . esc_attr( (string) $l[0] ) . '"' . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>x</a>', $times );
+		}
+		return $html;
+	}
+
+	/**
 	 * CSS classes from settings whose links are always converted.
 	 *
 	 * @return string[]

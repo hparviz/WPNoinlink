@@ -336,6 +336,26 @@ class WPNL_Cleanup {
 	}
 
 	/**
+	 * Does a page have noindex, in its header or its robots meta tag?
+	 *
+	 * @param string $robots X-Robots-Tag header.
+	 * @param string $html   Page.
+	 * @return bool
+	 */
+	public static function noindex( $robots, $html ) {
+		if ( self::has_noindex( $robots ) ) {
+			return true;
+		}
+		preg_match_all( '/<meta\b[^>]*>/i', $html, $m );
+		foreach ( $m[0] as $tag ) {
+			if ( preg_match( '/\bname\s*=\s*["\']?(robots|googlebot)\b/i', $tag ) && preg_match( '/\bcontent\s*=\s*["\']([^"\']*)/i', $tag, $value ) && self::has_noindex( $value[1] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * What an old URL answers, judged by what Google needs to drop it.
 	 *
 	 * @param int    $code     Status code.
@@ -355,16 +375,7 @@ class WPNL_Cleanup {
 		if ( 200 !== $code ) {
 			return array( false, __( 'Google cannot read the page. Ask your host or CDN why it is refused.', 'wpnoinlink' ) );
 		}
-		$noindex = self::has_noindex( $robots );
-		if ( ! $noindex && preg_match_all( '/<meta\b[^>]*>/i', $html, $m ) ) {
-			foreach ( $m[0] as $tag ) {
-				if ( preg_match( '/\bname\s*=\s*["\']?(robots|googlebot)\b/i', $tag ) && preg_match( '/\bcontent\s*=\s*["\']([^"\']*)/i', $tag, $value ) && self::has_noindex( $value[1] ) ) {
-					$noindex = true;
-					break;
-				}
-			}
-		}
-		return $noindex
+		return self::noindex( $robots, $html )
 			? array( true, __( 'Opens and has noindex.', 'wpnoinlink' ) )
 			: array( false, __( 'Opens without noindex, so Google keeps it. Purge the page cache; if that does not help, another plugin or the CDN removes the noindex.', 'wpnoinlink' ) );
 	}
