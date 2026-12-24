@@ -356,17 +356,17 @@ class WPNL_Analyzer {
 			);
 		};
 
-		$html = preg_replace( '~<!--.*?-->~s', '', (string) $html );
-		if ( preg_match_all( '~<script\b([^>]*)>(.*?)</script\s*>~is', $html, $m, PREG_SET_ORDER ) ) {
-			foreach ( $m as $script ) {
-				if ( preg_match( '~application/ld\+json~i', $script[1] ) ) {
-					foreach ( $urls_in( html_entity_decode( $script[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) as $u ) {
-						$add( $u, 'JSON-LD' );
-					}
+		$chunks = WPNL_Converter::split_blocks( $html, 'script|style' );
+		$html   = '';
+		foreach ( $chunks as $i => $chunk ) {
+			if ( 0 === $i % 2 ) {
+				$html .= $chunk;
+			} elseif ( preg_match( '~^<script\b([^>]*)>~i', $chunk, $m ) && preg_match( '~application/ld\+json~i', $m[1] ) ) {
+				foreach ( $urls_in( html_entity_decode( substr( $chunk, strlen( $m[0] ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) as $u ) {
+					$add( $u, 'JSON-LD' );
 				}
 			}
 		}
-		$html = preg_replace( '~<(script|style)\b.*?</\1\s*>~is', '', $html );
 		if ( ! preg_match_all( '~<([a-z][a-z0-9-]*)(\s[^>]*)?>~i', $html, $m, PREG_SET_ORDER ) ) {
 			return $found;
 		}

@@ -61,22 +61,48 @@ class WPNL_Converter {
 		}
 
 		// Never touch anything inside script/style/textarea/template blocks or HTML comments.
-		$chunks = preg_split(
-			'~(<script\b.*?</script\s*>|<style\b.*?</style\s*>|<textarea\b.*?</textarea\s*>|<template\b.*?</template\s*>|<!--.*?-->)~is',
-			$html,
-			-1,
-			PREG_SPLIT_DELIM_CAPTURE
-		);
-		if ( false === $chunks ) {
-			return $html;
-		}
-
 		$out = '';
-		foreach ( $chunks as $i => $chunk ) {
-			// With DELIM_CAPTURE odd indexes are the protected blocks.
+		foreach ( self::split_blocks( $html ) as $i => $chunk ) {
+			// Odd indexes are the protected blocks.
 			$out .= ( 1 === $i % 2 ) ? $chunk : $this->convert_chunk( $chunk );
 		}
 		return $out;
+	}
+
+	/**
+	 * Split HTML at its script, style, textarea and template elements and at its comments.
+	 *
+	 * Start and end are searched one after the other: a single pattern for the whole block hits
+	 * pcre.backtrack_limit on a long one (1.5 MB of JSON-LD), and the page stayed unconverted.
+	 *
+	 * @param string $html  HTML.
+	 * @param string $names Elements to split at, separated by |.
+	 * @return string[] Even indexes: HTML between the blocks. Odd indexes: the blocks.
+	 */
+	public static function split_blocks( $html, $names = 'script|style|textarea|template' ) {
+		$html   = (string) $html;
+		$chunks = array();
+		$start  = 0; // Start of the current chunk.
+		$pos    = 0;
+		$open   = array(); // Names without an end tag in the rest of the page.
+		while ( preg_match( '~<(?:(' . $names . ')\b|!--)~i', $html, $m, PREG_OFFSET_CAPTURE, $pos ) ) {
+			$at   = $m[0][1];
+			$pos  = $at + strlen( $m[0][0] );
+			$name = isset( $m[1] ) ? strtolower( $m[1][0] ) : '--';
+			if ( isset( $open[ $name ] ) ) {
+				continue;
+			}
+			if ( ! preg_match( '--' === $name ? '~-->~' : '~</' . $name . '\s*>~i', $html, $end, PREG_OFFSET_CAPTURE, $pos ) ) {
+				$open[ $name ] = true;
+				continue;
+			}
+			$pos      = $end[0][1] + strlen( $end[0][0] );
+			$chunks[] = substr( $html, $start, $at - $start );
+			$chunks[] = substr( $html, $at, $pos - $at );
+			$start    = $pos;
+		}
+		$chunks[] = substr( $html, $start );
+		return $chunks;
 	}
 
 	/**
@@ -98,7 +124,7 @@ class WPNL_Converter {
 			}
 		}
 
-		$res = preg_replace_callback( '~<a(\s[^>]*)?>(.*?)</a\s*>~is', array( $this, 'replace_link' ), $html );
+		$res = preg_replace_callback( '~<a(\s[^>]*)?>((?:[^<]++|<(?!/a\s*>))*+)</a\s*>~i', array( $this, 'replace_link' ), $html );
 		return null === $res ? $html : $res;
 	}
 
@@ -235,7 +261,7 @@ class WPNL_Converter {
 	 */
 	public static function unconvert( $html ) {
 		$res = preg_replace_callback(
-			'~<(a|span|button)(\s[^>]*?\bdata-wpnl\s*=\s*"[^"]*"[^>]*)>(.*?)</\1>~is',
+			'~<(a|span|button)(\s[^>]*?\bdata-wpnl\s*=\s*"[^"]*"[^>]*)>((?:[^<]++|<(?!/\1>))*+)</\1>~i',
 			static function ( $m ) {
 				$attrs = self::parse_attrs( $m[2] );
 				$raw   = html_entity_decode( (string) $attrs['data-wpnl'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );

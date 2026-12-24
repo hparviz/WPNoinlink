@@ -279,12 +279,15 @@ class WPNL_Admin {
 	 * since WordPress 7.2 it drops everything inside a tag that is not allowed, so a whole page
 	 * would come out without links.
 	 *
-	 * @param string $html Page HTML.
+	 * @param string $page Page HTML.
 	 * @return string
 	 */
-	public static function preview_html( $html ) {
-		$html = preg_replace( '~<(script|style|textarea|template)\b.*?</\1\s*>|<!--.*?-->~is', '', substr( $html, 0, 4 * MB_IN_BYTES ) );
-		preg_match_all( '~<(?:a|span|button)\s[^>]*>|</(?:a|span|button)\s*>~i', (string) $html, $m );
+	public static function preview_html( $page ) {
+		$html = '';
+		foreach ( WPNL_Converter::split_blocks( substr( $page, 0, 4 * MB_IN_BYTES ) ) as $i => $chunk ) {
+			$html .= 0 === $i % 2 ? $chunk : '';
+		}
+		preg_match_all( '~<(?:a|span|button)\s[^>]*>|</(?:a|span|button)\s*>~i', $html, $m );
 		return wp_kses( implode( '', $m[0] ), self::preview_tags() );
 	}
 
