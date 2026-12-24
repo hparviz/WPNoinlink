@@ -148,6 +148,96 @@ class WPNL_Guard {
 	}
 
 	/**
+	 * Products of a page whose only links there are hidden by "Hide all other parameters too":
+	 * Google then finds no way from this page to the product.
+	 *
+	 * Uses the current rules (also the unsaved ones during a preview).
+	 *
+	 * @param string   $html   HTML of the page, with normal links.
+	 * @param string[] $hidden Addresses that are hidden on it.
+	 * @return array List of [url, label, rule, params].
+	 */
+	public static function hidden_products( $html, array $hidden ) {
+		if ( ! $hidden || ! WPNL_Settings::value( 'other_params' ) || ! post_type_exists( 'product' ) ) {
+			return array();
+		}
+		$rules = WPNL_Rules::instance();
+		$home  = (string) preg_replace( '~^(https?://[^/]+).*$~i', '$1', home_url( '/' ) );
+		$page  = static function ( $href ) use ( $home ) {
+			$url = (string) strtok( $href, '?#' );
+			if ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) {
+				$url = $home . $url;
+			}
+			return WPNL_Rules::is_internal( $url ) ? $url : '';
+		};
+		$key   = static function ( $url ) {
+			return strtolower( rtrim( rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) ), '/' ) );
+		};
+
+		// Products behind the hidden links.
+		$found = array();
+		foreach ( $hidden as $href ) {
+			$url = $page( $href );
+			// Buttons (add to cart, wishlist, compare, reply) are no way to the product.
+			if ( '' === $url || isset( $found[ $key( $url ) ] ) || WPNL_Rules::OTHER_PARAMS !== $rules->matched_rule( $href ) || preg_match( '~[?&][^=&#]*(add[-_]to|remove|wishlist|compare|quick|reply|nonce)~i', $href ) ) {
+				continue;
+			}
+			$found[ $key( $url ) ] = array( $url, $href );
+			if ( count( $found ) >= 30 ) {
+				break;
+			}
+		}
+		if ( ! $found ) {
+			return array();
+		}
+
+		// A normal link to the same product is enough.
+		$hidden = array_flip( $hidden );
+		preg_match_all( '~<a\s[^>]*\bhref\s*=\s*(["\'])(.*?)\1~is', $html, $m );
+		foreach ( $m[2] as $href ) {
+			$href = html_entity_decode( $href, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( ! isset( $hidden[ $href ] ) ) {
+				unset( $found[ $key( $page( $href ) ) ] );
+			}
+		}
+
+		$out = array();
+		foreach ( $found as $f ) {
+			$id = url_to_postid( $f[0] );
+			if ( $id && 'product' === get_post_type( $id ) ) {
+				$params = $rules->unknown_params( $f[1] );
+				$out[]  = array(
+					'url'    => $f[1],
+					'label'  => __( 'Product', 'wpnoinlink' ) . ': ' . html_entity_decode( get_the_title( $id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+					'rule'   => '?' . implode( ' ?', $params ),
+					'params' => $params,
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Notice about hidden_products() of the home page.
+	 *
+	 * @param array $products Result of hidden_products().
+	 * @return string Empty when there are none.
+	 */
+	public static function products_message( array $products ) {
+		if ( ! $products ) {
+			return '';
+		}
+		$names = array_slice( array_column( $products, 'label' ), 0, 3 );
+		return sprintf(
+			/* translators: 1: number of products, 2: names of up to three products, 3: URL parameters */
+			_n( 'Careful: “Hide all other parameters too” hides the only link to %1$d product on the home page: %2$s. To keep it visible for Google, add this to the allowed parameters: %3$s', 'Careful: “Hide all other parameters too” hides the only links to %1$d products on the home page, for example %2$s. To keep them visible for Google, add this to the allowed parameters: %3$s', count( $products ), 'wpnoinlink' ),
+			count( $products ),
+			implode( '; ', $names ),
+			implode( ' ', array_unique( array_merge( ...array_column( $products, 'params' ) ) ) )
+		);
+	}
+
+	/**
 	 * One-line summary for notices.
 	 *
 	 * @param array $risky Result of risky().

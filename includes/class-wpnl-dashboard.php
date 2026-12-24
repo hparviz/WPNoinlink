@@ -85,6 +85,7 @@ class WPNL_Dashboard {
 				</tbody>
 			</table>
 		<?php endif; ?>
+		<p id="wpnl-home-warn" style="padding:8px 10px;border-radius:6px;background:#fef3c7"<?php echo empty( $count['warn'] ) ? ' hidden' : ''; ?>><?php echo esc_html( $count['warn'] ?? '' ); ?></p>
 		<?php if ( '' !== $data['google'] ) : ?>
 			<p style="padding:8px 10px;border-radius:6px;background:#fef3c7"><?php echo esc_html( $data['google'] ); ?> <a href="<?php echo esc_url( $base . '&tab=crawl#wpnl-google' ); ?>"><?php esc_html_e( 'Solve this', 'wpnoinlink' ); ?></a></p>
 		<?php endif; ?>

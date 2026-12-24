@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.18.2\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.18.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1517,7 +1517,7 @@ msgid "Allowed parameters"
 msgstr ""
 
 #: includes/class-wpnl-admin.php
-msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
+msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) and the variations of WooCommerce products (attribute_*) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
 msgstr ""
 
 #. translators: %s: URL parameter
@@ -2452,3 +2452,11 @@ msgstr ""
 #: includes/class-wpnl-support.php
 msgid "Your own rules are in the text. Read it before you post it in public."
 msgstr ""
+
+#. translators: 1: number of products, 2: names of up to three products, 3: URL parameters
+#: includes/class-wpnl-guard.php
+#, php-format
+msgid "Careful: “Hide all other parameters too” hides the only link to %1$d product on the home page: %2$s. To keep it visible for Google, add this to the allowed parameters: %3$s"
+msgid_plural "Careful: “Hide all other parameters too” hides the only links to %1$d products on the home page, for example %2$s. To keep them visible for Google, add this to the allowed parameters: %3$s"
+msgstr[0] ""
+msgstr[1] ""

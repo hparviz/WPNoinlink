@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.18.2\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.18.3\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -1510,8 +1510,8 @@ msgid "Allowed parameters"
 msgstr "پارامترهای مجاز"
 
 #: includes/class-wpnl-admin.php
-msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
-msgstr "فقط نام پارامتر (قبل از =)، هر خط یکی؛ نام فایل یا آدرس ننویسید. ستاره * هم مجاز است: زبان، شماره صفحه و هر پارامتری که صفحه واقعی باز می‌کند. پارامترهای صفحه خود وردپرس مثل p و page_id و paged همیشه مجازند. اگر آدرس پارامتر غیرمجاز هم داشته باشد، پنهان می‌شود."
+msgid "Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) and the variations of WooCommerce products (attribute_*) are always allowed. If an address also has a parameter that is not allowed, it is hidden."
+msgstr "فقط نام پارامتر (قبل از =)، هر خط یکی؛ نام فایل یا آدرس ننویسید. ستاره * هم مجاز است: زبان، شماره صفحه و هر پارامتری که صفحه واقعی باز می‌کند. پارامترهای صفحه خود وردپرس (مثل p و page_id و paged) و انتخاب رنگ و سایز محصولات ووکامرس (attribute_*) همیشه مجازند. اگر آدرس پارامتر غیرمجاز هم داشته باشد، پنهان می‌شود."
 
 #. translators: %s: URL parameter
 #: includes/class-wpnl-rules.php
@@ -2443,3 +2443,10 @@ msgstr "پرسیدن سؤال"
 #: includes/class-wpnl-support.php
 msgid "Your own rules are in the text. Read it before you post it in public."
 msgstr "قوانین خودتان در این متن هست. پیش از گذاشتن در جای عمومی یک بار آن را بخوانید."
+
+#. translators: 1: number of products, 2: names of up to three products, 3: URL parameters
+#: includes/class-wpnl-guard.php
+#, php-format
+msgid "Careful: “Hide all other parameters too” hides the only link to %1$d product on the home page: %2$s. To keep it visible for Google, add this to the allowed parameters: %3$s"
+msgid_plural "Careful: “Hide all other parameters too” hides the only links to %1$d products on the home page, for example %2$s. To keep them visible for Google, add this to the allowed parameters: %3$s"
+msgstr[0] "مواظب باشید: گزینه «همه پارامترهای دیگر را هم پنهان کن» تنها لینک %1$d محصول در صفحه اصلی را پنهان می‌کند؛ مثلاً %2$s. برای اینکه گوگل آن‌ها را ببیند، این را به پارامترهای مجاز اضافه کنید: %3$s"

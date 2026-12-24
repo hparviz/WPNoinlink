@@ -103,12 +103,12 @@ class WPNL_Rules {
 
 	/**
 	 * Parameters that "hide all other parameters" leaves alone: the ones that open real WordPress
-	 * pages (always), and the list from the settings.
+	 * pages or a variation of a product (always), and the list from the settings.
 	 *
 	 * @return string[] Names, * allowed.
 	 */
 	public static function allowed_params() {
-		$names = array( 'p', 'page_id', 'attachment_id', 'post_type', 'name', 'pagename', 'cat', 'category_name', 'tag', 'taxonomy', 'term', 'author', 'author_name', 'year', 'monthnum', 'day', 'm', 'w', 'paged', 'page' );
+		$names = array( 'p', 'page_id', 'attachment_id', 'post_type', 'name', 'pagename', 'cat', 'category_name', 'tag', 'taxonomy', 'term', 'author', 'author_name', 'year', 'monthnum', 'day', 'm', 'w', 'paged', 'page', 'attribute_*' );
 		// Plain permalinks: products, categories and other content types open through their own parameter.
 		if ( ! get_option( 'permalink_structure' ) ) {
 			foreach ( array_merge( get_post_types( array( 'public' => true ), 'objects' ), get_taxonomies( array( 'public' => true ), 'objects' ) ) as $type ) {
@@ -431,6 +431,24 @@ class WPNL_Rules {
 			return $p[0];
 		}
 		return null;
+	}
+
+	/**
+	 * Parameters of an address that "hide all other parameters" does not leave alone.
+	 *
+	 * @param string $url URL.
+	 * @return string[] Names.
+	 */
+	public function unknown_params( $url ) {
+		$info    = $this->parse( $url );
+		$allowed = array_map( array( __CLASS__, 'wildcard' ), self::allowed_params() );
+		$out     = array();
+		foreach ( $info ? $info['params'] : array() as $p ) {
+			if ( null !== self::other_param( $allowed, array( $p ) ) ) {
+				$out[] = $p[0];
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**

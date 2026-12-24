@@ -712,7 +712,7 @@ class WPNL_Admin {
 				'added'   => array_slice( array_values( array_diff( $draft['hrefs'], $saved['hrefs'] ) ), 0, 8 ),
 				'removed' => array_slice( array_values( array_diff( $saved['hrefs'], $draft['hrefs'] ) ), 0, 8 ),
 				'hidden'  => null === $fields ? array_slice( $saved['hrefs'], 0, 8 ) : array(),
-				'risky'   => null === $fields || WPNL_Settings::value( 'risk_warning' ) ? array_slice( WPNL_Guard::risky( $fields ), 0, 8 ) : array(),
+				'risky'   => null === $fields || WPNL_Settings::value( 'risk_warning' ) ? array_slice( array_merge( WPNL_Guard::risky( $fields ), $draft['products'] ), 0, 8 ) : array(),
 			)
 		);
 	}
@@ -722,7 +722,7 @@ class WPNL_Admin {
 	 *
 	 * @param string     $html   HTML.
 	 * @param array|null $fields Rule fields.
-	 * @return array{count:int,rules:array,hrefs:array}
+	 * @return array{count:int,rules:array,hrefs:array,products:array}
 	 */
 	private static function preview_run( $html, $fields ) {
 		if ( null !== $fields ) {
@@ -732,12 +732,15 @@ class WPNL_Admin {
 		$conv      = new WPNL_Converter();
 		$conv->dry = false;
 		$conv->convert( $html );
+		$hrefs    = array_values( array_unique( $conv->hrefs ) );
+		$products = WPNL_Guard::hidden_products( $html, $hrefs );
 		WPNL_Settings::flush();
 		WPNL_Rules::reset();
 		return array(
-			'count' => $conv->count,
-			'rules' => $conv->rule_hits,
-			'hrefs' => array_values( array_unique( $conv->hrefs ) ),
+			'count'    => $conv->count,
+			'rules'    => $conv->rule_hits,
+			'hrefs'    => $hrefs,
+			'products' => $products,
 		);
 	}
 
@@ -768,7 +771,7 @@ class WPNL_Admin {
 	 * (cleared when the settings are saved).
 	 *
 	 * @param bool $refresh Count again now.
-	 * @return array{hidden:int,total:int}|null Null when not counted yet or the page failed.
+	 * @return array{hidden:int,total:int,warn:string}|null Null when not counted yet or the page failed.
 	 */
 	public static function home_count( $refresh = false ) {
 		$c = get_transient( 'wpnl_home_count' );
@@ -784,6 +787,7 @@ class WPNL_Admin {
 		$c    = array(
 			'hidden' => (int) $run['count'],
 			'total'  => (int) preg_match_all( '~<a\s[^>]*\bhref\s*=~i', $html ),
+			'warn'   => WPNL_Settings::value( 'risk_warning' ) ? WPNL_Guard::products_message( $run['products'] ) : '',
 		);
 		set_transient( 'wpnl_home_count', $c, 12 * HOUR_IN_SECONDS );
 		return $c;
@@ -864,6 +868,7 @@ class WPNL_Admin {
 			. 'var ok=j&&j.success,d=ok?j.data:null;'
 			. 'document.querySelectorAll(".wpnl-ab-count").forEach(function(e){e.textContent=ok?d.hidden:"–";});'
 			. 'var h=document.getElementById("wpnl-home-count");if(h){h.textContent=ok?c.result.replace("%1$d",d.hidden).replace("%2$d",d.total):c.error;}'
+			. 'var w=document.getElementById("wpnl-home-warn");if(w&&ok&&d.warn){w.textContent=d.warn;w.hidden=false;}'
 			. '}).catch(function(){});})(' . wp_json_encode( $data ) . ');'
 		);
 	}
@@ -1069,7 +1074,7 @@ class WPNL_Admin {
 						<?php $this->checkbox( 'other_params', __( 'Hide all other parameters too', 'wpnoinlink' ), __( 'Every address of this site with a parameter that is not allowed below is hidden and gets noindex, even when no rule names it. Check the live preview before saving: a page that only opens with a parameter must be in the list.', 'wpnoinlink' ) ); ?>
 						<label class="wpnl-label" for="wpnl_allowed"><?php esc_html_e( 'Allowed parameters', 'wpnoinlink' ); ?></label>
 						<textarea id="wpnl_allowed" name="<?php echo esc_attr( $name ); ?>[allowed_params]" rows="5" class="large-text code" dir="ltr"><?php echo esc_textarea( $s['allowed_params'] ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) are always allowed. If an address also has a parameter that is not allowed, it is hidden.', 'wpnoinlink' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Only the name before “=”, one per line, * allowed (not a file or an address): language, page numbers and other parameters that open real pages. The page parameters of WordPress itself (p, page_id, paged, …) and the variations of WooCommerce products (attribute_*) are always allowed. If an address also has a parameter that is not allowed, it is hidden.', 'wpnoinlink' ); ?></p>
 					</div>
 					<label class="wpnl-label" for="wpnl_classes"><?php esc_html_e( 'By CSS class', 'wpnoinlink' ); ?></label>
 					<input id="wpnl_classes" type="text" class="regular-text code" dir="ltr" name="<?php echo esc_attr( $name ); ?>[classes]" value="<?php echo esc_attr( $s['classes'] ); ?>" placeholder="share-link, social-icon">
@@ -1540,6 +1545,7 @@ class WPNL_Admin {
 						</span>
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open the site to see the counter of each page', 'wpnoinlink' ); ?></a>
 					</p>
+					<p id="wpnl-home-warn" class="wpnl-hero-warn"<?php echo empty( $count['warn'] ) ? ' hidden' : ''; ?>><?php echo esc_html( $count['warn'] ?? '' ); ?></p>
 				<?php endif; ?>
 			</div>
 			<div class="wpnl-hero-actions">
