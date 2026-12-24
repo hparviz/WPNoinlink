@@ -217,9 +217,16 @@ class WPNL_Admin {
 
 		// Warn (but still save) when the new rules hide important pages.
 		if ( $out['risk_warning'] && class_exists( 'WPNL_Guard' ) ) {
-			$risky = WPNL_Guard::risky( array_merge( $defaults, $out ) );
-			if ( $risky ) {
-				self::settings_error( 'wpnl_risky', WPNL_Guard::message( $risky ), 'warning' );
+			$guard = WPNL_Guard::check( array_merge( $defaults, $out ) );
+			if ( $guard['risky'] || $guard['seo'] ) {
+				// WordPress leaves out its own message as soon as there is another one.
+				self::settings_error( 'wpnl_saved', __( 'The settings were saved.', 'wpnoinlink' ), 'success' );
+			}
+			if ( $guard['risky'] ) {
+				self::settings_error( 'wpnl_risky', WPNL_Guard::message( $guard['risky'] ), 'warning' );
+			}
+			if ( $guard['seo'] ) {
+				self::settings_error( 'wpnl_seo', WPNL_Guard::seo_message( $guard['seo'] ), 'info' );
 			}
 		}
 
@@ -677,6 +684,8 @@ class WPNL_Admin {
 		$saved = self::preview_run( $html, null );
 		$draft = null === $fields ? $saved : self::preview_run( $html, $fields );
 
+		$guard = null === $fields || WPNL_Settings::value( 'risk_warning' ) ? WPNL_Guard::check( $fields ) : null;
+
 		arsort( $draft['rules'] );
 		wp_send_json_success(
 			array(
@@ -687,7 +696,8 @@ class WPNL_Admin {
 				'added'   => array_slice( array_values( array_diff( $draft['hrefs'], $saved['hrefs'] ) ), 0, 8 ),
 				'removed' => array_slice( array_values( array_diff( $saved['hrefs'], $draft['hrefs'] ) ), 0, 8 ),
 				'hidden'  => null === $fields ? array_slice( $saved['hrefs'], 0, 8 ) : array(),
-				'risky'   => null === $fields || WPNL_Settings::value( 'risk_warning' ) ? array_slice( array_merge( WPNL_Guard::risky( $fields ), $draft['products'] ), 0, 8 ) : array(),
+				'risky'   => $guard ? array_slice( array_merge( $guard['risky'], $draft['products'] ), 0, 8 ) : array(),
+				'seo'     => $guard ? WPNL_Guard::seo_message( $guard['seo'] ) : '',
 			)
 		);
 	}

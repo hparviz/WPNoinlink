@@ -355,6 +355,7 @@
 					var code = el('code', '', r.rule);
 					code.setAttribute('dir', 'ltr');
 					li.appendChild(code);
+					if (r.source) li.appendChild(document.createTextNode(' (' + r.source + ')'));
 					ul.appendChild(li);
 				});
 				rb.appendChild(ul);
@@ -363,6 +364,7 @@
 			} else if (!form) {
 				out.appendChild(el('p', 'wpnl-pv-safe', '✔ ' + cfg.i18n.pv_safe));
 			}
+			if (d.seo) out.appendChild(el('p', 'description wpnl-pv-seo', d.seo));
 		}
 
 		function run() {

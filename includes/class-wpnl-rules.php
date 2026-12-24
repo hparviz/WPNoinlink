@@ -302,6 +302,45 @@ class WPNL_Rules {
 	}
 
 	/**
+	 * Does one of these rules match the URL? Settings and exceptions play no part.
+	 *
+	 * @param string   $url   URL.
+	 * @param string[] $rules Raw rules.
+	 * @return bool
+	 */
+	public static function matches_any( $url, array $rules ) {
+		$me   = self::instance();
+		$info = $me->parse( $url );
+		foreach ( $info ? $rules : array() as $raw ) {
+			$c = self::compile_rule( $raw );
+			if ( $c && $me->rule_matches( $c, $info ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Where a rule is set: the names of the presets and boxes of the settings page.
+	 *
+	 * @param string $rule Raw rule.
+	 * @return string[]
+	 */
+	public static function sources( $rule ) {
+		$out     = array();
+		$presets = WPNL_Settings::presets();
+		foreach ( (array) WPNL_Settings::value( 'presets' ) as $key ) {
+			if ( isset( $presets[ $key ] ) && in_array( $rule, $presets[ $key ]['rules'], true ) ) {
+				$out[] = $presets[ $key ]['label'];
+			}
+		}
+		if ( in_array( $rule, WPNL_Settings::lines( WPNL_Settings::value( 'custom_rules' ) ), true ) ) {
+			$out[] = __( 'Custom rules', 'wpnoinlink' );
+		}
+		return $out;
+	}
+
+	/**
 	 * Human readable explanation for the admin tester.
 	 *
 	 * @param string $url URL.

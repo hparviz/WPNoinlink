@@ -505,12 +505,16 @@ class WPNL_CLI {
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function risky( $args, $assoc_args ) {
-		$r = WPNL_Guard::risky();
+		$guard = WPNL_Guard::check();
+		$r     = $guard['risky'];
+		if ( $guard['seo'] ) {
+			WP_CLI::log( WPNL_Guard::seo_message( $guard['seo'] ) );
+		}
 		if ( ! $r ) {
 			WP_CLI::success( 'No important page is hidden.' );
 			return;
 		}
-		WP_CLI\Utils\format_items( 'table', $r, array( 'label', 'url', 'rule' ) );
+		WP_CLI\Utils\format_items( 'table', $r, array( 'label', 'url', 'rule', 'source' ) );
 	}
 
 	/**

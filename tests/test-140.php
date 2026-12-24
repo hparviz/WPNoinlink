@@ -37,7 +37,7 @@ check( 'risky: defaults are safe', array() === WPNL_Guard::risky() );
 $r = WPNL_Guard::risky( array_merge( WPNL_Settings::defaults(), array( 'custom_rules' => "/product/*\n/shop*" ) ) );
 check( 'risky: draft rules flagged', 2 === count( $r ) && 'Shop' === $r[0]['label'] && '/product/*' === $r[1]['rule'] );
 check( 'risky: draft not saved', array() === WPNL_Guard::risky() );
-check( 'risky: message', false !== strpos( WPNL_Guard::message( $r ), 'Product: Shoe (/product/*)' ) );
+check( 'risky: message', false !== strpos( WPNL_Guard::message( $r ), "Product: Shoe (\u{2068}/product/*\u{2069})" ) );
 
 // Cache purge: only when page HTML settings change and the switch is on.
 $GLOBALS['actions']['litespeed_purge_all'] = 1;

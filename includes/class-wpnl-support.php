@@ -68,6 +68,7 @@ class WPNL_Support {
 		$first = $s['enabled'] ? ( $s['dry_run'] ? 'dry run' : 'on' ) : 'off';
 		$clean = WPNL_Cleanup::get();
 		$watch = WPNL_Watch::get();
+		$guard = WPNL_Guard::check();
 
 		return array(
 			'Versions' => array(
@@ -87,7 +88,7 @@ class WPNL_Support {
 			),
 			'State'    => array(
 				'Plugin'                    => $first,
-				'Important pages hidden'    => count( WPNL_Guard::risky() ),
+				'Important pages hidden'    => count( $guard['risky'] ) . ( $guard['seo'] ? ', and by the noindex of ' . implode( ', ', array_keys( $guard['seo'] ) ) . ': ' . implode( ', ', array_merge( ...array_values( $guard['seo'] ) ) ) : '' ),
 				'Googlebot recognition'     => WPNL_Crawl_Log::recognition()['state'],
 				'Clean-up of old URLs'      => $clean ? count( $clean['urls'] ) . ' URLs, ' . count( WPNL_Cleanup::seen() ) . ' visited' : 'not used',
 				'Background scan'           => WPNL_BgScan::state()['status'],

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.19.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.19.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2645,3 +2645,25 @@ msgstr "افزونه سئوی سایت"
 #: includes/class-wpnl-checkup.php
 msgid "“Discourage search engines from indexing this site” is ticked in Settings › Reading. Google then drops the whole site."
 msgstr "در تنظیمات › خواندن، گزینه «از موتورهای جستجو درخواست کن تا محتوای سایت را بررسی نکنند» تیک دارد. با این کار گوگل کل سایت را حذف می‌کند."
+
+#. translators: %s: names of boxes and presets on the settings page
+#: includes/class-wpnl-guard.php
+#, php-format
+msgid "These rules are in: %s"
+msgstr "این قوانین در این بخش‌ها هستند: %s"
+
+#. translators: 1: SEO plugin, 2: names of sections, for example Categories
+#: includes/class-wpnl-guard.php
+#, php-format
+msgid "In %1$s these sections are set to noindex, so links to them are hidden too: %2$s. If that is on purpose, there is nothing to do."
+msgstr "این بخش‌ها در %1$s روی noindex هستند، پس لینکشان هم پنهان است: %2$s. اگر عمدی است، کاری لازم نیست."
+
+#. translators: 1: SEO plugin, 2: name of a section, for example Categories
+#: includes/class-wpnl-checkup.php
+#, php-format
+msgid "Google does not show this page, because “%2$s” is set to noindex in %1$s. If that is on purpose, all is well."
+msgstr "گوگل این صفحه را نشان نمی‌دهد، چون «%2$s» در %1$s روی noindex است. اگر عمدی است، مشکلی نیست."
+
+#: includes/class-wpnl-admin.php
+msgid "The settings were saved."
+msgstr "تنظیمات ذخیره شد."
