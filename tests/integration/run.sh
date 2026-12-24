@@ -59,6 +59,14 @@ grep -q 'href="[^"]*orderby=price' <<<"$PAGE"; [ $? -ne 0 ]; check "sorting link
 grep -q 'href="[^"]*add-to-cart' <<<"$PAGE"; [ $? -ne 0 ]; check "cart link hidden" $? ""
 grep -q 'data-wpnl="' <<<"$PAGE"; check "hidden links keep data-wpnl" $? ""
 grep -q 'href="[^"]*/sample-page/' <<<"$PAGE"; check "normal link untouched" $? ""
+
+# The same page with Elementor active: it switches off the output buffer of WordPress that the plugin uses.
+EL="$(curl -sfL "$URL/links/?it_elementor=1")"
+grep -q 'content="Elementor' <<<"$EL"; check "elementor: active for this page" $? ""
+grep -q 'href="[^"]*orderby=price' <<<"$EL"; [ $? -ne 0 ]; check "elementor: sorting link hidden" $? ""
+grep -q 'data-wpnl="' <<<"$EL" && grep -q 'href="[^"]*/sample-page/' <<<"$EL"; check "elementor: converted, normal link untouched" $? ""
+grep -c '</html>' <<<"$EL" | grep -qx 1; check "elementor: page printed once" $? ""
+
 SHOP="$(curl -sfL "$URL/shop/?orderby=price")"
 grep -qi '<meta name=.robots. content=.[^>]*noindex' <<<"$SHOP"; check "noindex on hidden URL" $? ""
 curl -sfI "$URL/shop/?orderby=price" | grep -qi '^x-robots-tag: noindex'; check "X-Robots-Tag on hidden URL" $? ""

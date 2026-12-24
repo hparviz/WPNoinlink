@@ -63,3 +63,13 @@ add_action(
 		}
 	}
 );
+
+// Elementor is active only for requests with it_elementor: it switches the output buffer of WordPress 6.9+ off.
+if ( isset( $_GET['it_elementor'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test endpoint.
+	add_filter(
+		'option_active_plugins',
+		static function ( $plugins ) {
+			return array_values( array_unique( array_merge( (array) $plugins, array( 'elementor/elementor.php' ) ) ) );
+		}
+	);
+}

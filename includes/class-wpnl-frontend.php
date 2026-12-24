@@ -112,7 +112,8 @@ class WPNL_Frontend {
 	 *
 	 * WordPress 6.9+ passes the whole page through the 'wp_template_enhancement_output_buffer'
 	 * filter, from an output buffer that WordPress itself opens and closes, so no buffer of
-	 * our own is needed. On older versions the plugin opens one buffer and closes it itself
+	 * our own is needed. On older versions, and when another plugin (Elementor) has switched
+	 * the buffer of WordPress off, the plugin opens one buffer and closes it itself
 	 * at shutdown (before WordPress flushes the remaining buffers), only if it is still the
 	 * innermost one.
 	 */
@@ -125,8 +126,24 @@ class WPNL_Frontend {
 		WPNL_Converter::instance()->annotate = WPNL_Settings::value( 'adminbar' ) && current_user_can( 'manage_options' );
 		if ( function_exists( 'wp_start_template_enhancement_output_buffer' ) ) {
 			add_filter( 'wp_template_enhancement_output_buffer', array( $this, 'enhance_output' ), 10, 1 );
+			// Runs right after WordPress opens its buffer (priority 1000).
+			add_action( 'wp_before_include_template', array( $this, 'own_buffer_if_needed' ), 1001 );
 			return;
 		}
+		$this->open_own_buffer();
+	}
+
+	/** Another plugin can switch the buffer of WordPress off (Elementor does): then open our own. */
+	public function own_buffer_if_needed() {
+		if ( did_action( 'wp_template_enhancement_output_buffer_started' ) ) {
+			return;
+		}
+		remove_filter( 'wp_template_enhancement_output_buffer', array( $this, 'enhance_output' ), 10 );
+		$this->open_own_buffer();
+	}
+
+	/** Open one output buffer; end_buffer() closes it at shutdown. */
+	private function open_own_buffer() {
 		if ( ob_start( array( $this, 'buffer_callback' ) ) ) {
 			$this->page_level = ob_get_level();
 			add_action( 'shutdown', array( $this, 'end_buffer' ), 0 );
@@ -143,7 +160,7 @@ class WPNL_Frontend {
 		return $this->buffer_callback( (string) $html );
 	}
 
-	/** Close the page buffer opened by start_buffer() (WordPress before 6.9). */
+	/** Close the page buffer opened by open_own_buffer(). */
 	public function end_buffer() {
 		if ( $this->page_level > 0 && ob_get_level() === $this->page_level ) {
 			ob_end_flush();
