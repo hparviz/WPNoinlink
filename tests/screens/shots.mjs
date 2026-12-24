@@ -263,6 +263,17 @@ async function run() {
 	await js( "document.querySelectorAll( '.wpnl-history-item:nth-of-type(n+4)' ).forEach( ( e ) => e.remove() )" );
 	await shot( 'guide/history.webp', [ '#wpnl-history' ] );
 
+	await open( tools );
+	await shot( 'guide/support.webp', [ '#wpnl-support' ] );
+	await open( `${ page }&tab=setup&step=2` );
+	await until( 'setup', () => js( `(() => {
+		if ( document.querySelector( '#wpnl-preview' ).classList.contains( 'is-loading' ) ) return false;
+		if ( document.querySelector( '#wpnl-preview-out .hidden-now' ) ) return true;
+		document.querySelector( '#wpnl-preview-run' ).click();
+		return false;
+	})()` ), 150 );
+	await shot( 'guide/setup.webp', [ '#wpnl-setup' ] );
+
 	// A shop with a known theme and plugins (see seed.php).
 	await cdp( 'Network.setCookie', { url: base, name: 'shots_detect', value: '1' } );
 	await open( page );

@@ -11,56 +11,73 @@ defined( 'ABSPATH' ) || exit;
 class WPNL_Cache {
 
 	/**
+	 * Names of the active page caches we know how to purge.
+	 *
+	 * @return string[]
+	 */
+	public static function active() {
+		return array_keys(
+			array_filter(
+				array(
+					'LiteSpeed Cache' => defined( 'LSCWP_V' ) || has_action( 'litespeed_purge_all' ),
+					'WP Rocket' => function_exists( 'rocket_clean_domain' ),
+					'W3 Total Cache' => function_exists( 'w3tc_flush_all' ),
+					'WP Super Cache' => function_exists( 'wp_cache_clear_cache' ),
+					'WP Fastest Cache' => isset( $GLOBALS['wp_fastest_cache'] ) && method_exists( $GLOBALS['wp_fastest_cache'], 'deleteCache' ),
+					'SiteGround Optimizer' => function_exists( 'sg_cachepress_purge_cache' ),
+					'Breeze' => class_exists( 'Breeze_PurgeCache' ) || has_action( 'breeze_clear_all_cache' ),
+					'Nginx Helper' => has_action( 'rt_nginx_helper_purge_all' ),
+					'Autoptimize' => class_exists( 'autoptimizeCache' ) && method_exists( 'autoptimizeCache', 'clearall' ),
+					'Cache Enabler' => function_exists( 'cache_enabler_clear_complete_cache' ) || has_action( 'cache_enabler_clear_complete_cache' ),
+					'WP Engine' => class_exists( 'WpeCommon' ) && method_exists( 'WpeCommon', 'purge_varnish_cache' ),
+				)
+			)
+		);
+	}
+
+	/**
 	 * Purge every page cache we know how to purge.
 	 *
 	 * @return string[] Names of the caches that were purged.
 	 */
 	public static function purge() {
-		$done = array();
-
-		if ( defined( 'LSCWP_V' ) || has_action( 'litespeed_purge_all' ) ) {
-			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
-			$done[] = 'LiteSpeed Cache';
-		}
-		if ( function_exists( 'rocket_clean_domain' ) ) {
-			rocket_clean_domain();
-			$done[] = 'WP Rocket';
-		}
-		if ( function_exists( 'w3tc_flush_all' ) ) {
-			w3tc_flush_all();
-			$done[] = 'W3 Total Cache';
-		}
-		if ( function_exists( 'wp_cache_clear_cache' ) ) {
-			wp_cache_clear_cache();
-			$done[] = 'WP Super Cache';
-		}
-		if ( isset( $GLOBALS['wp_fastest_cache'] ) && method_exists( $GLOBALS['wp_fastest_cache'], 'deleteCache' ) ) {
-			$GLOBALS['wp_fastest_cache']->deleteCache( true );
-			$done[] = 'WP Fastest Cache';
-		}
-		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
-			sg_cachepress_purge_cache();
-			$done[] = 'SiteGround Optimizer';
-		}
-		if ( class_exists( 'Breeze_PurgeCache' ) || has_action( 'breeze_clear_all_cache' ) ) {
-			do_action( 'breeze_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
-			$done[] = 'Breeze';
-		}
-		if ( has_action( 'rt_nginx_helper_purge_all' ) ) {
-			do_action( 'rt_nginx_helper_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
-			$done[] = 'Nginx Helper';
-		}
-		if ( class_exists( 'autoptimizeCache' ) && method_exists( 'autoptimizeCache', 'clearall' ) ) {
-			autoptimizeCache::clearall();
-			$done[] = 'Autoptimize';
-		}
-		if ( function_exists( 'cache_enabler_clear_complete_cache' ) || has_action( 'cache_enabler_clear_complete_cache' ) ) {
-			do_action( 'cache_enabler_clear_complete_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
-			$done[] = 'Cache Enabler';
-		}
-		if ( class_exists( 'WpeCommon' ) && method_exists( 'WpeCommon', 'purge_varnish_cache' ) ) {
-			WpeCommon::purge_varnish_cache();
-			$done[] = 'WP Engine';
+		$done = self::active();
+		foreach ( $done as $name ) {
+			switch ( $name ) {
+				case 'LiteSpeed Cache':
+					do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
+					break;
+				case 'WP Rocket':
+					rocket_clean_domain();
+					break;
+				case 'W3 Total Cache':
+					w3tc_flush_all();
+					break;
+				case 'WP Super Cache':
+					wp_cache_clear_cache();
+					break;
+				case 'WP Fastest Cache':
+					$GLOBALS['wp_fastest_cache']->deleteCache( true );
+					break;
+				case 'SiteGround Optimizer':
+					sg_cachepress_purge_cache();
+					break;
+				case 'Breeze':
+					do_action( 'breeze_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
+					break;
+				case 'Nginx Helper':
+					do_action( 'rt_nginx_helper_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
+					break;
+				case 'Autoptimize':
+					autoptimizeCache::clearall();
+					break;
+				case 'Cache Enabler':
+					do_action( 'cache_enabler_clear_complete_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the cache plugin.
+					break;
+				case 'WP Engine':
+					WpeCommon::purge_varnish_cache();
+					break;
+			}
 		}
 
 		/**
@@ -68,7 +85,7 @@ class WPNL_Cache {
 		 *
 		 * @param string[] $done Purged caches.
 		 */
-		return (array) apply_filters( 'wpnl_purge_cache', array_values( array_unique( $done ) ) );
+		return (array) apply_filters( 'wpnl_purge_cache', $done );
 	}
 
 	/**
