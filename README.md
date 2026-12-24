@@ -5,10 +5,16 @@
 افزونه وردپرس WPNoinlink کاری می‌کند که گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را **پیدا نکند**؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.
 
 [![Latest release](https://img.shields.io/github/v/release/hparviz/WPNoinlink?label=release&color=2563eb&logo=github&logoColor=white&cacheSeconds=300)](https://github.com/hparviz/WPNoinlink/releases/latest)
+[![WordPress.org](https://img.shields.io/wordpress/plugin/v/noinlink?label=WordPress.org&color=21759b&logo=wordpress&logoColor=white)](https://wordpress.org/plugins/noinlink/)
 ![WordPress 5.7+](https://img.shields.io/badge/WordPress-5.7%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP 7.4 – 8.4](https://img.shields.io/badge/PHP-7.4%20%E2%80%93%208.4-777bb4?logo=php&logoColor=white)
 ![WooCommerce compatible](https://img.shields.io/badge/WooCommerce-compatible-96588a?logo=woocommerce&logoColor=white)
+![Rank Math | Yoast compatible](https://img.shields.io/badge/Rank%20Math%20%7C%20Yoast-compatible-d9583b)
+![Elementor compatible](https://img.shields.io/badge/Elementor-compatible-92003b?logo=elementor&logoColor=white)
+![WPML | Polylang compatible](https://img.shields.io/badge/WPML%20%7C%20Polylang-compatible-33879e)
+![LiteSpeed | WP Rocket: automatic cache purge](https://img.shields.io/badge/LiteSpeed%20%7C%20WP%20Rocket-auto%20purge-f56640)
 ![Persian / English](https://img.shields.io/badge/UI-Persian%20%7C%20English-0a7d6c)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL%20v2%2B-4c9a2a)](LICENSE)
 [![Tests](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/tests.yml)
 [![Coding standards](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/phpcs.yml)
 [![CodeQL](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml/badge.svg)](https://github.com/hparviz/WPNoinlink/actions/workflows/codeql.yml)
