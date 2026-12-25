@@ -41,6 +41,7 @@ if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	require_once WPNL_DIR . 'includes/class-wpnl-setup.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-checkup.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-support.php';
+	require_once WPNL_DIR . 'includes/class-wpnl-robots-fix.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-admin.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-health.php';
 	require_once WPNL_DIR . 'includes/class-wpnl-dashboard.php';

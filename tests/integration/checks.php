@@ -100,6 +100,14 @@ function wpnl_it_run( $group ) {
 		$sum = implode( ' ', WPNL_Checkup::summary() );
 		$ok( 'checkup: in the support text, without an address', false !== strpos( WPNL_Support::text(), 'single1: ' ) && false === strpos( $sum, 'http://' ), $sum );
 		$ok( 'checkup: card in the tools tab', ! wpnl_it_missing( 'tools', array( 'id="wpnl-checkup-run"' ) ) );
+		// The robots.txt that WordPress and WooCommerce build, and one that blocks hidden URLs.
+		$fix = WPNL_Robots_Fix::suggest( (string) WPNL_Robots::content( true ) );
+		$ok( 'robots fix: real robots.txt', $fix && ! $fix['whole'] && false !== strpos( $fix['text'], 'Disallow: /wp-admin/' ), wp_json_encode( $fix ) );
+		set_transient( 'wpnl_robots_txt', array( 'body' => "User-agent: *\nDisallow: /*?orderby=\nDisallow: /wp-admin/\n" ), HOUR_IN_SECONDS );
+		$ok( 'robots fix: card in the tools tab', ! wpnl_it_missing( 'tools', array( 'id="wpnl-robots-text"', 'id="wpnl-robots-copy"' ) ) );
+		$fix = WPNL_Robots_Fix::suggest( WPNL_Robots::content() );
+		$ok( 'robots fix: blocking line out, sitemap in', false === strpos( $fix['text'], 'orderby' ) && false !== strpos( $fix['text'], 'Sitemap: ' ), $fix['text'] );
+		delete_transient( 'wpnl_robots_txt' );
 	}
 
 	// "Hide all other parameters too": switched on, checked over HTTP by run.sh, switched off.

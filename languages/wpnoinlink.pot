@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.19.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.20.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2679,4 +2679,64 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "The settings were saved."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: it keeps Google from opening URLs that the plugin hides, so Google never sees their noindex."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Joined: there was more than one block for all robots."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: this robot may open the site anyway. With a block of its own it ignores the lines for all robots, such as the closed folders."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Added: robots find your sitemap here."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Suggested robots.txt"
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "The robots.txt of the site could not be read, or it has no rules."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "robots.txt closes the whole site for Google (“Disallow: /”). That is right for a site that is not open yet. For an open site, take that line out first and read the file again."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "This text fits your robots.txt to the rules of the plugin. Nothing is changed on the site: copy it, or send it to the person who looks after the site."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Your robots.txt fits the rules of the plugin; nothing has to change."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Also take out the lines for “add to cart”"
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "WooCommerce adds them, and they may stay. Take them out when Search Console lists such URLs as “Indexed, though blocked by robots.txt”: Google then sees their noindex and drops them."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Where: the file robots.txt in the main folder of the site, through the file manager of your host or the file editor of Yoast SEO (Tools). Replace the whole text, then purge the cache and the CDN."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Where: your site has no robots.txt file; WordPress and the plugins build the text. Create the file robots.txt in the main folder of the site with this text, then purge the cache and the CDN."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Read robots.txt again"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Show the corrected robots.txt"
 msgstr ""

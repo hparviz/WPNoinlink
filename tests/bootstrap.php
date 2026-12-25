@@ -128,6 +128,7 @@ require WPNL_DIR . 'includes/class-wpnl-cache.php';
 require WPNL_DIR . 'includes/class-wpnl-guard.php';
 require WPNL_DIR . 'includes/class-wpnl-checkup.php';
 require WPNL_DIR . 'includes/class-wpnl-robots.php';
+require WPNL_DIR . 'includes/class-wpnl-robots-fix.php';
 require WPNL_DIR . 'includes/class-wpnl-report.php';
 require WPNL_DIR . 'includes/class-wpnl-bgscan.php';
 require WPNL_DIR . 'includes/class-wpnl-health.php';

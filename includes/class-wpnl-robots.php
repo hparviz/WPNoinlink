@@ -130,10 +130,11 @@ class WPNL_Robots {
 	/**
 	 * Active rules whose URLs robots.txt blocks.
 	 *
+	 * @param string|null $txt Text to check (null = robots.txt of the site).
 	 * @return array|null List of [rule, sample, disallow]; null when robots.txt was not readable.
 	 */
-	public static function conflicts() {
-		$txt = self::content();
+	public static function conflicts( $txt = null ) {
+		$txt = null === $txt ? self::content() : $txt;
 		if ( null === $txt ) {
 			return null;
 		}

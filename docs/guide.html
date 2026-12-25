@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.19.1</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.20.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -255,7 +255,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <table>
       <tr><th style="width:190px">تب</th><th>چه چیزی آنجاست؟</th></tr>
       <tr><td><b>تنظیمات</b></td><td><a href="#test">تست آدرس</a>، روشن و خاموش کردن، <a href="#dry-run">حالت آزمایشی</a>، <a href="#detected">شناسایی قالب و افزونه‌ها</a>، <a href="#presets">قوانین آماده</a>، <a href="#custom">قوانین شما</a>، <a href="#preview">پیش‌نمایش زنده</a>، <a href="#output">خروجی</a>، <a href="#automation">خودکارسازی</a></td></tr>
-      <tr><td><b>ابزارها</b></td><td><a href="#checkup">بررسی سلامت سایت</a>، <a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a>، <a href="#support">اطلاعات برای پشتیبانی</a></td></tr>
+      <tr><td><b>ابزارها</b></td><td><a href="#checkup">بررسی سلامت سایت</a>، <a href="#analyzer">ساخت قانون از سرچ کنسول</a>، <a href="#scan">اسکن سایت</a>، <a href="#bgscan">اسکن پس‌زمینه</a>، <a href="#cleanup">پاک‌سازی آدرس‌های قدیمی</a>، <a href="#exports">مقایسه خروجی‌ها</a>، <a href="#clicks">صفحه‌های پنهان با کلیک</a>، <a href="#watch">بررسی هفتگی noindex</a>، <a href="#access-log">لاگ سرور</a>، <a href="#backup">پشتیبان</a>، <a href="#history">تاریخچه تنظیمات</a>، <a href="#robots">پیشنهاد اصلاح robots.txt</a>، <a href="#support">اطلاعات برای پشتیبانی</a></td></tr>
       <tr><td><b>گزارش خزش Googlebot</b></td><td><a href="#google-check">گوگل شناخته می‌شود؟</a>، <a href="#crawl">قبل و بعد و نمودار</a>، <a href="#crawl-suggest">پیشنهاد قانون از خزش</a></td></tr>
       <tr><td><b>بیرون از این صفحه</b></td><td><a href="#health">سلامت سایت و ابزارک پیشخوان</a>، <a href="#adminbar">نوار مدیریت</a>، <a href="#editor">ویرایشگر</a></td></tr>
     </table>
@@ -528,6 +528,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <a href="#cli"><span>۹-۱۷</span>دستورهای WP-CLI</a>
       <a href="#support"><span>۹-۱۸</span>اطلاعات برای پشتیبانی</a>
       <a href="#checkup"><span>۹-۱۹</span>بررسی سلامت سایت</a>
+      <a href="#robots"><span>۹-۲۰</span>پیشنهاد اصلاح robots.txt</a>
     </nav>
 
     <h3 id="analyzer">۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
@@ -710,7 +711,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><th style="width:190px">ابزار</th><th>چه می‌کند و چطور استفاده کنید؟</th><th>بار سرور</th></tr>
       <tr><td><b>پاک کردن خودکار کش</b><br>روشن</td><td>بعد از تغییر قانون‌ها، کش LiteSpeed، WP Rocket، W3 Total Cache، WP Super Cache، WP Fastest Cache، SiteGround، Breeze، Nginx Helper و Autoptimize پاک می‌شود. کش <b>CDN</b> را خودتان پاک کنید.</td><td>فقط هنگام ذخیره</td></tr>
       <tr><td><b>هشدار قانون پرخطر</b><br>روشن</td><td>اگر قانون‌ها صفحه اصلی، فروشگاه، دسته‌ها، محصولات، نوشته‌ها یا برگه‌ها را پنهان کنند، در پیش‌نمایش و بعد از ذخیره هشدار قرمز می‌آید. آن قانون را دقیق‌تر بنویسید یا صفحه را در استثناها بگذارید. اگر <a href="#clicks">خروجی Performance</a> را آپلود کرده باشید، صفحه‌های دارای کلیک هم حساب می‌شوند.<br>از نسخه 1.19.1 هشدار می‌نویسد قانون در کدام بخش تنظیمات است. بخشی که خودتان در رنک‌مث یا یوست noindex کرده‌اید (مثلاً دسته‌ها) دیگر هشدار نمی‌گیرد؛ فقط یک توضیح آبی می‌بینید. اگر یک دسته را جدا روی index گذاشته باشید و قانون پنهانش کند، هشدار می‌ماند.</td><td>فقط هنگام ذخیره و پیش‌نمایش</td></tr>
-      <tr><td><b>بررسی robots.txt</b><br>روشن</td><td>اگر آدرس‌های پنهان در robots.txt مسدود باشند، گوگل noindex را نمی‌بیند. کارت هشدار خط‌های مشکل‌دار را نشان می‌دهد؛ آن خط‌های Disallow را بردارید.</td><td>حداکثر دو بار در روز</td></tr>
+      <tr><td><b>بررسی robots.txt</b><br>روشن</td><td>اگر آدرس‌های پنهان در robots.txt مسدود باشند، گوگل noindex را نمی‌بیند. کارت هشدار خط‌های مشکل‌دار را نشان می‌دهد و <a href="#robots">متن اصلاح‌شده</a> آماده است.</td><td>حداکثر دو بار در روز</td></tr>
       <tr><td><b>گزارش هفتگی ایمیلی</b><br>خاموش</td><td>خلاصه Googlebot، پیشرفت پاک‌سازی و هشدارها. ایمیل گیرنده را بنویسید (خالی یعنی مدیر سایت)، ذخیره کنید و با «ارسال گزارش آزمایشی» امتحان کنید. اگر نرسید، ایمیل سایت را با یک افزونه SMTP درست کنید.</td><td>هفته‌ای یک ایمیل</td></tr>
       <tr><td><b>اسکن پس‌زمینه کل سایت</b><br>خاموش</td><td>همه صفحه‌های نقشه سایت را بررسی می‌کند (مراحل پایین).</td><td>ساعتی چند صفحه</td></tr>
       <tr><td><b>تکرار هر ۳۰ روز</b><br>خاموش</td><td>اسکن یک ماه بعد دوباره اجرا می‌شود و لینک‌های تازه را ایمیل می‌کند. اگر چیز تازه‌ای نباشد، ایمیلی نمی‌آید.</td><td>ماهی یک اسکن</td></tr>
@@ -929,7 +930,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td>Googlebot شناخته نمی‌شود</td><td>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a></td></tr>
       <tr><td>پاک‌سازی به بررسی نیاز دارد</td><td>نقشه تمام یا متوقف شده، یا گوگل تا ۱۴ روز آن را نخوانده است: <a href="#cleanup">پاک‌سازی</a></td></tr>
       <tr><td>بعضی آدرس‌های پنهان بدون noindex باز می‌شوند</td><td>فقط وقتی بررسی هفتگی روشن است: کش و CDN را پاک کنید و <a href="#watch">دوباره بررسی کنید</a>.</td></tr>
-      <tr><td>robots.txt صفحه‌های پنهان را مسدود کرده</td><td>خط‌های Disallow نام‌برده را بردارید.</td></tr>
+      <tr><td>robots.txt صفحه‌های پنهان را مسدود کرده</td><td>متن آماده کارت <a href="#robots">پیشنهاد اصلاح robots.txt</a> را جایگزین کنید.</td></tr>
       <tr><td>نقشه سایت XML پیدا نمی‌شود</td><td>فقط وقتی اسکن پس‌زمینه روشن است: نقشه سایت وردپرس یا افزونه سئو را روشن کنید.</td></tr>
     </table>
     <h4>ابزارک پیشخوان</h4>
@@ -959,6 +960,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><code>wp wpnl log</code></td><td>خلاصه قبل و بعد Googlebot</td></tr>
       <tr><td><code>wp wpnl log --suggest</code></td><td>به‌همراه پیشنهاد قانون از خزش ۳۰ روز گذشته</td></tr>
       <tr><td><code>wp wpnl robots</code> / <code>risky</code></td><td>تداخل با robots.txt / قانون‌هایی که صفحه مهم را پنهان می‌کنند</td></tr>
+      <tr><td><code>wp wpnl robots --suggest</code></td><td>متن اصلاح‌شده robots.txt (چیزی ذخیره نمی‌شود)</td></tr>
       <tr><td><code>wp wpnl export</code> / <code>import</code> / <code>reset</code></td><td>پشتیبان، بازگردانی و تنظیمات پیشنهادی</td></tr>
       <tr><td><code>wp wpnl purge</code> / <code>report</code></td><td>پاک کردن کش / ارسال گزارش ایمیلی</td></tr>
     </table>
@@ -990,6 +992,24 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><b>سرعت</b></td><td>صفحه‌ای که سرور بعد از ۴ ثانیه یا بیشتر جواب می‌دهد. گوگل از سایت کند صفحه‌های کمتری باز می‌کند.</td></tr>
     </table>
     <p>این بررسی چیزی را عوض نمی‌کند. نتیجه آخر، بدون آدرس سایت، در <a href="#support">اطلاعات برای پشتیبانی</a> هم می‌آید.</p>
+
+    <h3 id="robots">۹-۲۰) پیشنهاد اصلاح robots.txt (نسخه 1.20)</h3>
+    <p class="use"><b>کاربرد:</b> متن کامل و آماده robots.txt را با توجه به قوانین فعال افزونه بگیرید و خودتان جایگزین کنید یا برای مسئول سایت بفرستید.</p>
+    <ol class="steps">
+      <li>در تب <b>ابزارها</b>، پایین صفحه، کارت «پیشنهاد اصلاح robots.txt» را پیدا کنید.</li>
+      <li>دلیل هر تغییر را بخوانید و «کپی» را بزنید.</li>
+      <li>متن را در فایل <code>robots.txt</code> پوشه اصلی سایت جایگزین کنید و کش و CDN را پاک کنید.</li>
+      <li>«robots.txt را دوباره بخوان» را بزنید تا نتیجه تازه را ببینید.</li>
+    </ol>
+    <table>
+      <tr><th>تغییر</th><th>چرا</th></tr>
+      <tr><td>خط‌های Disallow آدرس‌های پنهان حذف می‌شود</td><td>گوگل باید این آدرس‌ها را باز کند تا noindex را ببیند.</td></tr>
+      <tr><td>چند بخش <code>User-agent: *</code> یکی می‌شود</td><td>معنی همان است و فایل ساده‌تر می‌شود.</td></tr>
+      <tr><td>بخش جدای ربات‌هایی مثل GPTBot که فقط اجازه ورود می‌دهد حذف می‌شود</td><td>بدون آن هم اجازه دارند؛ با بخش جدا، پوشه‌های بسته را نادیده می‌گیرند. اگر بخش جدا چیز دیگری را ببندد یا حذفش دسترسی ربات را کم کند، دست نمی‌خورد.</td></tr>
+      <tr><td>آدرس نقشه سایت، اگر نباشد، اضافه می‌شود</td><td>ربات‌ها نقشه سایت را از اینجا پیدا می‌کنند.</td></tr>
+      <tr><td>خط‌های «افزودن به سبد» (اختیاری، با تیک)</td><td>ماندنشان اشکالی ندارد. اگر سرچ کنسول این آدرس‌ها را «Indexed, though blocked by robots.txt» نشان می‌دهد، تیک بزنید.</td></tr>
+    </table>
+    <p>افزونه خودش فایل را عوض نمی‌کند. اگر فایل کل سایت را بسته باشد (<code>Disallow: /</code>)، متنی پیشنهاد نمی‌دهد و فقط خبر می‌دهد.</p>
   </section>
 
   <!-- FAQ -->
@@ -1006,7 +1026,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.19.1 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.20.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

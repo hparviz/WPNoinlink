@@ -238,13 +238,13 @@
 	})();
 
 	/* ------------------------------------------------------------------
-	 * Information for support: copy. Browsers offer the clipboard only over https.
+	 * Information for support and suggested robots.txt: copy. Browsers offer the clipboard only over https.
 	 * ---------------------------------------------------------------- */
-	(function support() {
-		var btn = document.getElementById('wpnl-support-copy');
+	['support', 'robots'].forEach(function (name) {
+		var btn = document.getElementById('wpnl-' + name + '-copy');
 		if (!btn) return;
-		var text = document.getElementById('wpnl-support-text');
-		var state = document.getElementById('wpnl-support-state');
+		var text = document.getElementById('wpnl-' + name + '-text');
+		var state = document.getElementById('wpnl-' + name + '-state');
 
 		function byHand() {
 			var ok = false;
@@ -258,7 +258,18 @@
 			if (!navigator.clipboard) return byHand();
 			navigator.clipboard.writeText(text.value).then(function () { state.textContent = cfg.i18n.copied; }, byHand);
 		});
-	})();
+
+		// robots.txt with or without the lines for "add to cart".
+		var actions = document.getElementById('wpnl-' + name + '-actions');
+		if (!actions) return;
+		var keep = text.value;
+		var swap = function () {
+			text.value = actions.checked ? text.getAttribute('data-actions') : keep;
+			state.textContent = '';
+		};
+		actions.addEventListener('change', swap);
+		swap(); // A browser may restore the tick after a reload.
+	});
 
 	/* ------------------------------------------------------------------
 	 * Live preview: count the links of a real page that the unsaved form would hide.
