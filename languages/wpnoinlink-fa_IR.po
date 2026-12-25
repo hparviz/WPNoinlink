@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.19.1\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.20.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2667,3 +2667,63 @@ msgstr "گوگل این صفحه را نشان نمی‌دهد، چون «%2$s»
 #: includes/class-wpnl-admin.php
 msgid "The settings were saved."
 msgstr "تنظیمات ذخیره شد."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: it keeps Google from opening URLs that the plugin hides, so Google never sees their noindex."
+msgstr "حذف شد: نمی‌گذارد گوگل آدرس‌هایی را که افزونه پنهان می‌کند باز کند، پس گوگل noindex آن‌ها را نمی‌بیند."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Joined: there was more than one block for all robots."
+msgstr "یکی شد: برای همه ربات‌ها بیش از یک بخش وجود داشت."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: this robot may open the site anyway. With a block of its own it ignores the lines for all robots, such as the closed folders."
+msgstr "حذف شد: این ربات بدون آن هم اجازه دارد سایت را ببیند. با بخش جدا، خط‌های عمومی مثل پوشه‌های بسته را نادیده می‌گیرد."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Added: robots find your sitemap here."
+msgstr "اضافه شد: ربات‌ها نقشه سایت را از اینجا پیدا می‌کنند."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Suggested robots.txt"
+msgstr "پیشنهاد اصلاح robots.txt"
+
+#: includes/class-wpnl-robots-fix.php
+msgid "The robots.txt of the site could not be read, or it has no rules."
+msgstr "فایل robots.txt سایت خوانده نشد یا هیچ قانونی ندارد."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "robots.txt closes the whole site for Google (“Disallow: /”). That is right for a site that is not open yet. For an open site, take that line out first and read the file again."
+msgstr "فایل robots.txt کل سایت را برای گوگل بسته است (Disallow: /). برای سایتی که هنوز باز نشده درست است. اگر سایت باز است، اول آن خط را بردارید و فایل را دوباره بخوانید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "This text fits your robots.txt to the rules of the plugin. Nothing is changed on the site: copy it, or send it to the person who looks after the site."
+msgstr "این متن، robots.txt شما را با قوانین افزونه هماهنگ می‌کند. چیزی روی سایت عوض نمی‌شود: متن را کپی کنید یا برای مسئول سایت بفرستید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Your robots.txt fits the rules of the plugin; nothing has to change."
+msgstr "فایل robots.txt شما با قوانین افزونه هماهنگ است و تغییر لازم ندارد."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Also take out the lines for “add to cart”"
+msgstr "خط‌های «افزودن به سبد» را هم بردار"
+
+#: includes/class-wpnl-robots-fix.php
+msgid "WooCommerce adds them, and they may stay. Take them out when Search Console lists such URLs as “Indexed, though blocked by robots.txt”: Google then sees their noindex and drops them."
+msgstr "این خط‌ها را ووکامرس اضافه می‌کند و ماندنشان اشکالی ندارد. اگر سرچ کنسول این آدرس‌ها را با عنوان «Indexed, though blocked by robots.txt» نشان می‌دهد، برشان دارید تا گوگل noindex را ببیند و حذفشان کند."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Where: the file robots.txt in the main folder of the site, through the file manager of your host or the file editor of Yoast SEO (Tools). Replace the whole text, then purge the cache and the CDN."
+msgstr "کجا: فایل robots.txt در پوشه اصلی سایت، از مدیریت فایل هاست یا ویرایشگر فایل یوست (بخش ابزارها). کل متن را جایگزین کنید و بعد کش و CDN را پاک کنید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Where: your site has no robots.txt file; WordPress and the plugins build the text. Create the file robots.txt in the main folder of the site with this text, then purge the cache and the CDN."
+msgstr "کجا: سایت شما فایل robots.txt ندارد و وردپرس و افزونه‌ها متن را می‌سازند. در پوشه اصلی سایت فایل robots.txt را با همین متن بسازید و بعد کش و CDN را پاک کنید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Read robots.txt again"
+msgstr "robots.txt را دوباره بخوان"
+
+#: includes/class-wpnl-admin.php
+msgid "Show the corrected robots.txt"
+msgstr "متن اصلاح‌شده robots.txt را نشان بده"

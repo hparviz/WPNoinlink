@@ -43,6 +43,7 @@ class WPNL_Admin {
 		add_action( 'admin_post_wpnl_check_updates', array( $this, 'handle_check_updates' ) );
 		add_action( 'admin_post_wpnl_bgscan_csv', array( $this, 'handle_bgscan_csv' ) );
 		add_action( 'admin_post_wpnl_bgscan_seen', array( $this, 'handle_bgscan_seen' ) );
+		add_action( 'admin_post_wpnl_robots', array( 'WPNL_Robots_Fix', 'handle_refresh' ) );
 		add_action( 'wp_ajax_wpnl_scan_page', array( $this, 'ajax_scan_page' ) );
 		add_action( 'wp_ajax_wpnl_preview', array( $this, 'ajax_preview' ) );
 		add_action( 'wp_ajax_wpnl_bgscan_step', array( $this, 'ajax_bgscan_step' ) );
@@ -1278,6 +1279,7 @@ class WPNL_Admin {
 				<?php endforeach; ?>
 			</table>
 			<p class="description"><?php esc_html_e( 'Hiding the links already stops new discovery. If Search Console shows such URLs as indexed, remove these Disallow lines so Google can read the noindex and drop them; you can add the lines back once they are gone.', 'wpnoinlink' ); ?></p>
+			<p><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=wpnoinlink&tab=tools#wpnl-robots' ) ); ?>"><?php esc_html_e( 'Show the corrected robots.txt', 'wpnoinlink' ); ?></a></p>
 		</section>
 		<?php
 	}
@@ -1824,6 +1826,7 @@ class WPNL_Admin {
 		</div>
 
 		<?php $this->render_history(); ?>
+		<?php WPNL_Robots_Fix::render(); ?>
 		<?php WPNL_Support::render(); ?>
 		<?php
 	}

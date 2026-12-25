@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.19.1
+Stable tag: 1.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.20.0 =
+* New: "Suggested robots.txt" in the Tools tab. The plugin reads the robots.txt of the site, compares it with your rules and gives the whole corrected text to copy, with the reason for each change. Nothing is changed on the site.
+* It takes out the lines that keep Google from seeing the noindex of hidden URLs, joins repeated blocks, takes out blocks that only let a robot in, and adds the sitemap when it is missing. The "add to cart" lines of WooCommerce stay unless you tick a box.
+* WP-CLI: `wp wpnl robots --suggest` prints the corrected text.
 
 = 1.19.1 =
 * The warning about important pages no longer counts sections that Yoast SEO or Rank Math itself has set to noindex, such as categories. A calm note says that their links are hidden too. A category, post or product that is set to index on its own still gives the warning.

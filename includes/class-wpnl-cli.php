@@ -482,6 +482,11 @@ class WPNL_CLI {
 	/**
 	 * Show rules whose URLs robots.txt blocks (Google cannot see their noindex).
 	 *
+	 * ## OPTIONS
+	 *
+	 * [--suggest]
+	 * : Print the corrected robots.txt instead. Nothing is written.
+	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */
@@ -490,6 +495,14 @@ class WPNL_CLI {
 		$c = WPNL_Robots::conflicts();
 		if ( null === $c ) {
 			WP_CLI::error( 'robots.txt could not be read.' );
+		}
+		if ( ! empty( $assoc_args['suggest'] ) ) {
+			$fix = WPNL_Robots_Fix::suggest( WPNL_Robots::content() );
+			if ( ! $fix || $fix['whole'] ) {
+				WP_CLI::error( $fix ? 'robots.txt closes the whole site for Google.' : 'robots.txt has no rules.' );
+			}
+			WP_CLI::line( rtrim( $fix['text'] ) );
+			return;
 		}
 		if ( ! $c ) {
 			WP_CLI::success( 'No conflicts with robots.txt.' );

@@ -169,6 +169,7 @@ body:not(.rtl) .wpnl-wrap[dir=rtl] select{background-position:left 5px top 55%;p
 .wpnl-report-email label{font-weight:600}
 .wpnl-robots{border-inline-start:4px solid #dba617}
 .wpnl-robots .wpnl-table code{font-size:12px}
+.wpnl-robots-why{list-style:disc;padding-inline-start:20px}
 .wpnl-progress{height:8px;border-radius:8px;background:#eef0f4;overflow:hidden;margin:6px 0 12px;max-width:420px}
 .wpnl-progress span{display:block;height:100%;background:#4f46e5}
 .wpnl-bgscan form .button{margin-inline-end:6px}
