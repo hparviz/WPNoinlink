@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.20.0
+Stable tag: 1.21.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,11 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.21.0 =
+* New: "Pages 2 and later" in the settings. The numbered pages of an archive (/page/2/ and later) can get noindex, with Yoast SEO, with Rank Math and without an SEO plugin. Page 1 and all links stay as they are.
+* Choose the sections one by one: authors, tags, categories, blog, shop, product categories, and product tags, brands and attributes. All are off by default.
+* The robots.txt check warns when robots.txt keeps Google from seeing this noindex.
 
 = 1.20.0 =
 * New: "Suggested robots.txt" in the Tools tab. The plugin reads the robots.txt of the site, compares it with your rules and gives the whole corrected text to copy, with the reason for each change. Nothing is changed on the site.

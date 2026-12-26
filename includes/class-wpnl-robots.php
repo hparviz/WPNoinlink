@@ -151,6 +151,9 @@ class WPNL_Robots {
 		if ( WPNL_Settings::value( 'other_params' ) ) {
 			$active[] = WPNL_Rules::OTHER_PARAMS;
 		}
+		if ( WPNL_Settings::value( 'paged_noindex' ) ) {
+			$active[] = '*/page/*';
+		}
 		foreach ( $active as $rule ) {
 			$sample = self::sample( $rule );
 			if ( null === $sample ) {

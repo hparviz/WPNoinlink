@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.20.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.21.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -529,6 +529,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <a href="#support"><span>۹-۱۸</span>اطلاعات برای پشتیبانی</a>
       <a href="#checkup"><span>۹-۱۹</span>بررسی سلامت سایت</a>
       <a href="#robots"><span>۹-۲۰</span>پیشنهاد اصلاح robots.txt</a>
+      <a href="#paged"><span>۹-۲۱</span>صفحه‌های ۲ به بعد</a>
     </nav>
 
     <h3 id="analyzer">۹-۱) ساخت قانون از خروجی سرچ کنسول</h3>
@@ -1010,6 +1011,23 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td>خط‌های «افزودن به سبد» (اختیاری، با تیک)</td><td>ماندنشان اشکالی ندارد. اگر سرچ کنسول این آدرس‌ها را «Indexed, though blocked by robots.txt» نشان می‌دهد، تیک بزنید.</td></tr>
     </table>
     <p>افزونه خودش فایل را عوض نمی‌کند. اگر فایل کل سایت را بسته باشد (<code>Disallow: /</code>)، متنی پیشنهاد نمی‌دهد و فقط خبر می‌دهد.</p>
+
+    <h3 id="paged">۹-۲۱) noindex برای صفحه‌های ۲ به بعد (نسخه 1.21)</h3>
+    <p class="use"><b>کاربرد:</b> صفحه‌های <code>/page/2/</code> و بعدی آرشیوهای کم‌ارزش را از نتایج گوگل بیرون نگه دارید، بدون این‌که لینک نوشته‌ها و محصولات بسته شود. با Yoast، Rank Math و بدون افزونه سئو کار می‌کند.</p>
+    <ol class="steps">
+      <li>در تنظیمات، کارت <b>صفحه‌های ۲ به بعد</b> را پیدا کنید. همه گزینه‌ها پیش‌فرض خاموش‌اند.</li>
+      <li>بخش‌های لازم را روشن کنید؛ معمولاً «نویسنده‌ها» و «برچسب‌ها» کافی است.</li>
+      <li>ذخیره کنید و کش سایت را پاک کنید.</li>
+    </ol>
+    <table>
+      <tr><th>چه چیزی؟</th><th>چه می‌شود؟</th></tr>
+      <tr><td>صفحه ۲ به بعد بخش انتخاب‌شده</td><td><code>noindex, follow</code> می‌گیرد: در گوگل نمی‌آید، ولی گوگل لینک‌های داخلش را می‌بیند.</td></tr>
+      <tr><td>صفحه اول و لینک شماره صفحه‌ها</td><td>دست نمی‌خورد.</td></tr>
+      <tr><td>آدرس‌های بخش «استثناها»</td><td>noindex نمی‌گیرند.</td></tr>
+      <tr><td>noindex خود Yoast یا Rank Math</td><td>سر جایش می‌ماند؛ خاموش کردن این گزینه آن را برنمی‌دارد.</td></tr>
+      <tr><td>حالت آزمایشی یا خاموش بودن افزونه</td><td>هیچ noindexی اضافه نمی‌شود.</td></tr>
+    </table>
+    <p><b>در robots.txt نبندید</b> و قانون <code>*/page/*</code> هم ننویسید: اولی نمی‌گذارد گوگل noindex را ببیند و دومی لینک صفحه‌ها را پنهان می‌کند. در هر دو حالت شاید نوشته‌ها و محصولات قدیمی پیدا نشوند. برای بیشتر سایت‌ها بهتر است فروشگاه و دسته‌های محصول خاموش بمانند. شماره صفحه‌ای که دیگر وجود ندارد (خطای 404 در سرچ کنسول) noindex لازم ندارد و خودش کم‌کم کنار می‌رود.</p>
   </section>
 
   <!-- FAQ -->
@@ -1026,7 +1044,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.20.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.21.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>
