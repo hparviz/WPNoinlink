@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.20.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.21.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2727,3 +2727,43 @@ msgstr "robots.txt را دوباره بخوان"
 #: includes/class-wpnl-admin.php
 msgid "Show the corrected robots.txt"
 msgstr "متن اصلاح‌شده robots.txt را نشان بده"
+
+#: includes/class-wpnl-settings.php
+msgid "Authors"
+msgstr "نویسنده‌ها"
+
+#: includes/class-wpnl-settings.php
+msgid "Tags"
+msgstr "برچسب‌ها"
+
+#: includes/class-wpnl-settings.php
+msgid "Categories"
+msgstr "دسته‌ها"
+
+#: includes/class-wpnl-settings.php
+msgid "Blog"
+msgstr "بلاگ"
+
+#: includes/class-wpnl-settings.php
+msgid "Product categories"
+msgstr "دسته‌های محصول"
+
+#: includes/class-wpnl-settings.php
+msgid "Product tags, brands and attributes"
+msgstr "برچسب، برند و ویژگی‌های محصول"
+
+#: includes/class-wpnl-admin.php
+msgid "Pages 2 and later"
+msgstr "صفحه‌های ۲ به بعد"
+
+#: includes/class-wpnl-admin.php
+msgid "noindex for /page/2/, /page/3/, …; page 1 and all links stay as they are"
+msgstr "noindex برای ‎/page/2/‎ و صفحه‌های بعدی؛ صفحه اول و همه لینک‌ها دست نمی‌خورند"
+
+#: includes/class-wpnl-admin.php
+msgid "Most sites can leave this off: Google understands numbered pages by itself. It helps with archives of little value, such as authors and tags."
+msgstr "بیشتر سایت‌ها می‌توانند این را خاموش بگذارند، چون گوگل صفحه‌بندی را خودش می‌فهمد. به درد آرشیوهای کم‌ارزش مثل نویسنده و برچسب می‌خورد."
+
+#: includes/class-wpnl-admin.php
+msgid "Do not block these pages in robots.txt: Google would no longer see the noindex and could miss older posts and products. Addresses in “Exceptions” stay as they are."
+msgstr "این صفحه‌ها را در robots.txt نبندید: گوگل دیگر noindex را نمی‌بیند و شاید نوشته‌ها و محصولات قدیمی را پیدا نکند. آدرس‌های بخش «استثناها» دست نمی‌خورند."

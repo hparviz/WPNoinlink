@@ -40,6 +40,7 @@ class WPNL_Settings {
 			'remove_rel_hidden'  => 1,        // drop <link rel=next/prev> to hidden URLs from <head>.
 			'noindex_header'     => 1,        // noindex (meta + X-Robots-Tag) on matching URLs opened directly.
 			'sitemap_exclude'    => 1,        // drop matching URLs from XML sitemaps.
+			'paged_noindex'      => array(),  // sections whose pages 2 and later get noindex (their links stay).
 			'crawl_log'          => 1,        // log verified Googlebot hits.
 			'ip_header'          => '',       // request header with the visitor's address behind a CDN or proxy.
 			'ip_proxies'         => '',       // addresses of that CDN; the header is only trusted from there.
@@ -197,6 +198,23 @@ class WPNL_Settings {
 		$presets['wc_pages']['rules'] = array_values( array_unique( array_merge( $presets['wc_pages']['rules'], array( '/wishlist*', '/compare*' ) ) ) );
 
 		return apply_filters( 'wpnl_presets', $presets );
+	}
+
+	/**
+	 * Sections with pages 2 and later that can get noindex.
+	 *
+	 * @return string[] key => label.
+	 */
+	public static function paged_sections() {
+		return array(
+			'author'      => __( 'Authors', 'wpnoinlink' ),
+			'tag'         => __( 'Tags', 'wpnoinlink' ),
+			'category'    => __( 'Categories', 'wpnoinlink' ),
+			'blog'        => __( 'Blog', 'wpnoinlink' ),
+			'shop'        => __( 'Shop', 'wpnoinlink' ),
+			'product_cat' => __( 'Product categories', 'wpnoinlink' ),
+			'product_tax' => __( 'Product tags, brands and attributes', 'wpnoinlink' ),
+		);
 	}
 
 	/**

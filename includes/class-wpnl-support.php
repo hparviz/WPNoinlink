@@ -123,6 +123,12 @@ class WPNL_Support {
 				}
 				continue;
 			}
+			if ( 'paged_noindex' === $key ) {
+				if ( $value ) {
+					$out[ $key ] = implode( ', ', (array) $value );
+				}
+				continue;
+			}
 			if ( is_string( $default ) && in_array( $key, array( 'custom_rules', 'exclude_rules', 'allowed_params' ), true ) ) {
 				// Comments are personal notes and say nothing about how the plugin works.
 				$lines = WPNL_Settings::lines( $value );

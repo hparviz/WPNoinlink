@@ -114,6 +114,19 @@ robots "/sample-page/?lang=en&brandx=1"; check "other parameters: mixed paramete
 robots "/sample-page/"; [ $? -ne 0 ]; check "other parameters: normal page untouched" $? ""
 group params_off
 
+# Pages 2 and later of the chosen sections (authors, shop): noindex, links stay.
+group paged_on
+P2="$(curl -sfL "$URL/author/admin/page/2/")"
+grep -qi '<meta name=.robots. content=.[^>]*noindex' <<<"$P2"; check "paged: meta robots on page 2 of an author" $? ""
+robots "/author/admin/page/2/"; check "paged: X-Robots-Tag on page 2 of an author" $? ""
+robots "/shop/page/2/"; check "paged: page 2 of the shop" $? ""
+robots "/author/admin/"; [ $? -ne 0 ]; check "paged: page 1 untouched" $? ""
+code() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
+[ "$(code "$URL/page/2/")" = 200 ] && ! robots "/page/2/"; check "paged: blog not chosen, untouched" $? ""
+curl -sfL "$URL/author/admin/" | grep -q 'href="[^"]*/author/admin/page/2/'; check "paged: link to page 2 stays" $? ""
+group paged_off
+robots "/author/admin/page/2/"; [ $? -ne 0 ]; check "paged: off again" $? ""
+
 # Clean-up of old URLs: temporary sitemap, without a rewrite rule, and Googlebot's visits.
 MAP="$URL/noinlink-old-urls-0123456789abcdef.xml"
 BOT="Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"

@@ -19,6 +19,9 @@ class WPNL_Frontend {
 	/** @var string|null|false Rule matched by the current request URL (false = not computed). */
 	private $request_rule = false;
 
+	/** @var bool|null Does the current page get noindex? Null until it is known. */
+	private $noindex = null;
+
 	/** @var int Level of the page output buffer this plugin opened (0 = none open). */
 	private $page_level = 0;
 
@@ -62,7 +65,7 @@ class WPNL_Frontend {
 
 		$dry = (bool) WPNL_Settings::value( 'dry_run' );
 
-		if ( WPNL_Settings::value( 'noindex_header' ) && ! $dry ) {
+		if ( ( WPNL_Settings::value( 'noindex_header' ) || WPNL_Settings::value( 'paged_noindex' ) ) && ! $dry ) {
 			add_filter( 'wp_robots', array( $this, 'filter_wp_robots' ), 999 );
 			add_filter( 'wpseo_robots', array( $this, 'filter_robots_string' ), 999 );
 			add_filter( 'rank_math/frontend/robots', array( $this, 'filter_rank_math_robots' ), 999 );
@@ -388,11 +391,59 @@ class WPNL_Frontend {
 		return $this->request_rule;
 	}
 
+	/**
+	 * Section of the archive when this is its page 2 or later.
+	 *
+	 * @return string Key of WPNL_Settings::paged_sections(), '' for every other page.
+	 */
+	private static function paged_section() {
+		if ( ! is_paged() || is_404() || is_search() ) {
+			return '';
+		}
+		if ( is_home() ) {
+			return 'blog';
+		}
+		if ( is_author() ) {
+			return 'author';
+		}
+		if ( is_category() ) {
+			return 'category';
+		}
+		if ( is_tag() ) {
+			return 'tag';
+		}
+		if ( is_tax( 'product_cat' ) ) {
+			return 'product_cat';
+		}
+		if ( is_tax() ) {
+			$term = get_queried_object();
+			return $term instanceof WP_Term && is_object_in_taxonomy( 'product', $term->taxonomy ) ? 'product_tax' : '';
+		}
+		return is_post_type_archive( 'product' ) ? 'shop' : '';
+	}
+
+	/**
+	 * Should the current page get noindex: a hidden URL, or page 2 and later of a chosen section?
+	 *
+	 * @return bool
+	 */
+	private function wants_noindex() {
+		if ( null === $this->noindex ) {
+			$this->noindex = WPNL_Settings::value( 'noindex_header' ) && null !== $this->request_rule();
+			$sections      = (array) WPNL_Settings::value( 'paged_noindex' );
+			if ( ! $this->noindex && $sections && in_array( self::paged_section(), $sections, true ) ) {
+				// Exceptions never get noindex.
+				$this->noindex = ! WPNL_Rules::matches_any( WPNL_Rules::current_url(), WPNL_Rules::instance()->raw_exclude_rules() );
+			}
+		}
+		return $this->noindex;
+	}
+
 	/** Runs early on template_redirect. */
 	public function request_checks() {
 		$rule = $this->request_rule();
 
-		if ( null !== $rule && WPNL_Settings::value( 'noindex_header' ) && ! WPNL_Settings::value( 'dry_run' ) && ! headers_sent() ) {
+		if ( ! WPNL_Settings::value( 'dry_run' ) && $this->wants_noindex() && ! headers_sent() ) {
 			header( 'X-Robots-Tag: noindex, follow', true );
 		}
 
@@ -408,7 +459,7 @@ class WPNL_Frontend {
 	 * @return array
 	 */
 	public function filter_wp_robots( $robots ) {
-		if ( null !== $this->request_rule() ) {
+		if ( $this->wants_noindex() ) {
 			unset( $robots['index'] );
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
@@ -423,7 +474,7 @@ class WPNL_Frontend {
 	 * @return string
 	 */
 	public function filter_robots_string( $robots ) {
-		if ( null !== $this->request_rule() ) {
+		if ( $this->wants_noindex() ) {
 			$robots = preg_replace( '~\bindex\b~', 'noindex', (string) $robots );
 			if ( false === strpos( $robots, 'noindex' ) ) {
 				$robots = 'noindex, ' . $robots;
@@ -439,7 +490,7 @@ class WPNL_Frontend {
 	 * @return array
 	 */
 	public function filter_rank_math_robots( $robots ) {
-		if ( null !== $this->request_rule() ) {
+		if ( $this->wants_noindex() ) {
 			$robots          = (array) $robots;
 			$robots['index'] = 'noindex';
 		}

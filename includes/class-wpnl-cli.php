@@ -31,6 +31,7 @@ class WPNL_CLI {
 		WP_CLI::line( 'Include rules: ' . count( $rules->raw_include_rules() ) );
 		WP_CLI::line( 'Exclude rules: ' . count( $rules->raw_exclude_rules() ) );
 		WP_CLI::line( 'Other params:  ' . ( $s['other_params'] ? 'hidden, except ' . implode( ' ', WPNL_Settings::param_names( $s['allowed_params'] ) ) . ' and the WordPress page parameters' : 'only by rules' ) );
+		WP_CLI::line( 'Pages 2+:      ' . ( $s['paged_noindex'] ? 'noindex for ' . implode( ', ', (array) $s['paged_noindex'] ) : 'unchanged' ) );
 		foreach ( WPNL_Detector::detect() as $item ) {
 			$extra = $item['missing'] ? ' (suggested: ' . implode( ' ', $item['missing'] ) . ')' : '';
 			WP_CLI::line( 'Detected:      ' . $item['name'] . $extra );

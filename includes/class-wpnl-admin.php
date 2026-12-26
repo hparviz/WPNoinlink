@@ -182,6 +182,8 @@ class WPNL_Admin {
 		$valid_presets  = array_keys( WPNL_Settings::presets() );
 		$out['presets'] = array_values( array_intersect( (array) ( $in['presets'] ?? array() ), $valid_presets ) );
 
+		$out['paged_noindex'] = array_values( array_intersect( array_keys( WPNL_Settings::paged_sections() ), array_map( 'strval', (array) ( $in['paged_noindex'] ?? array() ) ) ) );
+
 		$out['output_tag'] = in_array( $in['output_tag'] ?? '', array( 'a', 'span', 'button' ), true ) ? $in['output_tag'] : $defaults['output_tag'];
 
 		foreach ( array( 'custom_rules', 'exclude_rules' ) as $key ) {
@@ -1145,6 +1147,8 @@ class WPNL_Admin {
 					</section>
 				</div>
 
+				<?php $this->render_paged(); ?>
+
 				<?php $this->render_automation(); ?>
 
 				<div class="wpnl-actions">
@@ -1166,6 +1170,39 @@ class WPNL_Admin {
 		</div>
 		<?php $this->render_sidebar(); ?>
 		</div>
+		<?php
+	}
+
+	/** Card "Pages 2 and later": noindex for the numbered pages of an archive. */
+	private function render_paged() {
+		$on = (array) WPNL_Settings::value( 'paged_noindex' );
+		$wc = class_exists( 'WooCommerce' );
+		?>
+		<section class="wpnl-card" id="wpnl-paged">
+			<?php $this->card_head( 'dashicons-admin-page', __( 'Pages 2 and later', 'wpnoinlink' ), __( 'noindex for /page/2/, /page/3/, …; page 1 and all links stay as they are', 'wpnoinlink' ) ); ?>
+			<p class="description"><?php esc_html_e( 'Most sites can leave this off: Google understands numbered pages by itself. It helps with archives of little value, such as authors and tags.', 'wpnoinlink' ); ?></p>
+			<div class="wpnl-switches">
+				<?php
+				foreach ( WPNL_Settings::paged_sections() as $key => $label ) {
+					$checked = in_array( $key, $on, true );
+					if ( ! $wc && in_array( $key, array( 'shop', 'product_cat', 'product_tax' ), true ) ) {
+						if ( $checked ) { // Keep the choice while WooCommerce is off.
+							printf( '<input type="hidden" name="%s[paged_noindex][]" value="%s">', esc_attr( WPNL_OPTION ), esc_attr( $key ) );
+						}
+						continue;
+					}
+					printf(
+						'<label class="wpnl-switch"><input type="checkbox" name="%1$s[paged_noindex][]" value="%2$s" %3$s><span class="wpnl-slider" aria-hidden="true"></span><span class="wpnl-switch-text">%4$s</span></label>',
+						esc_attr( WPNL_OPTION ),
+						esc_attr( $key ),
+						checked( $checked, true, false ),
+						esc_html( $label )
+					);
+				}
+				?>
+			</div>
+			<p class="description"><?php esc_html_e( 'Do not block these pages in robots.txt: Google would no longer see the noindex and could miss older posts and products. Addresses in “Exceptions” stay as they are.', 'wpnoinlink' ); ?></p>
+		</section>
 		<?php
 	}
 

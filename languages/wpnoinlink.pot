@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.20.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.21.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2739,4 +2739,44 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Show the corrected robots.txt"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Authors"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Tags"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Categories"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Blog"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Product categories"
+msgstr ""
+
+#: includes/class-wpnl-settings.php
+msgid "Product tags, brands and attributes"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Pages 2 and later"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "noindex for /page/2/, /page/3/, …; page 1 and all links stay as they are"
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Most sites can leave this off: Google understands numbered pages by itself. It helps with archives of little value, such as authors and tags."
+msgstr ""
+
+#: includes/class-wpnl-admin.php
+msgid "Do not block these pages in robots.txt: Google would no longer see the noindex and could miss older posts and products. Addresses in “Exceptions” stay as they are."
 msgstr ""

@@ -45,7 +45,7 @@ function wpnl_it_missing( $tab, array $texts ) {
 /**
  * Run one group of checks.
  *
- * @param string $group setup | admin | checkup | params_on | params_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
+ * @param string $group setup | admin | checkup | params_on | params_off | paged_on | paged_off | cleanup_on | ip_on | ip_off | cleanup_pause | cleanup_off | editions | bgscan.
  * @return array
  */
 function wpnl_it_run( $group ) {
@@ -164,6 +164,28 @@ function wpnl_it_run( $group ) {
 	}
 
 	// Clean-up of old URLs: the sitemap and Googlebot's visit are checked over HTTP by run.sh.
+	// noindex for pages 2 and later: switched on, checked over HTTP by run.sh, switched off.
+	if ( 'paged_on' === $group ) {
+		$p = new WC_Product_Simple();
+		$p->set_name( 'Second product' );
+		$p->set_status( 'publish' );
+		$p->save();
+		foreach ( array( 'One', 'Two' ) as $title ) {
+			wp_insert_post( array( 'post_title' => $title, 'post_status' => 'publish', 'post_author' => 1, 'post_content' => 'x' ) );
+		}
+		update_option( 'posts_per_page', 1 );
+		update_option( 'woocommerce_catalog_columns', 1 );
+		update_option( 'woocommerce_catalog_rows', 1 );
+		$in = WPNL_Admin::instance()->sanitize( array( 'paged_noindex' => array( 'tag', 'shop', 'author', 'junk' ) ) + WPNL_Settings::get() );
+		$ok( 'paged: only known sections are saved', array( 'author', 'tag', 'shop' ) === $in['paged_noindex'], wp_json_encode( $in['paged_noindex'] ) );
+		wpnl_it_set( array( 'paged_noindex' => array( 'author', 'shop' ) ) );
+		$ok( 'paged: card in the settings', ! wpnl_it_missing( 'settings', array( 'id="wpnl-paged"', 'value="author"  checked=', 'value="product_cat"' ) ) );
+		$ok( 'paged: in the support text', false !== strpos( WPNL_Support::text(), 'author, shop' ) );
+	}
+	if ( 'paged_off' === $group ) {
+		wpnl_it_set( array( 'paged_noindex' => array() ) );
+	}
+
 	if ( 'cleanup_on' === $group ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$file = wp_tempnam( 'wpnl' );
