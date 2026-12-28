@@ -107,6 +107,11 @@ function wpnl_it_run( $group ) {
 		$ok( 'robots fix: card in the tools tab', ! wpnl_it_missing( 'tools', array( 'id="wpnl-robots-text"', 'id="wpnl-robots-copy"' ) ) );
 		$fix = WPNL_Robots_Fix::suggest( WPNL_Robots::content() );
 		$ok( 'robots fix: blocking line out, sitemap in', false === strpos( $fix['text'], 'orderby' ) && false !== strpos( $fix['text'], 'Sitemap: ' ), $fix['text'] );
+		$ok( 'robots mistakes: none in the real robots.txt', array() === WPNL_Robots_Fix::mistakes( (string) WPNL_Robots::content( true ) ), wp_json_encode( WPNL_Robots_Fix::mistakes( (string) WPNL_Robots::content() ) ) );
+		set_transient( 'wpnl_robots_txt', array( 'body' => "Disallow: /tmp/\nUser-agent: *\nDisallow: /private/\n\nUser-agent: GPTBot\nAllow: /\n" ), HOUR_IN_SECONDS );
+		$ok( 'robots mistakes: shown in the tools tab', ! wpnl_it_missing( 'tools', array( 'id="wpnl-robots-mistakes"', '1: Disallow: /tmp/', 'User-agent: GPTBot' ) ) );
+		$h = WPNL_Health::robots_test();
+		$ok( 'robots mistakes: in Site Health', 'recommended' === $h['status'] && false !== strpos( $h['description'], '/tmp/' ), wp_json_encode( $h ) );
 		delete_transient( 'wpnl_robots_txt' );
 	}
 

@@ -481,7 +481,7 @@ class WPNL_CLI {
 	}
 
 	/**
-	 * Show rules whose URLs robots.txt blocks (Google cannot see their noindex).
+	 * Show rules whose URLs robots.txt blocks (Google cannot see their noindex) and hidden mistakes in robots.txt.
 	 *
 	 * ## OPTIONS
 	 *
@@ -500,10 +500,13 @@ class WPNL_CLI {
 		if ( ! empty( $assoc_args['suggest'] ) ) {
 			$fix = WPNL_Robots_Fix::suggest( WPNL_Robots::content() );
 			if ( ! $fix || $fix['whole'] ) {
-				WP_CLI::error( $fix ? 'robots.txt closes the whole site for Google.' : 'robots.txt has no rules.' );
+				WP_CLI::error( $fix ? 'robots.txt closes the whole site for Google.' : 'robots.txt has no rules or is longer than Google reads.' );
 			}
 			WP_CLI::line( rtrim( $fix['text'] ) );
 			return;
+		}
+		foreach ( WPNL_Robots_Fix::mistakes( WPNL_Robots::content() ) as $m ) {
+			WP_CLI::warning( str_replace( "\n", ' | ', $m[1] ) . ' - ' . $m[2] );
 		}
 		if ( ! $c ) {
 			WP_CLI::success( 'No conflicts with robots.txt.' );
