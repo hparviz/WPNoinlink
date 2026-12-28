@@ -5,7 +5,7 @@ Tags: seo, crawl, noindex, woocommerce, links
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.21.0
+Stable tag: 1.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,12 @@ Filters: `wpnl_rules`, `wpnl_exclude_rules`, `wpnl_allowed_params`, `wpnl_preset
 Function: `wpnl_convert_html( $html )`.
 
 == Changelog ==
+
+= 1.22.0 =
+* New: the card "Suggested robots.txt" in the Tools tab finds three hidden mistakes: a file longer than the 500 KB that Google reads, rules without a "User-agent" line above them, and robots with a block of their own that miss the lines for all robots.
+* Tools → Site Health warns when Google ignores a part of robots.txt, and `wp wpnl robots` lists the mistakes.
+* Fixed: rules above the first "User-agent" line could end up in the block of the last robot in the suggested text. They are now taken out, with the reason.
+* Fixed: a robots.txt that starts with a byte order mark (BOM) is read in full.
 
 = 1.21.0 =
 * New: "Pages 2 and later" in the settings. The numbered pages of an archive (/page/2/ and later) can get noindex, with Yoast SEO, with Rank Math and without an SEO plugin. Page 1 and all links stay as they are.

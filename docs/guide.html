@@ -144,7 +144,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
 
 <header class="hero">
   <div class="in">
-    <span class="badge">راهنمای راه‌اندازی · نسخه 1.21.0</span>
+    <span class="badge">راهنمای راه‌اندازی · نسخه 1.22.0</span>
     <h1>WPNoinlink</h1>
     <p>کاری کنید گوگل آدرس‌های فیلتر، مرتب‌سازی، افزودن به سبد، ورود و … را <strong>پیدا نکند</strong>؛ تا در گزارش Pages سرچ کنسول دیگر انبوه صفحات «Not indexed» نداشته باشید.</p>
     <div class="meta"><span class="badge">نویسنده: حمید پرویز</span><span class="badge">وردپرس 5.7+</span><span class="badge">PHP 7.4+</span><span class="badge">سازگار با ووکامرس</span></div>
@@ -932,6 +932,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td>پاک‌سازی به بررسی نیاز دارد</td><td>نقشه تمام یا متوقف شده، یا گوگل تا ۱۴ روز آن را نخوانده است: <a href="#cleanup">پاک‌سازی</a></td></tr>
       <tr><td>بعضی آدرس‌های پنهان بدون noindex باز می‌شوند</td><td>فقط وقتی بررسی هفتگی روشن است: کش و CDN را پاک کنید و <a href="#watch">دوباره بررسی کنید</a>.</td></tr>
       <tr><td>robots.txt صفحه‌های پنهان را مسدود کرده</td><td>متن آماده کارت <a href="#robots">پیشنهاد اصلاح robots.txt</a> را جایگزین کنید.</td></tr>
+      <tr><td>گوگل بخشی از robots.txt را نادیده می‌گیرد</td><td>فایل بزرگ‌تر از ۵۰۰ کیلوبایت است یا بالای بعضی خط‌ها <code>User-agent</code> نیست: <a href="#robots">اشتباه‌های پنهان</a></td></tr>
       <tr><td>نقشه سایت XML پیدا نمی‌شود</td><td>فقط وقتی اسکن پس‌زمینه روشن است: نقشه سایت وردپرس یا افزونه سئو را روشن کنید.</td></tr>
     </table>
     <h4>ابزارک پیشخوان</h4>
@@ -960,7 +961,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td><code>wp wpnl access-log site.log.gz</code></td><td>تحلیل لاگ سرور بدون محدودیت آپلود</td></tr>
       <tr><td><code>wp wpnl log</code></td><td>خلاصه قبل و بعد Googlebot</td></tr>
       <tr><td><code>wp wpnl log --suggest</code></td><td>به‌همراه پیشنهاد قانون از خزش ۳۰ روز گذشته</td></tr>
-      <tr><td><code>wp wpnl robots</code> / <code>risky</code></td><td>تداخل با robots.txt / قانون‌هایی که صفحه مهم را پنهان می‌کنند</td></tr>
+      <tr><td><code>wp wpnl robots</code> / <code>risky</code></td><td>تداخل با robots.txt و اشتباه‌های پنهان آن / قانون‌هایی که صفحه مهم را پنهان می‌کنند</td></tr>
       <tr><td><code>wp wpnl robots --suggest</code></td><td>متن اصلاح‌شده robots.txt (چیزی ذخیره نمی‌شود)</td></tr>
       <tr><td><code>wp wpnl export</code> / <code>import</code> / <code>reset</code></td><td>پشتیبان، بازگردانی و تنظیمات پیشنهادی</td></tr>
       <tr><td><code>wp wpnl purge</code> / <code>report</code></td><td>پاک کردن کش / ارسال گزارش ایمیلی</td></tr>
@@ -1011,6 +1012,15 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
       <tr><td>خط‌های «افزودن به سبد» (اختیاری، با تیک)</td><td>ماندنشان اشکالی ندارد. اگر سرچ کنسول این آدرس‌ها را «Indexed, though blocked by robots.txt» نشان می‌دهد، تیک بزنید.</td></tr>
     </table>
     <p>افزونه خودش فایل را عوض نمی‌کند. اگر فایل کل سایت را بسته باشد (<code>Disallow: /</code>)، متنی پیشنهاد نمی‌دهد و فقط خبر می‌دهد.</p>
+    <h4>اشتباه‌های پنهان (نسخه 1.22)</h4>
+    <p>گوگل درباره این سه مورد خبری نمی‌دهد. اگر یکی در robots.txt شما باشد، بالای همین کارت با شماره خط یا نام ربات می‌آید.</p>
+    <table>
+      <tr><th>اشتباه</th><th>چه می‌شود؟</th><th>چه کار کنید؟</th></tr>
+      <tr><td>فایل بزرگ‌تر از ۵۰۰ کیلوبایت</td><td>گوگل بقیه فایل را نادیده می‌گیرد.</td><td>خط‌های تکراری را با یک خط دارای <code>*</code> جایگزین کنید.</td></tr>
+      <tr><td>خطی که بالای آن <code>User-agent</code> نیست</td><td>هیچ رباتی به آن عمل نمی‌کند.</td><td>اگر لازم است، آن را زیر <code>User-agent: *</code> بگذارید.</td></tr>
+      <tr><td>رباتی که بخش جدا دارد</td><td>خط‌های زیر <code>User-agent: *</code> را نمی‌بیند و پوشه‌های بسته برایش باز است.</td><td>خط‌های لازم را در بخش همان ربات هم بنویسید. اگر عمدی است، کاری لازم نیست.</td></tr>
+    </table>
+    <p>دو مورد اول در <a href="#health">سلامت سایت</a> هم هشدار می‌دهند. مورد سوم شاید عمدی باشد، برای همین فقط در این کارت می‌آید.</p>
 
     <h3 id="paged">۹-۲۱) noindex برای صفحه‌های ۲ به بعد (نسخه 1.21)</h3>
     <p class="use"><b>کاربرد:</b> صفحه‌های <code>/page/2/</code> و بعدی آرشیوهای کم‌ارزش را از نتایج گوگل بیرون نگه دارید، بدون این‌که لینک نوشته‌ها و محصولات بسته شود. با Yoast، Rank Math و بدون افزونه سئو کار می‌کند.</p>
@@ -1044,7 +1054,7 @@ footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13px}
     <details><summary>گزارش Googlebot خالی است.</summary><p>کارت <a href="#google-check">گوگل شناخته می‌شود؟</a> را ببینید. اگر «بله» است، صفحه‌ها احتمالاً از کش پاسخ می‌گیرند؛ <a href="#access-log">لاگ سرور</a> را تحلیل کنید.</p></details>
   </section>
 
-  <footer>WPNoinlink 1.21.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>WPNoinlink 1.22.0 · نوشته <a href="https://hparviz.ir" target="_blank" rel="noopener">حمید پرویز</a> · <a href="https://t.me/hparvizir" target="_blank" rel="noopener">کانال تلگرام</a> · <a href="https://www.instagram.com/hparvizir/" target="_blank" rel="noopener">اینستاگرام</a> · <a href="https://www.linkedin.com/in/hparviz/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/hparviz/WPNoinlink" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 </body>
 </html>

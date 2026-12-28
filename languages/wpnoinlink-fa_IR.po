@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.21.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: WPNoinlink 1.22.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2767,3 +2767,33 @@ msgstr "بیشتر سایت‌ها می‌توانند این را خاموش ب
 #: includes/class-wpnl-admin.php
 msgid "Do not block these pages in robots.txt: Google would no longer see the noindex and could miss older posts and products. Addresses in “Exceptions” stay as they are."
 msgstr "این صفحه‌ها را در robots.txt نبندید: گوگل دیگر noindex را نمی‌بیند و شاید نوشته‌ها و محصولات قدیمی را پیدا نکند. آدرس‌های بخش «استثناها» دست نمی‌خورند."
+
+#. translators: %s: line number
+#: includes/class-wpnl-robots-fix.php
+#, php-format
+msgid "Google reads only the first 500 KB. Everything from line %s on is ignored. Make the file shorter: one line with * can replace many lines."
+msgstr "گوگل فقط ۵۰۰ کیلوبایت اول را می‌خواند. از خط %s به بعد نادیده گرفته می‌شود. فایل را کوتاه‌تر کنید: یک خط با * می‌تواند جای خط‌های زیادی را بگیرد."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Robots ignore these lines, because no “User-agent” line stands above them. To make them work, put them below “User-agent: *”."
+msgstr "ربات‌ها این خط‌ها را نادیده می‌گیرند، چون بالای آن‌ها خط «User-agent» نیست. اگر لازمشان دارید، آن‌ها را زیر «‎User-agent: *‎» بگذارید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "A robot with a block of its own ignores the lines below “User-agent: *”. So these Disallow lines do not work for it. If you do not want that, repeat them in its block."
+msgstr "رباتی که بخش جدا دارد، خط‌های زیر «‎User-agent: *‎» را نادیده می‌گیرد. پس این خط‌های Disallow برایش کار نمی‌کند. اگر این را نمی‌خواهید، همان خط‌ها را در بخش خودش هم بنویسید."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: robots ignore it, because no “User-agent” line stands above it."
+msgstr "حذف شد: ربات‌ها آن را نادیده می‌گیرند، چون بالای آن خط «User-agent» نیست."
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Hidden mistakes in your robots.txt"
+msgstr "اشتباه‌های پنهان در robots.txt شما"
+
+#: includes/class-wpnl-robots-fix.php
+msgid "There is no suggested text until this is corrected."
+msgstr "تا وقتی این مورد اصلاح نشود، متن پیشنهادی نداریم."
+
+#: includes/class-wpnl-health.php
+msgid "Google ignores a part of robots.txt"
+msgstr "گوگل بخشی از robots.txt را نادیده می‌گیرد"

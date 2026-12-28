@@ -11,6 +11,9 @@ defined( 'ABSPATH' ) || exit;
 
 class WPNL_Robots {
 
+	/** Google reads this many bytes of robots.txt and ignores the rest. */
+	const LIMIT = 512000;
+
 	/**
 	 * robots.txt as Google gets it (cached 12 hours).
 	 *
@@ -39,6 +42,17 @@ class WPNL_Robots {
 	}
 
 	/**
+	 * The part of robots.txt that Google reads.
+	 *
+	 * @param string $txt robots.txt.
+	 * @return string
+	 */
+	public static function seen( $txt ) {
+		$txt = (string) preg_replace( '~^\xEF\xBB\xBF~', '', (string) $txt );
+		return strlen( $txt ) > self::LIMIT ? substr( $txt, 0, self::LIMIT ) : $txt;
+	}
+
+	/**
 	 * Allow / Disallow lines that apply to Googlebot.
 	 *
 	 * @param string $txt robots.txt.
@@ -48,7 +62,7 @@ class WPNL_Robots {
 		$groups  = array();
 		$agents  = array();
 		$in_rule = false;
-		foreach ( preg_split( '~\r\n|\r|\n~', (string) $txt ) as $line ) {
+		foreach ( preg_split( '~\r\n|\r|\n~', self::seen( $txt ) ) as $line ) {
 			$line = trim( preg_replace( '~#.*$~', '', $line ) );
 			if ( ! preg_match( '~^([a-z-]+)\s*:\s*(.*)$~i', $line, $m ) ) {
 				continue;

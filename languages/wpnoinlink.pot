@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WPNoinlink 1.21.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
+"Project-Id-Version: WPNoinlink 1.22.0\nReport-Msgid-Bugs-To: https://github.com/hparviz/WPNoinlink/issues\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpnoinlink\n"
 
 #: includes/plugin.php:224 includes/class-wpnl-admin.php:915
 msgid "Telegram channel"
@@ -2779,4 +2779,34 @@ msgstr ""
 
 #: includes/class-wpnl-admin.php
 msgid "Do not block these pages in robots.txt: Google would no longer see the noindex and could miss older posts and products. Addresses in “Exceptions” stay as they are."
+msgstr ""
+
+#. translators: %s: line number
+#: includes/class-wpnl-robots-fix.php
+#, php-format
+msgid "Google reads only the first 500 KB. Everything from line %s on is ignored. Make the file shorter: one line with * can replace many lines."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Robots ignore these lines, because no “User-agent” line stands above them. To make them work, put them below “User-agent: *”."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "A robot with a block of its own ignores the lines below “User-agent: *”. So these Disallow lines do not work for it. If you do not want that, repeat them in its block."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Taken out: robots ignore it, because no “User-agent” line stands above it."
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "Hidden mistakes in your robots.txt"
+msgstr ""
+
+#: includes/class-wpnl-robots-fix.php
+msgid "There is no suggested text until this is corrected."
+msgstr ""
+
+#: includes/class-wpnl-health.php
+msgid "Google ignores a part of robots.txt"
 msgstr ""

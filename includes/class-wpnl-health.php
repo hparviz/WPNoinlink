@@ -227,13 +227,20 @@ class WPNL_Health {
 	 * robots.txt does not block pages whose links the plugin hides (Google would never see their noindex).
 	 *
 	 * @param array|null|false $conflicts Result of WPNL_Robots::conflicts(); false = read it now.
+	 * @param array            $mistakes  Result of WPNL_Robots_Fix::mistakes(), when $conflicts is given.
 	 * @return array
 	 */
-	public static function robots_test( $conflicts = false ) {
+	public static function robots_test( $conflicts = false, array $mistakes = array() ) {
 		if ( ! class_exists( 'WPNL_Robots' ) ) {
 			require_once WPNL_DIR . 'includes/class-wpnl-robots.php';
 		}
-		$conflicts = false === $conflicts ? WPNL_Robots::conflicts() : $conflicts;
+		if ( ! class_exists( 'WPNL_Robots_Fix' ) ) {
+			require_once WPNL_DIR . 'includes/class-wpnl-robots-fix.php';
+		}
+		if ( false === $conflicts ) {
+			$conflicts = WPNL_Robots::conflicts();
+			$mistakes  = null === $conflicts ? array() : WPNL_Robots_Fix::mistakes( WPNL_Robots::content() );
+		}
 		if ( null === $conflicts ) {
 			return self::result( 'wpnl_robots', 'good', __( 'WPNoinlink could not read robots.txt', 'wpnoinlink' ), __( 'Nothing to check: the site has no readable robots.txt.', 'wpnoinlink' ) );
 		}
@@ -246,6 +253,12 @@ class WPNL_Health {
 				sprintf( __( 'Google cannot open these pages, so it never sees their noindex and may keep them in the index: %s. Remove the matching Disallow lines from robots.txt.', 'wpnoinlink' ), implode( ', ', wp_list_pluck( $conflicts, 'rule' ) ) ),
 				'settings'
 			);
+		}
+		foreach ( $mistakes as $m ) {
+			// A robot with a block of its own can be on purpose; the card in the Tools tab shows it.
+			if ( 'own' !== $m[0] ) {
+				return self::result( 'wpnl_robots', 'recommended', __( 'Google ignores a part of robots.txt', 'wpnoinlink' ), $m[1] . ' — ' . $m[2], 'tools' );
+			}
 		}
 		return self::result( 'wpnl_robots', 'good', __( 'robots.txt works with WPNoinlink', 'wpnoinlink' ), __( 'robots.txt does not block the pages whose links are hidden.', 'wpnoinlink' ) );
 	}
